@@ -5,7 +5,7 @@
     <thead>
       <tr>
         <% table.columns.each_with_index do |column, i| %>
-          <th class="<%= "num" unless column.type == :text %>" <%= "data-frozen" if i == text_columns - 1 %>><%= column.label %></th>
+          <th class="<%= class_names(num: column.type != :text, "report-code": column.label == "Code") %>" <%= "data-frozen" if i == text_columns - 1 %>><%= column.label %></th>
         <% end %>
       </tr>
     </thead>
@@ -14,7 +14,7 @@
         <tr class="<%= ReportsHelper::REPORT_ROW_CLASSES[row.kind] %>">
           <% row.cells.each_with_index do |cell, i| %>
             <% column = table.columns[i] %>
-            <td class="<%= class_names(num: column.type != :text, negative: cell.is_a?(Numeric) && cell.negative?) %>" <%= "data-frozen" if i == text_columns - 1 %>><%= report_cell(cell, column, row, options) %></td>
+            <td class="<%= class_names(num: column.type != :text, negative: cell.is_a?(Numeric) && cell.negative?, "report-code": column.label == "Code") %>" <%= "data-frozen" if i == text_columns - 1 %>><%= report_cell(cell, column, row, options) %></td>
           <% end %>
         </tr>
       <% end %>

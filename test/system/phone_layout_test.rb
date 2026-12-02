@@ -281,7 +281,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
 
     visit "/reports/profit_and_loss_by_tracking"
     assert_fits_viewport("P&L by tracking")
-    cell = find("table.frozen-first tbody tr td[data-frozen]", match: :first)
+    cell = find("table.report-table tbody tr td[data-frozen]", match: :first)
     assert_equal "sticky", page.evaluate_script("getComputedStyle(arguments[0]).position", cell.native)
     shoot("tracking pnl")
   end
@@ -291,7 +291,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     assert_no_selector "table thead", visible: true
     assert_selector "td[data-cell=primary]", text: /Invoice INV-/, visible: true
     visit "/reports/trial_balance"
-    cell = find("table.frozen-first tbody tr td[data-frozen]", match: :first)
+    cell = find("table.report-table tbody tr td[data-frozen]", match: :first)
     assert_equal "sticky", page.evaluate_script("getComputedStyle(arguments[0]).position", cell.native)
   end
 

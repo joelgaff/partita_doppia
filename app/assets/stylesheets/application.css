@@ -1194,6 +1194,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(41, 74, 120, 0
 
   /* Reports: sections stack; a wide table drops the code column and keeps
      the account name in view while the figures scroll sideways. */
+  .report-table .report-code { display: none; }
+  .report-table { white-space: normal; }
+  .report-table td.num, .report-table th.num { white-space: nowrap; }
+  .report-table [data-frozen] { min-width: 0; max-width: 42vw; overflow-wrap: anywhere; box-shadow: 1px 0 0 var(--rule-lit); }
+  .report-save { margin-left: 0; }
   .frozen-first td:first-child, .frozen-first th:first-child { display: none; }
   .frozen-first [data-frozen] {
     position: sticky; left: 0; z-index: 1; background: var(--panel);
