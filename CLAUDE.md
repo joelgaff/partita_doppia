@@ -268,7 +268,7 @@
 - A list is `paginate(scope)` (50 a page, 200 at most; `X-Total-Count` and a `Link` header with `next` and
   `prev`, filters kept), `updated_since(scope)`, `by_archived(scope)` and `choice(:name, allowed)` for a
   filter with set values. A parameter that can't be read is a 400 (`InvalidParameter`), never ignored. Money
-  is `money(amount)`, a decimal string (`ApiHelper`). An index serves the partial; `show` may add what costs
+  is `json_money(amount)`, a decimal string (`ApiHelper`). An index serves the partial; `show` may add what costs
   a query a record (an account's balance). Tests subclass `ApiTestCase` (`api_get`, `json`).
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
