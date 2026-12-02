@@ -95,13 +95,6 @@ module Reports
       end
     end
 
-    def load_documents(entries)
-      ActiveRecord::Associations::Preloader.new(records: entries, associations: :commercial_document).call
-      records = entries.map(&:commercial_document).compact
-      ActiveRecord::Associations::Preloader.new(records: records.grep(Payment), associations: { document: %i[contact documentable] }).call
-      ActiveRecord::Associations::Preloader.new(records: records.grep(Document), associations: %i[contact documentable]).call
-    end
-
     def line_postings(accounts)
       line_source(period, accounts).sort_by { |line| [ line.date, line.document.id ] }.map do |line|
         natural = debit_grows?(line.account) ? :debit : :credit

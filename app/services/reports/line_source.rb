@@ -7,7 +7,7 @@ module Reports
   class LineSource
     include Enumerable
 
-    Line = Struct.new(:account, :date, :amount, :tracking_option_ids, :contact_id, :document, keyword_init: true)
+    Line = Struct.new(:account, :date, :amount, :tracking_option_ids, :contact_id, :document, :tax_rate, :taxable, keyword_init: true)
 
     PURCHASES = %w[Bill Expense].freeze
     LINED     = %w[Invoice Bill Expense Deposit].freeze
@@ -81,7 +81,8 @@ module Reports
     def build(line, document, debit:, credit:, account: line.account, date: document.date)
       Line.new(account: account, date: date, amount: signed(account, debit: debit, credit: credit),
                tracking_option_ids: line.tracking_selections.map(&:tracking_option_id),
-               contact_id: document.contact_id, document: document)
+               contact_id: document.contact_id, document: document,
+               tax_rate: line.try(:tax_rate), taxable: line.respond_to?(:tax_rate))   # a journal line carries no tax rate to compare
     end
 
     # An amount the way its account reads: an asset or expense grows with a debit.

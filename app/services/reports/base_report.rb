@@ -90,6 +90,15 @@ module Reports
     # Everything before the period starts; nil when it has no start.
     def before(period) = period.from && Period.new(from: nil, to: period.from - 1)
 
+    # Loads the document or payment behind each ledger entry, and what a
+    # report shows of it, in a query a kind rather than one an entry.
+    def load_documents(entries)
+      ActiveRecord::Associations::Preloader.new(records: entries, associations: :commercial_document).call
+      records = entries.map(&:commercial_document).compact
+      ActiveRecord::Associations::Preloader.new(records: records.grep(Payment), associations: { document: %i[contact documentable] }).call
+      ActiveRecord::Associations::Preloader.new(records: records.grep(Document), associations: %i[contact documentable]).call
+    end
+
     # A column's figure, given a block that answers the amount for any period.
     # Period columns ask it once; the others are worked out from the columns
     # they are `of`. A percentage is nil when there is nothing to divide by.
