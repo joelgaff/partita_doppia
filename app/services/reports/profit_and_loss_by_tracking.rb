@@ -71,7 +71,7 @@ module Reports
     def balances(period) = period.is_a?(OptionPeriod) ? dealt[period.option] : dealt[:all]
 
     # Nothing here links to the ledger: a column is one option's lines.
-    def account_row(account) = super.tap { |row| row.account = nil }
+    def account_row(account, **) = super.tap { |row| row.account = nil }
 
     private
 

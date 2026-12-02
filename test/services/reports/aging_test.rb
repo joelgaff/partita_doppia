@@ -52,8 +52,8 @@ class Reports::AgingTest < ActiveSupport::TestCase
 
   # ── Detail, age by, bucket width, as at a date ──
 
-  def aged(klass = Reports::AccountsReceivableAging, as_of: "2026-04-30", **opts)
-    klass.new(organization: @org, options: Reports::Options.from_params({ as_of: as_of }, defaults: { preset: nil }), **opts)
+  def aged(klass = Reports::AccountsReceivableAging, as_of: "2026-04-30", **settings)
+    klass.new(organization: @org, options: Reports::Options.from_params({ as_of: as_of }.merge(settings.transform_values(&:to_s)), defaults: { preset: nil }))
   end
 
   def three_invoices
@@ -66,7 +66,7 @@ class Reports::AgingTest < ActiveSupport::TestCase
 
   test "the detail lists each outstanding invoice under its customer, and its buckets total what the summary's do" do
     three_invoices
-    summary, detail = aged, aged(detail: true)
+    summary, detail = aged, aged(detail: 1)
 
     assert_equal summary.totals_by_bucket, detail.totals_by_bucket
     assert_equal({ "Current" => 100, "1-30" => 200, "31-60" => 250, "61-90" => 0, "90+" => 0 }, summary.totals_by_bucket.transform_values(&:to_i))
@@ -102,7 +102,7 @@ class Reports::AgingTest < ActiveSupport::TestCase
 
   test "payables have the same detail, by each bill's due date" do
     bill = create_bill(@org, vendor: "Hostco", amount: 80, category: @host, payable: @ap, date: Date.new(2026, 3, 1))
-    table = aged(Reports::AccountsPayableAging, detail: true).to_table
+    table = aged(Reports::AccountsPayableAging, detail: 1).to_table
     assert_equal "Bill", table.columns.first.label
     assert_equal [ Date.new(2026, 3, 31), "1-30" ], table.rows.find { |r| r.record == bill }.cells.values_at(2, 7)
   end

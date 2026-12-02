@@ -98,6 +98,7 @@ Rails.application.routes.draw do
     patch :invoicing
     patch :billing
     patch :financial_year
+    patch :lock_date
     patch :emailing
     patch :mailing
     patch :appearance
@@ -120,6 +121,8 @@ Rails.application.routes.draw do
   end
   resources :tax_rates, path: "settings/tax_rates"
 
+  get "history"   => "history#index",  as: :history     # the organisation's audit log
+  get "assurance" => "assurance#show", as: :assurance   # what the log says is worth a second look
   get "reports" => "reports#index", as: :reports
   namespace :reports do
     resource :profit_and_loss,             only: :show
@@ -136,10 +139,10 @@ Rails.application.routes.draw do
     resource :ledger_exceptions,           only: :show, controller: "ledger_exceptions"
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
-    resource :invoice_register,            only: :show, controller: "document_registers", defaults: { kind: "invoice" }
-    resource :bill_register,               only: :show, controller: "document_registers", defaults: { kind: "bill" }
-    resource :customer_activity,           only: :show, controller: "contact_activities", defaults: { side: "receivable" }
-    resource :supplier_activity,           only: :show, controller: "contact_activities", defaults: { side: "payable" }
+    resource :invoice_register,            only: :show
+    resource :bill_register,               only: :show
+    resource :customer_activity,           only: :show
+    resource :supplier_activity,           only: :show
     resource :contact_transactions,        only: :show, controller: "contact_transactions"
     resource :income_expense_by_contact,   only: :show, controller: "income_expense_by_contacts"
     resource :billable_expenses_outstanding, only: :show, controller: "billable_expenses_outstanding"
@@ -155,10 +158,9 @@ Rails.application.routes.draw do
     resource :budget_summary,              only: :show
     resource :budget_variance,             only: :show
     resources :saved_reports, only: %i[create show edit update destroy]   # Save as: a report kept with its settings
-    resources :budgets, except: :show do                                  # the Budget Manager; show answers the export (.csv)
+    resources :budgets do                                                 # the Budget Manager; show.csv is the export
       resource :import, only: :create, module: :budgets                   # a Xero Budget Manager export, uploaded
     end
-    get "budgets/:id", to: "budgets#show", as: nil, constraints: { format: "csv" }, defaults: { format: "csv" }
   end
 
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

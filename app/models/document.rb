@@ -13,6 +13,13 @@ class Document < ApplicationRecord
   include HasBalanceDue
   include DocumentHistory
   include Shareable
+  include LockDate
+  include Auditable
+  # What only the kind of document holds and the books or a report read: where the money moved, when it is due.
+  TYPE_FIELDS = %w[bank_account_id from_bank_account_id to_bank_account_id cash_basis number due_date receivable_account_id payable_account_id].freeze
+  audited organization: ->(d) { d.organization }, label: ->(d) { d.label }, only: %w[date contact_id reference total state voided_at],
+          also: ->(d) { d.type_changes },
+          settled: ->(d) { d.payments.exists? || d.bank_transactions.exists? }
 
   attr_accessor :created_via   # noted in the history: "memory" when reconcile coded it from past codings
   attr_accessor :contact_name  # a name typed on a form: the contact is found or made before validation
@@ -28,6 +35,8 @@ class Document < ApplicationRecord
   has_many_attached :attachments
 
   before_validation :default_date
+  before_validation { @type_changes = documentable&.changes&.slice(*TYPE_FIELDS) || {} }   # read before autosave clears them
+  attr_reader :type_changes
   before_validation :link_documentable
   before_validation :contact_from_name
   before_validation :sync_totals
@@ -80,6 +89,10 @@ class Document < ApplicationRecord
     documentable.status
   end
   def voided? = voided_at.present?
+
+  # The date the lock date is held against, now and as last saved.
+  def lock_dated_on     = date
+  def lock_dated_on_was = date_in_database
 
   # "Invoice INV-2378" when the type carries a number; otherwise what it is and
   # who it was with, "Expense · Zoom", since a row id means nothing to a reader.
@@ -192,7 +205,9 @@ class Document < ApplicationRecord
   def void!
     errors.add(:base, "is a draft; delete it instead") if draft?
     raise ActiveRecord::RecordInvalid.new(self) if voided? || draft?
+    ensure_unlocked!
     transaction do
+      was_settled  = payments.exists? || bank_transactions.exists?
       consequences = void_consequences
       payments.each { |p| p.unwind!(record: false) }
       bank_transactions.each(&:unlink!)
@@ -200,6 +215,7 @@ class Document < ApplicationRecord
       end_share
       update_columns(voided_at: Time.current, updated_at: Time.current)
       record_event!(:voided, **consequences)
+      record_audit!("voided", {}, settled: was_settled)
     end
   end
 
@@ -217,6 +233,9 @@ class Document < ApplicationRecord
   end
 
   private
+
+  # The type record is saved with the document, so a change to it is a change to the document (see LockDate).
+  def changes_the_books? = super || documentable&.changed?
 
   def only_purchases_are_billable
     errors.add(:billable_to, "applies to expenses and bills only") if billable_to_id.present? && !billable?

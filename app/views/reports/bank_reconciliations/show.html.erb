@@ -1,9 +1,3 @@
-<% content_for :title, "Bank reconciliation" %>
-<header class="page-header">
-  <h1>Bank Reconciliation</h1>
-  <%= link_to "Reconcile", bank_transactions_path, class: "btn btn-secondary" %>
-</header>
-
 <% if @report %>
   <% picker = capture do %>
     <div class="field">
@@ -14,21 +8,19 @@
       <%= label_tag :statement_balance, "Statement balance" %>
       <%= text_field_tag :statement_balance, params[:statement_balance], inputmode: "decimal", placeholder: "from the bank", size: 12 %>
     </div>
-    <label class="report-check" style="align-self:flex-end;margin-bottom:10px;"><%= check_box_tag :detail, "1", @report.detail %> List every line</label>
+    <%= render "reports/narrow", options: @options, detail: @report.detail %>
   <% end %>
-  <%= render "reports/toolbar", url: reports_bank_reconciliation_path, report: @report, options: @options, lead: picker %>
-
   <% verdict = capture do %>
     <% if @report.reconciled? %>
-      <p class="report-ok muted" style="margin:0 0 12px;font-size:13px;">The books and the statement agree as at <%= @report.as_of.strftime("%b %-d, %Y") %>.</p>
+      <p class="report-ok report-note">The books and the statement agree as at <%= @report.as_of.strftime("%b %-d, %Y") %>.</p>
     <% else %>
-      <div class="notice" style="margin-bottom:16px;">
+      <div class="notice report-notice">
         <p><strong>The books and the statement differ by <%= money(@report.difference.abs) %>.</strong>
           <% if @report.statement_source == :lines %>The statement balance here is only the imported lines added up, so it is short by whatever the account held before the first of them. Enter the balance from the bank's statement to check properly.<% else %>Something is in one and not the other: look at the outstanding items and the lines not yet reconciled.<% end %></p>
       </div>
     <% end %>
   <% end %>
-  <%= render "reports/body", report: @report, options: @options, notice: verdict %>
-<% else %>
-  <p class="empty-state">No bank accounts yet. <%= link_to "Add one under Banking", bank_accounts_path %>.</p>
 <% end %>
+<% actions = link_to("Reconcile", bank_transactions_path, class: "btn btn-secondary") %>
+<% empty = capture do %>No bank accounts yet. <%= link_to "Add one under Banking", bank_accounts_path %>.<% end %>
+<%= render "reports/page", actions: actions, lead: picker, notice: verdict, empty: empty %>

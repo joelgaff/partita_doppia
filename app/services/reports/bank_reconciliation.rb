@@ -21,12 +21,12 @@ module Reports
     def self.offers   = %i[decimals]
     def self.defaults = { preset: nil }
 
-    def initialize(organization:, bank_account:, options:, statement_balance: nil, detail: false)
+    def initialize(organization:, bank_account:, options:, statement_balance: nil)
       super(organization: organization, options: options)
-      @bank, @detail = bank_account, detail
-      @entered = BigDecimal(statement_balance.to_s.delete(",$ "), exception: false) if statement_balance.present?
+      @bank = bank_account
+      @entered = MoneyText.parse(statement_balance)
     end
-    attr_reader :detail
+    def detail = options.detail
 
     def bank_account = @bank
     def as_of        = to
@@ -76,8 +76,8 @@ module Reports
                 line.(:total, "Difference", difference) ]
       rows = detail_rows + rows if detail
       Table.new(title: title, subtitle: subtitle, rows: rows,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Description", type: :text, source: :record),
-                           Table::Column.new(label: "Reference", type: :text), Table::Column.new(label: "Amount", type: :money) ])
+                columns: [ Table::Column.text("Date"), Table::Column.link("Description"),
+                           Table::Column.text("Reference"), Table::Column.money("Amount") ])
     end
 
     private
@@ -115,14 +115,14 @@ module Reports
     def detail_rows
       section = ->(heading, items) {
         next [] if items.empty?
-        [ Table::Row.new(kind: :section, cells: [ nil, heading, nil, nil ]),
-          *items.map { |i| Table::Row.new(kind: :row, record: i.record, cells: [ i.date, i.description, i.reference, i.amount ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, "Total", nil, items.sum(BigDecimal("0"), &:amount) ]) ]
+        [ Table::Row.section(heading, width: 4, at: 1),
+          *items.map { |i| Table::Row.line(record: i.record, cells: [ i.date, i.description, i.reference, i.amount ]) },
+          Table::Row.subtotal(cells: [ nil, "Total", nil, items.sum(BigDecimal("0"), &:amount) ]) ]
       }
       section.("Outstanding payments", outstanding_payments) + section.("Outstanding receipts", outstanding_receipts) +
         section.("Statement lines not yet reconciled", unreconciled) +
         section.("Reconciled statement lines, #{as_of.strftime('%b %Y')}", reconciled) +
-        [ Table::Row.new(kind: :section, cells: [ nil, "Summary", nil, nil ]) ]
+        [ Table::Row.section("Summary", width: 4, at: 1) ]
     end
   end
 end

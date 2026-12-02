@@ -12,7 +12,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Fee-net payments on the reconcile page.** A bank line that is an invoice payment net of a processor fee (Stripe, RunSignUp) can't be split into "payment + fee" because the fee is not a bank movement. Xero handles it with an adjustment on the match screen. Workaround today: match the invoice for the net amount and record the fee as an expense, or edit the invoice.
 - [ ] **Tax rates are hand-entered.** The importer exists (`tax_rates.csv` in a bundle) but nothing seeds them from Xero automatically.
 
-- [ ] **Who archived an account, and when.** `archived_at` records the time only; there is no history line for an account the way there is for a document.
 
 ## Reports
 - [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
@@ -45,6 +44,10 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Register detail has no item column.** It waits for items (`docs/xero_parity/08_ITEMS.md`).
 - [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
 - [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
+- [ ] **The audit log misses some things.** Bank feed and Xero connection changes, bank rules, tracking categories, budgets and tax rates write no history line. Notes on documents are still only on the document.
+- [ ] **Should an import answer to the lock date?** Today every importer is let through it (the plan's rule, so a Xero migration can load closed years). That also lets an uploaded invoices or bills CSV rewrite an invoice in a locked period; the run is in the history, the invoice's changes are not. A flag for "this is a migration" set only by the `xero:` tasks and the Xero pull would close it.
+- [ ] **The history keeps contact details by value.** A contact's old and new email, phone and address are copied into `audit_events` and stay after the contact is deleted. Useful for spotting a redirected payment; decide whether they should expire.
+- [ ] **The content security policy allows inline styles.** The views carry `style` attributes throughout; moving them to classes would let `style-src` drop `unsafe-inline`. Not checked in the iOS app, which loads the same pages in a web view.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

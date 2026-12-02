@@ -74,6 +74,23 @@ last day today).
 4. `Auditable`: records the changed fields, records "changed" for secret fields, and records the user.
 5. The assurance tab lists a paid invoice that was later edited.
 
+## As built
+
+- **Lock date**: `OrganizationSettings#lock_date` (Settings → Books) and the `LockDate` concern on
+  `Document` and `Payment` (journals and transfers are documents; their dates are the document's).
+  A document's lines follow it (`LockedLine`). Voiding, approving, unapproving and deleting are
+  refused; imports are let through; `Recoding` counts what it left alone; reconcile refuses to
+  match or unmatch a locked document. A payment goes by its own date, so a locked invoice can
+  still be paid today. One lock date: there is no separate advisor lock.
+- **History**: `AuditEvent` written by the `Auditable` concern on documents, payments, contacts,
+  bank accounts, ledger accounts (which records archiving), settings and people; `/history` lists,
+  filters and exports it. `DocumentEvent` stays as each document's own history. Imports write no
+  audit lines. The log starts when this ships: nothing earlier is in it.
+- **Assurance**: `/assurance` with four tabs: a heatmap of each person's active days, bank account
+  changes, contact detail changes, and documents edited or voided after being paid or reconciled
+  (the event keeps `settled` as it was at the time), or deleted.
+- Not built: the financial year end **day**, and bank feed or Xero connection changes in the log.
+
 ## Prompt
 
 > Build plan 15 in `docs/xero_parity/15_BOOKS_CONTROL.md`: the financial year end in Settings →

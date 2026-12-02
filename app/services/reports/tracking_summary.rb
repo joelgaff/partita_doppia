@@ -14,7 +14,7 @@ module Reports
         Table::Row.new(kind: column.key == "total" ? :total : :row, cells: [ column.label, income, expenses, income - expenses ])
       end
       Table.new(title: title, subtitle: heading, rows: rows,
-                columns: [ Table::Column.new(label: category.name, type: :text) ] + %w[Income Expenses Net].map { |l| Table::Column.new(label: l, type: :money) })
+                columns: [ Table::Column.text(category.name) ] + %w[Income Expenses Net].map { |l| Table::Column.money(l) })
     end
   end
 end

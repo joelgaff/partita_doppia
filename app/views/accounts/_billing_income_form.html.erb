@@ -4,8 +4,8 @@
   <%= f.hidden_field :q, value: @q, id: nil if @q.present? %>
   <div class="field" style="flex:1 1 260px;">
     <%= f.label :billing_income_account_id, "Bill the ticked accounts as" %>
-    <%= f.collection_select :billing_income_account_id, @income_accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name}" },
-          { include_blank: "The fallback in Settings#{" (#{[ fallback.code, fallback.name ].compact_blank.join(' ')})" if fallback}" } %>
+    <%= f.collection_select :billing_income_account_id, @income_accounts, :id, ->(a) { a.picker_label(kind: false) },
+          { include_blank: "The fallback in Settings#{" (#{fallback.label})" if fallback}" } %>
   </div>
   <%= f.submit "Apply to ticked accounts", class: "btn btn-secondary", name: nil, data: { checklist_target: "submit" } %>
   <p class="muted" style="flex:1 1 100%;margin:0;font-size:12px;">

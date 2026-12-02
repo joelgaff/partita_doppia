@@ -1,18 +1,12 @@
 <% payable = @report.side == :payable %>
-<% content_for :title, @report.title %>
-<header class="page-header">
-  <h1><%= payable ? "Supplier Bill Activity" : "Customer Invoice Activity" %></h1>
-</header>
-
-<% contacts = Current.organization.contacts.order(Arel.sql("lower(name)")) %>
-<%= render "reports/toolbar", url: (payable ? reports_supplier_activity_path : reports_customer_activity_path), report: @report, options: @options, lead: render("reports/narrow", contacts: contacts) %>
+<% contacts = Current.organization.contacts.ordered %>
 <% statements = capture do %>
   <% unless payable || @report.blocks.empty? %>
-    <p class="muted" style="margin:0 0 12px;font-size:13px;">Statement for:
+    <p class="report-note">Statement for:
       <% @report.blocks.select(&:contact).each do |block| %>
         <%= link_to "Statement for #{block.name}", reports_statement_path(contact_id: block.contact.id, from: @options.from&.iso8601, to: @options.to.iso8601), data: { turbo_frame: "_top" } %>
       <% end %>
     </p>
   <% end %>
 <% end %>
-<%= render "reports/body", report: @report, options: @options, notice: statements %>
+<%= render "reports/page", lead: render("reports/narrow", options: @options, contacts: contacts), notice: statements %>

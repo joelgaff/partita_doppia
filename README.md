@@ -46,7 +46,8 @@ that worked and own the rest.
   saved under a name with its settings. The profit and loss and the balance
   sheet run on accrual or cash basis. Budgets: a figure for each account and
   month, entered in a grid or imported from Xero, with budget summary and
-  budget variance reports.
+  budget variance reports. A lock date closes a period, and a history of
+  every change, with an assurance view of the ones worth checking.
 - **Invoicing:** invoices numbered from a prefix and counter you set, with a
   PDF, emailed to the customer with the PDF attached, recurring invoices, and
   a per-document activity log.

@@ -7,6 +7,6 @@ class Reports::BankReconciliationsController < Reports::BaseController
     @bank_account  = @bank_accounts.find { |b| b.id.to_s == params[:bank_account_id].to_s } || @bank_accounts.find { |b| !b.archived? } || @bank_accounts.first
     return nothing_to_report unless @bank_account
     render_report Reports::BankReconciliation.new(organization: Current.organization, bank_account: @bank_account, options: @options,
-                                                  statement_balance: params[:statement_balance], detail: params[:detail] == "1")
+                                                  statement_balance: params[:statement_balance])
   end
 end
