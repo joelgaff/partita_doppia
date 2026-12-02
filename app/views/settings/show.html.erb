@@ -75,7 +75,7 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2 class="panel-title">Connections</h2><span class="meta">xero · bank feed</span></div>
+    <div class="panel-head"><h2 class="panel-title">Connections</h2><span class="meta">xero · bank feed · api</span></div>
     <div class="panel-body">
       <div class="settings-row">
         <div class="settings-row-label">Xero</div>
@@ -98,6 +98,14 @@
           <% end %>
         </div>
         <div class="settings-row-action"><%= link_to (feed ? "Manage" : "Connect"), bank_feed_path, class: "btn btn-secondary" %></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">API tokens</div>
+        <div class="settings-row-main">
+          <% live = ApiToken.live.joins(:user).where(users: { organization_id: Current.organization.id }).count %>
+          <%= live.zero? ? "None." : "#{pluralize(live, 'token')} in use." %> <span class="settings-row-help">Lets a script or the command-line tool read the books.</span>
+        </div>
+        <div class="settings-row-action"><%= link_to "Manage", api_tokens_path, class: "btn btn-secondary" %></div>
       </div>
     </div>
   </section>

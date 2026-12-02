@@ -1,0 +1,62 @@
+<div class="settings-stack" id="<%= dom_id(Current.organization, :api_tokens) %>">
+  <% if issued %>
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Your new token</h2><span class="meta">shown once</span></div>
+      <div class="panel-body">
+        <p>Copy it now. It can't be shown again; if it is lost, revoke it and make another.</p>
+        <p><code data-api-token="<%= issued.plaintext %>" style="user-select:all;word-break:break-all;"><%= issued.plaintext %></code></p>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="panel">
+    <% all = tokens.includes(:user).order(revoked_at: :asc, created_at: :desc) %>
+    <div class="panel-head"><h2 class="panel-title">Tokens</h2><span class="meta"><%= pluralize(all.count { |t| !t.revoked? }, "token") %> in use</span></div>
+    <% if all.any? %>
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>May</th><th>Ends in</th><th>Made by</th><th>Last used</th><th style="width:120px"></th></tr></thead>
+        <tbody>
+          <% all.each do |t| %>
+            <tr id="<%= dom_id(t) %>"<%= ' class="muted"'.html_safe if t.revoked? %>>
+              <td><%= t.name %></td>
+              <td><%= t.write? ? "Read and write" : "Read" %></td>
+              <td class="muted">…<%= t.last_four %></td>
+              <td class="muted"><%= t.user.name.presence || t.user.email_address %>, <%= t.created_at.to_date.iso8601 %></td>
+              <td class="muted"><%= t.last_used_at ? "#{time_ago_in_words(t.last_used_at)} ago" : "Never" %></td>
+              <td class="num">
+                <% if t.revoked? %>
+                  Revoked <%= t.revoked_at.to_date.iso8601 %>
+                <% else %>
+                  <%= button_to "Revoke", api_token_path(t), method: :delete, class: "btn btn-secondary",
+                        form: { data: { turbo_confirm: "Revoke #{t.name}? Anything using it stops working." }, style: "display:inline" } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="panel-body"><p class="muted">No tokens yet.</p></div>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2 class="panel-title">Make a token</h2><span class="meta">acts as you</span></div>
+    <div class="panel-body">
+      <%= form_with model: token, url: api_tokens_path, class: "app-form" do |f| %>
+        <% if token.errors.any? %>
+          <div class="form-errors"><ul><% token.errors.full_messages.each { |m| %><li><%= m %></li><% } %></ul></div>
+        <% end %>
+        <div class="settings-row">
+          <div class="settings-row-label"><%= f.label :name %></div>
+          <div class="settings-row-main"><%= f.text_field :name, required: true, placeholder: "What will use it, e.g. Laptop" %></div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label"><%= f.label :scope, "May" %></div>
+          <div class="settings-row-main"><%= f.select :scope, [ [ "Read", "read" ], [ "Read and write", "write" ] ] %></div>
+          <div class="settings-row-action"><%= f.submit "Make token", class: "btn btn-primary" %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

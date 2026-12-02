@@ -109,6 +109,7 @@ Rails.application.routes.draw do
     patch :cancel_email
   end
   resources :people, only: %i[index create destroy], path: "settings/people"
+  resources :api_tokens, only: %i[index create destroy], path: "settings/api_tokens"
   resources :tracking_categories, except: :show, path: "settings/tracking_categories"
   resource  :bank_feed, only: %i[show create update destroy], path: "settings/bank_feed" do
     post :sync

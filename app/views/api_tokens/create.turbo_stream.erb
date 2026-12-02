@@ -1,0 +1,1 @@
+<%= turbo_stream.replace dom_id(Current.organization, :api_tokens), partial: "tokens", locals: { token: @token, issued: @issued } %>

@@ -1,0 +1,7 @@
+<% content_for :page_title, "API tokens" %>
+<header class="page-header">
+  <h1>API tokens</h1>
+  <%= link_to "← Settings", settings_path, class: "btn btn-secondary" %>
+</header>
+
+<%= render "tokens", token: @token, issued: @issued %>
