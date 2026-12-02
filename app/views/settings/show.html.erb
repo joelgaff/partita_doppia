@@ -141,6 +141,14 @@
         </div>
         <div class="settings-row-action"><%= f.submit "Save year end", class: "btn btn-primary" %></div>
       <% end %>
+      <%= form_with model: @settings, url: lock_date_settings_path, method: :patch, class: "app-form settings-row" do |f| %>
+        <div class="settings-row-label"><%= f.label :lock_date, "Lock date" %></div>
+        <div class="settings-row-main">
+          <%= f.date_field :lock_date, style: "max-width:200px;" %>
+          <p class="settings-row-help">Nothing dated on or before this date can be added, changed, voided or deleted: set it once a period is closed and its figures have gone to the accountant. Imports are let through. Leave it empty to lock nothing.</p>
+        </div>
+        <div class="settings-row-action"><%= f.submit "Save lock date", class: "btn btn-primary", data: { turbo_confirm: "Change the lock date? Everything on or before it can no longer be edited." } %></div>
+      <% end %>
       <%= form_with model: @settings, url: billing_settings_path, method: :patch, class: "app-form settings-row" do |f| %>
         <div class="settings-row-label"><%= f.label :billable_income_account_id, "Billable expenses income" %></div>
         <div class="settings-row-main">

@@ -1452,3 +1452,5 @@ body.native .app-tabs-wrap { display: none; }
 .projection-chart polyline { fill: none; stroke: var(--cyan); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .projection-chart .projection-zero { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .projection-figure figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; margin-top: 6px; flex-wrap: wrap; }
+
+.lock-mark { font-size: 12px; color: var(--muted, #8a97a8); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }

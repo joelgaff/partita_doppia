@@ -98,6 +98,7 @@ Rails.application.routes.draw do
     patch :invoicing
     patch :billing
     patch :financial_year
+    patch :lock_date
     patch :emailing
     patch :mailing
     patch :appearance
