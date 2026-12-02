@@ -54,7 +54,7 @@ class SavedReportTest < ActiveSupport::TestCase
   test "sections can be hidden, but only ones the report has" do
     report = save_report(hidden_sections: [ "Expenses", "", "Bogus" ])
     assert_equal [ "Expenses" ], report.reload.hidden_sections
-    assert_equal [ "Revenue", "Expenses" ], report.sections
+    assert_equal [ "Income", "Cost of goods sold", "Expenses", "Other income", "Other expenses" ], report.sections
   end
 
   test "favourites come first, then by name" do

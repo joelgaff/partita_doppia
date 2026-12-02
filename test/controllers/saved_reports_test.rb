@@ -93,17 +93,17 @@ class SavedReportsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='saved_report[name]'][value='March review']"
     assert_select "input[type=checkbox][name='saved_report[favorite]']"
-    assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value=Revenue][checked]"
+    assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value=Income][checked]"
     assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value=Expenses][checked]"
 
-    patch reports_saved_report_path(report), params: { saved_report: { name: "Income only", favorite: "1", shown_sections: [ "", "Revenue" ] } }
+    patch reports_saved_report_path(report), params: { saved_report: { name: "Income only", favorite: "1", shown_sections: [ "", "Income" ] } }
     report.reload
-    assert_equal [ "Income only", true, [ "Expenses" ] ], [ report.name, report.favorite, report.hidden_sections ]
+    assert_equal [ "Income only", true, [ "Cost of goods sold", "Expenses", "Other income", "Other expenses" ] ], [ report.name, report.favorite, report.hidden_sections ]
     assert_equal "1", report.options["compare_count"], "the settings are untouched"
 
     follow_redirect!
     assert_select ".report-head h2", text: "Income only"
-    assert_select "tr.section td", text: "Revenue"
+    assert_select "tr.section td", text: "Income"
     assert_select "tr.section td", text: "Expenses", count: 0
     assert_select "tr.subtotal td", text: "Total expenses", count: 0
     assert_select "tr.grand-total td", text: "Net income"

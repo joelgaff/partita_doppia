@@ -73,6 +73,14 @@ class Reports::OptionsTest < ActiveSupport::TestCase
     assert_not options.filtered_by_tracking?
   end
 
+  test "a tracking filter can ask for lines with no option of a category" do
+    o = options(tracking_option_ids: [ "4", "none:7", "none:x", "none:" ])
+    assert_equal [ 4, "none:7" ], o.tracking_option_ids
+    assert_equal [ "4", "none:7" ], o.to_query["tracking_option_ids"]
+    assert_equal o, options(o.to_query)
+    assert options(tracking_option_ids: [ "none:7" ]).filtered_by_tracking?
+  end
+
   test "the query string carries only what differs from the defaults" do
     assert_equal({}, options.to_query)
     assert_equal({ "preset" => "last_month" }, options(preset: "last_month").to_query)

@@ -52,8 +52,8 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
       assert_select ".report-head", text: /#{@org.name}/
       assert_select ".report-head", text: /Mar 2026/
       assert_select "table.report-table thead th", text: "Mar 2026"
-      assert_select "tr.section td", text: "Revenue"
-      assert_select "tr.subtotal td", text: "Total revenue"
+      assert_select "tr.section td", text: "Income"
+      assert_select "tr.subtotal td", text: "Total income"
       assert_select "tr.grand-total td.num", text: "$699.50"
     end
   end
@@ -91,6 +91,28 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     get reports_profit_and_loss_path(from: "2026-01-01", to: "2026-03-31", tracking_option_ids: [ @north.id ])
     assert_select "tr.grand-total td.num", text: "$1,000.00"
     assert_select "select[name='tracking_option_ids[]'] option[selected][value=?]", @north.id.to_s
+  end
+
+  test "the page and the CSV show the same sections, in the same order" do
+    freight = Plutus::Expense.create!(tenant: @org, name: "Freight", code: "310", xero_type: "DIRECT COSTS")
+    Current.organization = @org
+    create_expense(@org, vendor: "Carrier", amount: 100, category: freight, bank_account: @bank, date: Date.new(2026, 3, 14))
+    Current.reset
+
+    get reports_profit_and_loss_path(march)
+    on_page = css_select("table.report-table tbody tr").map { |tr| tr.css("td")[1].text.strip }
+    assert_equal [ "Income", "Sales", "Total income", "Cost of goods sold", "Freight", "Total cost of goods sold", "Gross profit",
+                   "Expenses", "Hosting", "Total expenses", "Net income" ], on_page
+    assert_select "tr.grand-total td", text: "Gross profit"
+
+    get reports_profit_and_loss_path(march.merge(format: :csv))
+    assert_equal on_page, CSV.parse(response.body).drop(1).map { |r| r[1] }
+  end
+
+  test "the tracking filter offers not assigned" do
+    get reports_profit_and_loss_path(from: "2026-01-01", to: "2026-03-31", tracking_option_ids: [ "none:#{@klass.id}" ])
+    assert_select "select[name='tracking_option_ids[]'] option[selected][value=?]", "none:#{@klass.id}", text: "Not assigned"
+    assert_select "tr.grand-total td.num", text: "$99.50"   # February's 400 less the 300.50 expense; March's 1,000 is North's
   end
 
   test "a figure links to the account's ledger for that column's dates, out of the frame" do

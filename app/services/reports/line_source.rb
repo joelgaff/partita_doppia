@@ -29,9 +29,7 @@ module Reports
     attr_reader :organization, :period
 
     def lines
-      @lines ||= if @tracking_option_ids.any? && wanted_options.empty? then []
-      else (document_lines + journal_lines).select { |line| wanted?(line) }
-      end
+      @lines ||= impossible_filter? ? [] : (document_lines + journal_lines).select { |line| wanted?(line) }
     end
 
     def documents
@@ -82,13 +80,29 @@ module Reports
 
     def wanted?(line)
       return false if @account_ids.any? && !@account_ids.include?(line.account.id)
-      wanted_options.all? { |options| options.intersect?(line.tracking_option_ids) }
+      tracking_filters.all? do |filter|
+        filter[:options].intersect?(line.tracking_option_ids) || (filter[:unassigned] && !filter[:all].intersect?(line.tracking_option_ids))
+      end
     end
 
-    # The chosen options, a list per category: a line must carry one from each.
-    def wanted_options
-      @wanted_options ||= TrackingOption.where(id: @tracking_option_ids, tracking_category: organization.tracking_categories)
-                                        .group_by(&:tracking_category_id).values.map { |options| options.map(&:id) }
+    # One filter per category named: the options chosen from it, whether lines
+    # with none of its options are wanted ("none:<category id>"), and all its
+    # options to tell. A line must pass every category's filter.
+    def tracking_filters
+      @tracking_filters ||= begin
+        chosen     = @tracking_option_ids.grep(Integer)
+        unassigned = @tracking_option_ids.grep(String).map { |f| f.delete_prefix("none:").to_i }
+        categories = organization.tracking_categories.includes(:options)
+        categories.filter_map do |category|
+          all     = category.options.map(&:id)
+          options = all & chosen
+          next if options.empty? && unassigned.exclude?(category.id)
+          { options: options, unassigned: unassigned.include?(category.id), all: all }
+        end
+      end
     end
+
+    # A filter was asked for and none of it is this organisation's: nothing matches, rather than everything.
+    def impossible_filter? = @tracking_option_ids.any? && tracking_filters.empty?
   end
 end

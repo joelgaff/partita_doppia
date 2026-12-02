@@ -149,6 +149,16 @@
   `:section`/`:row`/`:subtotal`/`:total`/`:note`). The page (`reports/_table`), `Reports::CsvExport` and
   `Reports::PdfExport` (Prawn) all draw from it; every report answers `.csv` and `.pdf`. A money cell with
   an account and a period column links to the general ledger for those dates (`report_amount`).
+- The profit and loss runs in sections: Income, Cost of goods sold (then Gross profit), Expenses
+  (then Operating profit, when anything follows), Other income, Other expenses, Net income. An account's
+  section is `Plutus::Account#report_section` (`AccountSections`): from `xero_type`, in either of Xero's
+  spellings, else from its ledger type. The account edit form's "Profit and loss section" writes `xero_type`
+  (`OTHER EXPENSE` is ours; Xero has no such type). `net_income` is still the check figure.
+- A tracking filter value is an option id or `none:<category id>` (lines with no option of that category;
+  the toolbar's "Not assigned").
+- `bin/rails 'reports:seed_saved[/path/file.yml]'` (`Reports::SeedSaved`) creates or updates saved reports
+  by name from a YAML list that names tracking by category and option and an account by code. The file is
+  an installation's own, so it lives in the ops repo. `DRY_RUN=1` previews.
 - `SavedReport` (Save as; Reports → Favourites and Custom): a name, a `report_type` from
   `SavedReport::TYPES`, the options as cleaned by `SavedReport.clean_options`, a star, and a `layout` that
   hides sections. Running one redirects to its report with `saved=<id>`; the page then takes its name and

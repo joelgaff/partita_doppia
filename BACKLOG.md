@@ -23,6 +23,9 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Tax that can't be reclaimed, on a document with several accounts.** The ledger adds it to the first line's account; a tracking-filtered report adds it to each line's own. Totals agree, single accounts can differ.
 - [ ] **The financial year ends on a month's last day.** Xero also takes a day of the month; `financial_year_end_month` is all there is.
 - [ ] **Excel and Google Sheets export.** CSV and PDF only.
+- [ ] **Check the profit and loss against Xero.** For a closed year, every section total and net profit should match Xero's accrual Income Statement to the cent, on books holding the full import. Not done yet: needs the golden exports (`docs/xero_parity/README.md`) and the full history imported.
+- [ ] **A new account's section.** The "Profit and loss section" select is on the edit form only; an account made by hand starts in Income or Expenses.
+- [ ] **Seed the saved reports.** Write the YAML of the Xero custom reports in the ops repo and run `reports:seed_saved`; the cash-basis ones wait for cash basis (`docs/xero_parity/03_CASH_BASIS.md`).
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).
