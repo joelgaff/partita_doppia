@@ -1,47 +1,74 @@
 module Reports
+  # The income statement: accounts grouped into the sections Xero uses (see
+  # AccountSections), with gross profit after cost of goods sold, operating
+  # profit after operating expenses, and net profit at the foot.
   class ProfitAndLoss < BaseReport
-    Row = Struct.new(:account, :amount, keyword_init: true)
+    Row     = Struct.new(:account, :amount, keyword_init: true)
+    Section = Struct.new(:key, :name, :accounts, keyword_init: true)
 
-    def self.offers = %i[compare split tracking zero_rows show_codes decimals percent_of_income total ytd]
-    def self.sections = %w[Revenue Expenses]
+    def self.offers   = %i[compare split tracking zero_rows show_codes decimals percent_of_income total ytd]
+    def self.sections = AccountSections::SECTIONS.values
 
     def title = "Profit and loss"
 
+    # Every section, in statement order, with the accounts that belong to it.
+    def sections
+      @sections ||= begin
+        by_section = accounts.group_by(&:report_section)
+        AccountSections::SECTIONS.map { |key, name| Section.new(key: key, name: name, accounts: by_section[key] || []) }
+      end
+    end
+
     # The plain figures are the first column's.
-    def revenue_rows  = @revenue_rows ||= revenue_accounts.map { |a| Row.new(account: a, amount: balances(period)[a.id]) }
-    def expense_rows  = @expense_rows ||= expense_accounts.map { |a| Row.new(account: a, amount: balances(period)[a.id]) }
+    def revenue_rows   = @revenue_rows ||= rows_of("Plutus::Revenue")
+    def expense_rows   = @expense_rows ||= rows_of("Plutus::Expense")
+    def total_revenue  = sum(:income, period) + sum(:other_income, period)
+    def total_expenses = sum(:cost_of_sales, period) + sum(:operating_expense, period) + sum(:other_expense, period)
 
-    def total_revenue  = revenue(period)
-    def total_expenses = expenses(period)
-    def net_income     = total_revenue - total_expenses
+    def gross_profit     = gross(period)
+    def operating_profit = operating(period)
+    def net_profit       = net(period)
+    def net_income       = net_profit   # the check figure other reports use
 
+    # A section prints when it has a row to show; gross profit when there is a
+    # cost of goods sold to take off, operating profit when something follows it.
     def to_table
+      shown    = sections.to_h { |s| [ s.key, shown(s.accounts) ] }
+      block    = ->(key) { shown[key].any? || key == :income ? section_rows(sections.find { |s| s.key == key }, shown[key]) : [] }
+      below    = shown[:other_income].any? || shown[:other_expense].any?
       statement_table([
-        section_row("Revenue"),
-        *shown(revenue_accounts).map { |a| account_row(a) },
-        sum_row(:subtotal, "Total revenue") { |p| revenue(p) },
-        section_row("Expenses"),
-        *shown(expense_accounts).map { |a| account_row(a) },
-        sum_row(:subtotal, "Total expenses") { |p| expenses(p) },
-        sum_row(:total, "Net income") { |p| revenue(p) - expenses(p) }
+        *block.(:income),
+        *block.(:cost_of_sales),
+        *(shown[:cost_of_sales].any? ? [ sum_row(:total, "Gross profit") { |p| gross(p) } ] : []),
+        *block.(:operating_expense),
+        *(below ? [ sum_row(:total, "Operating profit") { |p| operating(p) } ] : []),
+        *block.(:other_income),
+        *block.(:other_expense),
+        sum_row(:total, "Net profit") { |p| net(p) }
       ])
     end
 
     protected
 
-    def percent_base(period) = revenue(period)
+    def percent_base(period) = sum(:income, period)
 
     private
 
-    def revenue_accounts = accounts_of("Plutus::Revenue")
-    def expense_accounts = accounts_of("Plutus::Expense")
+    def accounts = @accounts ||= accounts_scope.where(type: %w[Plutus::Revenue Plutus::Expense]).order(:code, :name).to_a
 
-    def accounts_of(type)
-      @accounts ||= accounts_scope.where(type: %w[Plutus::Revenue Plutus::Expense]).order(:code, :name).group_by(&:type)
-      @accounts[type] || []
+    def rows_of(type) = accounts.select { |a| a.type == type }.map { |a| Row.new(account: a, amount: balances(period)[a.id]) }
+
+    def section_rows(section, accounts)
+      [ section_row(section.name), *accounts.map { |a| account_row(a) },
+        sum_row(:subtotal, "Total #{section.name.downcase}") { |p| sum(section.key, p) } ]
     end
 
-    def revenue(period)  = revenue_accounts.sum(BigDecimal("0")) { |a| balances(period)[a.id] }
-    def expenses(period) = expense_accounts.sum(BigDecimal("0")) { |a| balances(period)[a.id] }
+    def sum(key, period)
+      sections.find { |s| s.key == key }.accounts.sum(BigDecimal("0")) { |a| balances(period)[a.id] }
+    end
+
+    def gross(period)     = sum(:income, period) - sum(:cost_of_sales, period)
+    def operating(period) = gross(period) - sum(:operating_expense, period)
+    def net(period)       = operating(period) + sum(:other_income, period) - sum(:other_expense, period)
   end
 end

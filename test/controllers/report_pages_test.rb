@@ -52,8 +52,8 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
       assert_select ".report-head", text: /#{@org.name}/
       assert_select ".report-head", text: /Mar 2026/
       assert_select "table.report-table thead th", text: "Mar 2026"
-      assert_select "tr.section td", text: "Revenue"
-      assert_select "tr.subtotal td", text: "Total revenue"
+      assert_select "tr.section td", text: "Income"
+      assert_select "tr.subtotal td", text: "Total income"
       assert_select "tr.grand-total td.num", text: "$699.50"
     end
   end
@@ -122,7 +122,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     rows = CSV.parse(response.body)
     assert_equal [ "Code", "Account", "Mar 2026", "Feb 2026", "Variance" ], rows.first
     assert_equal [ "200", "Sales", "1000.00", "400.00", "600.00" ], rows.find { |r| r[1] == "Sales" }
-    assert_equal [ nil, "Net income", "699.50", "400.00", "299.50" ], rows.last
+    assert_equal [ nil, "Net profit", "699.50", "400.00", "299.50" ], rows.last
   end
 
   test "the balance sheet takes a date, compares dates, and exports" do
