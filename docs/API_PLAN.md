@@ -59,7 +59,7 @@ the stage added.
    before merging: this is a new way in.
 2. **Reference data.** *(built)* Accounts, contacts, tax rates, tracking categories and
    options, bank accounts.
-3. **Documents.** Invoices, bills, expenses, deposits, transfers, journal
+3. **Documents.** *(built)* Invoices, bills, expenses, deposits, transfers, journal
    entries, each with its lines, tracking, payments and history; `/payments`.
 4. **Reports.** Every report in `Reports::Catalog` at `/api/v1/reports/<key>`,
    taking the options the page takes. One controller: every report already

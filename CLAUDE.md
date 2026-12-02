@@ -270,6 +270,12 @@
   filter with set values. A parameter that can't be read is a 400 (`InvalidParameter`), never ignored. Money
   is `json_money(amount)`, a decimal string (`ApiHelper`). An index serves the partial; `show` may add what costs
   a query a record (an account's balance). Tests subclass `ApiTestCase` (`api_get`, `json`).
+- Documents: `Api::V1::DocumentsController` is the parent of the six (`self.documentable_class`), with
+  `SettleableDocumentsController` (invoices, bills: `status`, `number`) and `BankDocumentsController`
+  (expenses, deposits: `bank_account_id`) between; all render `api/v1/documents/_document` by template
+  inheritance. A list carries lines; `show` adds payments, history and attachment names. `status` filters
+  in SQL (`Document.unpaid`, `paid_up`, `part_paid`, `nothing_paid`) and must agree with `Document#status`.
+  A list preloads everything it prints (a test counts queries).
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
 ## Share links

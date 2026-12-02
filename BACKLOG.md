@@ -68,3 +68,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **A token outlives a quiet removal at the hub.** Someone removed at Launchpad loses their tokens only when they next open the pages and are refused. Until then the token works. With one person this is moot; before a second person gets a token, either have the hub tell this app, or refuse a token whose person hasn't been seen signed in for some weeks.
 - [ ] **Tokens never expire.** Revoking is by hand. Decide whether a token should carry an end date.
 - [ ] **Which address the rate limit counts.** It goes by `request.remote_ip`. If production traffic arrives through Cloudflare's proxy without its ranges being trusted, every caller shares one bucket. Log `request.remote_ip` on one production API request to find out.
+- [ ] **`updated_since` on a document misses a payment.** Recording or removing a payment doesn't touch the document's `updated_at`, so a caller syncing invoices by `updated_since` won't see its balance change; they must read `/payments` too. Touching the document from the payment would fix it.
+- [ ] **No search across documents.** Invoices and bills are found by `number`; there is no `q` over reference, memo or party name yet.
+- [ ] **Attachments are named, not served.** A document lists its attachments' file names; there is no address to download one.
