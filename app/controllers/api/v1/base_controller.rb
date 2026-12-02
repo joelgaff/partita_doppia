@@ -153,6 +153,22 @@ class Api::V1::BaseController < ActionController::API
     ActionController::Parameters.new(given).permit(*permitted, **nested)
   end
 
+  # One or several email addresses, as a list or a comma-separated string; a bad one is a 422.
+  def addresses(value, name)
+    list = (value.is_a?(Array) ? value : value.to_s.split(/[,;\s]+/)).map { |address| address.to_s.strip }.compact_blank.uniq(&:downcase)
+    raise InvalidParameter, "#{name} is required: an email address, or several." if list.empty?
+    bad = list.grep_v(URI::MailTo::EMAIL_REGEXP)
+    return list if bad.empty?
+    render_error :unprocessable_entity, "invalid", "#{bad.to_sentence} #{bad.one? ? "isn't an email address" : "aren't email addresses"}."
+    nil
+  end
+
+  # Email leaves the building: an hour's worth is capped for each token, apart from the API's own limit.
+  def self.slows_sending(only:)
+    rate_limit to: 30, within: 1.hour, scope: "api-sending", by: -> { Current.api_token&.id || request.remote_ip }, only: only,
+               with: -> { render_error :too_many_requests, "rate_limited", "That is a lot of email in an hour. Try again later." }
+  end
+
   # Tracking options may only be this organization's: the models look one up by id alone.
   def own_tracking!(ids)
     ids  = Array(ids).flatten.compact_blank.map(&:to_i).uniq
