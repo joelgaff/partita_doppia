@@ -1,0 +1,17 @@
+<%# The part of a report page that redraws: header block, table, export. %>
+<% table = report.to_table %>
+<%= turbo_frame_tag dom_id(Current.organization, :report) do %>
+  <div class="report-head">
+    <h2><%= table.title %></h2>
+    <div class="muted"><%= Current.organization.name %></div>
+    <div class="muted"><%= table.subtitle %><% if report.class.offers?(:basis) %> · <%= options.basis.capitalize %> basis<% end %></div>
+  </div>
+
+  <%= yield %>
+  <%= render "reports/table", table: table, options: options %>
+
+  <div class="report-foot">
+    <span class="muted">Export</span>
+    <%= link_to "CSV", report_path_with(options, format: :csv), class: "btn btn-secondary", data: { turbo: false } %>
+  </div>
+<% end %>

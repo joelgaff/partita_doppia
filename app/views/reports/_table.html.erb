@@ -1,0 +1,23 @@
+<%# A report table (Reports::Table), drawn the same way for every report. %>
+<% text_columns = table.columns.count { |c| c.type == :text } %>
+<div class="report-scroll">
+  <table class="data-table report-table">
+    <thead>
+      <tr>
+        <% table.columns.each_with_index do |column, i| %>
+          <th class="<%= "num" unless column.type == :text %>" <%= "data-frozen" if i == text_columns - 1 %>><%= column.label %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% table.rows.each do |row| %>
+        <tr class="<%= ReportsHelper::REPORT_ROW_CLASSES[row.kind] %>">
+          <% row.cells.each_with_index do |cell, i| %>
+            <% column = table.columns[i] %>
+            <td class="<%= class_names(num: column.type != :text, negative: cell.is_a?(Numeric) && cell.negative?) %>" <%= "data-frozen" if i == text_columns - 1 %>><%= report_cell(cell, column, row, options) %></td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

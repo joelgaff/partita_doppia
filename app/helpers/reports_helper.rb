@@ -1,0 +1,32 @@
+module ReportsHelper
+  # One figure in a report. With an account and a period column behind it, it
+  # links to that account's ledger for the column's dates.
+  def report_amount(value, account: nil, column: nil, options: nil)
+    return "" if value.nil?
+    text = report_money(value, decimals: options.nil? || options.decimals)
+    return text unless account && column&.period
+    dates = { from: column.period.from&.iso8601, to: column.period.to&.iso8601 }.compact
+    link_to text, reports_general_ledger_path(account_id: account.id, **dates), data: { turbo_frame: "_top" }
+  end
+
+  # $1,234.50, -$8.00, or whole dollars when decimals are off.
+  def report_money(value, decimals: true) = number_to_currency(value, precision: decimals ? 2 : 0)
+
+  def report_cell(cell, column, row, options)
+    case column.type
+    when :money   then report_amount(cell, account: row.account, column: column.source, options: options)
+    when :percent then cell.nil? ? "" : "#{number_with_precision(cell, precision: 1)}%"
+    else cell.is_a?(Date) ? cell.strftime("%b %-d, %Y") : cell
+    end
+  end
+
+  REPORT_ROW_CLASSES = { section: "section", subtotal: "subtotal", total: "grand-total", note: "detail" }.freeze
+
+  # This report's address with these options, for the export and save links.
+  def report_path_with(options, **extra) = url_for(options.to_query.merge(extra).merge(only_path: true))
+
+  def report_preset_choices(report)
+    names = report.class.as_of? ? Reports::Period::PRESETS.slice(:this_month, :last_month, :last_quarter, :last_financial_year) : Reports::Period::PRESETS
+    [ [ "Custom dates", "" ] ] + names.map { |key, name| [ report.class.as_of? ? "End of #{name.downcase}" : name, key.to_s ] }
+  end
+end

@@ -2,6 +2,8 @@ module Reports
   class ProfitAndLoss < BaseReport
     Row = Struct.new(:account, :amount, keyword_init: true)
 
+    def self.offers = %i[compare split tracking zero_rows show_codes decimals percent_of_income total ytd]
+
     def title = "Profit and loss"
 
     # The plain figures are the first column's.
