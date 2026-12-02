@@ -14,6 +14,7 @@ class Api::V1::BaseController < ActionController::API
   before_action { request.format = :json }
   rate_limit to: 300, within: 1.minute, scope: "api", with: -> { render_error :too_many_requests, "rate_limited", "Too many requests; wait a minute." }
   before_action :authenticate, :require_write_scope, :one_value_each
+  around_action :answer_once, if: -> { request.post? && request.headers["Idempotency-Key"].present? }
 
   rescue_from ActiveRecord::RecordNotFound do
     render_error :not_found, "not_found", "No such record."
@@ -46,6 +47,24 @@ class Api::V1::BaseController < ActionController::API
   def require_write_scope
     return if request.get? || request.head? || Current.api_token.write?
     render_error :forbidden, "forbidden", "This token is read-only."
+  end
+
+  # A POST sent with an `Idempotency-Key` is done once: asked again, it gets the
+  # first answer back. Only a success is remembered, so a refused request can be
+  # mended and sent again under the same key.
+  def answer_once
+    key, fingerprint = request.headers["Idempotency-Key"].to_s.first(255), ApiIdempotencyKey.fingerprint(request)
+    if (seen = Current.api_token.idempotency_keys.find_by(key: key))
+      return render_error(:unprocessable_entity, "idempotency_key_reused", "This Idempotency-Key was used for a different request.") if seen.fingerprint != fingerprint
+      response.headers["Idempotent-Replayed"] = "true"
+      response.headers["Location"] = seen.location if seen.location
+      return render(json: seen.body, status: seen.status)
+    end
+    yield
+    return unless response.successful?
+    Current.api_token.idempotency_keys.create!(key: key, fingerprint: fingerprint, status: response.status, body: response.body, location: response.headers["Location"])
+  rescue ActiveRecord::RecordNotUnique
+    nil   # the same request, twice at once: the other one has it
   end
 
   # `page[]=1` or `number[a]=1` where one value is meant would break whatever
@@ -116,12 +135,19 @@ class Api::V1::BaseController < ActionController::API
   # The body of a write: the record's fields, bare or under its name. Only the
   # named fields are taken; any other is refused, so a misspelt one is never
   # quietly dropped. `nested` names fields that hold a list of records.
-  def fields(key, *permitted, nested: {})
+  def fields(key, *permitted, nested: {}, allow_empty: false)
     body  = request.request_parameters
     given = body[key.to_s].is_a?(Hash) ? body[key.to_s] : body
-    raise InvalidParameter, "Send the #{key.to_s.humanize.downcase}'s fields as JSON." if given.empty?
+    raise InvalidParameter, "Send the #{key.to_s.humanize.downcase}'s fields as JSON." if given.empty? && !allow_empty
     unknown = given.keys - permitted.map(&:to_s) - nested.keys.map(&:to_s)
     raise InvalidParameter, "Unknown #{'field'.pluralize(unknown.size)}: #{unknown.join(', ')}." if unknown.any?
+    nested.each do |list, allowed|
+      rows = given[list.to_s] or next
+      raise InvalidParameter, "#{list} must be a list of records." unless rows.is_a?(Array) && rows.all?(Hash)
+      names   = allowed.flat_map { |name| name.is_a?(Hash) ? name.keys : name }.map(&:to_s)
+      unknown = rows.flat_map(&:keys).uniq - names
+      raise InvalidParameter, "Unknown #{'field'.pluralize(unknown.size)} in #{list}: #{unknown.join(', ')}." if unknown.any?
+    end
     ActionController::Parameters.new(given).permit(*permitted, **nested)
   end
 
@@ -140,6 +166,7 @@ class Api::V1::BaseController < ActionController::API
   # What the model, or a rule of the books, refuses: 422 with the reason and the fields at fault.
   def render_invalid(record, message = nil)
     message ||= record.errors.full_messages.to_sentence.presence || "It could not be saved"
+    message = "#{record.label} #{message}" if message.match?(/\A[a-z]/) && record.respond_to?(:label)   # "is in a locked period" needs its subject
     render_error :unprocessable_entity, "invalid", "#{message.delete_suffix('.')}.", fields: record.errors.to_hash.presence
   end
 

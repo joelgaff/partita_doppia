@@ -18,6 +18,7 @@ module DocumentHistory
   end
 
   def record_event!(action, **details)
+    details[:api_token] = Current.api_token.name if Current.api_token   # done through the API, by which token
     events.create!(organization: organization, user: Current.user, action: action.to_s, details: details.compact.as_json)
   end
 

@@ -21,7 +21,8 @@ class DocumentEvent < ApplicationRecord
   end
 
   def actor_name
-    user&.name.presence || user&.email.presence || (details["source"] == "xero_import" ? "Xero import" : "System")
+    name = user&.name.presence || user&.email.presence || (details["source"] == "xero_import" ? "Xero import" : "System")
+    details["api_token"].present? ? "#{name} via API token #{details['api_token']}" : name
   end
 
   def title

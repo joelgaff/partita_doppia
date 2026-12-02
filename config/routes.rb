@@ -129,7 +129,13 @@ Rails.application.routes.draw do
       resource :organization, only: :show
       resources :contacts, :tax_rates, :tracking_categories, only: %i[index show create update destroy]
       resources :accounts, :bank_accounts, only: %i[index show create update]   # archived, never removed
-      resources :invoices, :bills, :expenses, :deposits, :transfers, :journal_entries, :payments, only: %i[index show]
+      resources :invoices, :bills, :expenses, :deposits, :transfers, :journal_entries, only: %i[index show create update destroy] do
+        member do
+          post :approve   # a draft becomes real
+          post :void      # undone, and kept for the record
+        end
+      end
+      resources :payments, only: %i[index show create destroy]
       resources :bank_transactions, :bank_rules, :recurring_invoices, only: %i[index show]
       get "reconciliation", to: "reconciliations#show"
       get "history",        to: "history#index"
