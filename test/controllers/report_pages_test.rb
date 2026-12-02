@@ -106,6 +106,14 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?][data-turbo=false]", reports_profit_and_loss_path(query.merge(format: :csv)), text: "CSV"
   end
 
+  test "in the app the export links hand the file to the share sheet" do
+    get reports_profit_and_loss_path(march)
+    %i[csv pdf].each do |format|
+      path = reports_profit_and_loss_path("from" => "2026-03-01", "to" => "2026-03-31", format: format)
+      assert_select "a[href=?][data-controller='bridge--share'][data-action='click->bridge--share#share'][data-bridge-url=?]", path, path
+    end
+  end
+
   test "the P&L answers CSV with the same figures" do
     get reports_profit_and_loss_path(march.merge(compare_count: "1", format: :csv))
     assert_response :success

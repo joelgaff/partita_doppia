@@ -14,8 +14,12 @@
 
   <div class="report-foot">
     <span class="muted">Export</span>
-    <%= link_to "CSV", report_path_with(options, format: :csv), class: "btn btn-secondary", data: { turbo: false } %>
-    <%= link_to "PDF", report_path_with(options, format: :pdf), class: "btn btn-secondary", data: { turbo: false }, target: "_blank", rel: "noopener" %>
+    <%# In the app the file goes to the native share sheet; in a browser the links work as they are. %>
+    <% %i[csv pdf].each do |format| %>
+      <% path = report_path_with(options, format: format) %>
+      <%= link_to format.to_s.upcase, path, class: "btn btn-secondary", target: ("_blank" if format == :pdf), rel: ("noopener" if format == :pdf),
+            data: { turbo: false, controller: "bridge--share", action: "click->bridge--share#share", bridge_url: path } %>
+    <% end %>
 
     <div class="report-save">
       <% if saved_report %>
