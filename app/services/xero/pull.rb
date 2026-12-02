@@ -83,7 +83,7 @@ module Xero
     end
 
     BANK_TXN_HEADERS = %w[Type BankTransactionID Date ContactName Reference BankAccount Description Quantity UnitAmount
-                          AccountCode TaxType TrackingName1 TrackingOption1 TrackingName2 TrackingOption2].freeze
+                          AccountCode TaxType TrackingName1 TrackingOption1 TrackingName2 TrackingOption2 ShowOnCashBasisReports].freeze
 
     # Spend and receive money, one row per line, unit amounts net of tax.
     # Transfers, prepayments and overpayments are other things and are skipped here.
@@ -125,7 +125,7 @@ module Xero
     end
 
     JOURNAL_HEADERS = %w[JournalDate JournalNumber SourceType Reference Description AccountCode NetAmount TaxType
-                         TrackingName1 TrackingOption1 TrackingName2 TrackingOption2].freeze
+                         TrackingName1 TrackingOption1 TrackingName2 TrackingOption2 ShowOnCashBasisReports].freeze
 
     # Posted manual journals in the journal importer's shape; a positive
     # LineAmount is a debit.
@@ -138,7 +138,7 @@ module Xero
             t1, t2 = Array(line["Tracking"]).first(2)
             out << [ date(j["Date"]), "MJ-#{j['ManualJournalID']}", "MANJOURNAL", j["Narration"], line["Description"].presence || j["Narration"],
                      line["AccountCode"], line["LineAmount"], line["TaxType"],
-                     t1&.dig("Name"), t1&.dig("Option"), t2&.dig("Name"), t2&.dig("Option") ]
+                     t1&.dig("Name"), t1&.dig("Option"), t2&.dig("Name"), t2&.dig("Option"), j["ShowOnCashBasisReports"] ]
           end
         end
       end

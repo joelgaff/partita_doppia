@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_005012) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_031310) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -260,6 +260,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_005012) do
     t.string "xero_source_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "cash_basis", default: true, null: false
     t.index ["xero_journal_number"], name: "idx_journal_entries_xero_number", unique: true, where: "xero_journal_number IS NOT NULL"
   end
 

@@ -63,6 +63,21 @@ class DocumentsFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "a journal entry can be kept off cash basis reports, and says so" do
+    get new_journal_entry_path
+    assert_select "input[type=checkbox][name='document[documentable_attributes][cash_basis]'][checked]"
+
+    post journal_entries_path, params: { document: { date: "2026-09-01", documentable_attributes: {
+      narrative: "Accrue", cash_basis: "0", lines_attributes: { "0" => { account_id: @hosting.id, debit_amount: 10 }, "1" => { account_id: @ap.id, credit_amount: 10 } } } } }
+    doc = @org.documents.journal_entries.sole
+    assert_not doc.journal_entry.cash_basis
+    get journal_entry_path(doc)
+    assert_select "dd", text: /Accrual only/
+
+    patch journal_entry_path(doc), params: { document: { documentable_attributes: { cash_basis: "1" } } }
+    assert doc.journal_entry.reload.cash_basis
+  end
+
   test "re-renders the form with the type's errors" do
     post invoices_path, params: { document: { date: "2026-09-01", documentable_attributes: {}, line_items_attributes: line(5, @sales) } }
     assert_response :unprocessable_entity

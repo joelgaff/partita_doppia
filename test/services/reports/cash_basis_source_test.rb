@@ -100,6 +100,18 @@ class Reports::CashBasisSourceTest < ActiveSupport::TestCase
     assert_empty source(month(2)).to_a
   end
 
+  test "a journal counts on cash basis unless it is marked not to" do
+    journal(Date.new(2026, 2, 8), [ [ @hosting, 40, 0 ], [ @bank.account, 0, 40 ] ])
+    journal(Date.new(2026, 2, 9), [ [ @hosting, 500, 0 ], [ @ap, 0, 500 ] ], cash_basis: false)
+
+    assert_equal BigDecimal("40"),  cash(month(2))[@hosting.id]
+    assert_equal BigDecimal("540"), accrual(month(2))[@hosting.id]
+  end
+
+  test "a journal shows on cash basis reports unless told otherwise" do
+    assert JournalEntry.new.cash_basis
+  end
+
   test "a contact filter keeps that contact's payments" do
     inv = create_invoice(@org, contact: @acme, amount: 300, receivable: @ar, revenue: @sales, date: Date.new(2026, 1, 15))
     pay(inv, 300, Date.new(2026, 2, 10))
@@ -116,6 +128,11 @@ class Reports::CashBasisSourceTest < ActiveSupport::TestCase
   def accrual(period) = Reports::LineSource.new(organization: @org, period: period).balances
 
   def pay(document, amount, date) = document.payments.create!(organization: @org, amount: amount, paid_on: date, bank_account: @bank)
+
+  def journal(date, lines, **attrs)
+    @org.documents.create!(date: date, documentable: JournalEntry.new(narrative: "Adj", **attrs,
+      lines_attributes: lines.map { |account, debit, credit| { account_id: account.id, debit_amount: debit, credit_amount: credit } }))
+  end
 
   def invoice(date, lines)
     @org.documents.create!(date: date, contact: @acme,

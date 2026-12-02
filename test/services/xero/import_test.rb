@@ -95,6 +95,7 @@ class Xero::ImportTest < ActiveSupport::TestCase
 
     journal = @org.documents.journal_entries.sole
     assert_equal "MJ-mj1", journal.journal_entry.xero_journal_number, "only the posted manual journal"
+    assert_not journal.journal_entry.cash_basis, "Xero's ShowOnCashBasisReports comes across"
     assert_equal "Summit Races", journal.journal_entry.lines.find_by!(account: @org.plutus_accounts.find_by!(code: "3000")).tracking_option_for(klass).name
 
     debits  = Plutus::DebitAmount.joins(:account).where(plutus_accounts: { tenant_id: @org.id }).sum(:amount)

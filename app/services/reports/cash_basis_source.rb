@@ -6,6 +6,7 @@ module Reports
   #   period carries its share (payment ÷ document total) of every line, and
   #   of each line's tax on the tax account, dated the day it was paid.
   # - An expense or a deposit is cash already and reads as it does on accrual.
+  # - A journal counts unless it is marked to stay off cash basis reports.
   # - A transfer is neither income nor expense on either basis.
   class CashBasisSource < LineSource
     SPOT = %w[Expense Deposit].freeze
@@ -13,6 +14,8 @@ module Reports
     private
 
     def all_lines = document_lines(SPOT) + journal_lines + payment_lines
+
+    def journals = super.where(documentable_id: JournalEntry.where(cash_basis: true).select(:id))
 
     def payment_lines
       settled_documents.flat_map do |document|

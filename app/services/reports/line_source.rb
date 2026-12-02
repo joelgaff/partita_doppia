@@ -61,11 +61,13 @@ module Reports
     end
 
     def journal_lines
-      entries = documents.journal_entries.index_by(&:documentable_id)
+      entries = journals.index_by(&:documentable_id)
       JournalLine.where(journal_entry_id: entries.keys).includes(:account, :tracking_selections).map do |line|
         build(line, entries[line.journal_entry_id], debit: line.debit_amount, credit: line.credit_amount)
       end
     end
+
+    def journals = documents.journal_entries
 
     def folds_tax?(item, document)
       rate = item.tax_rate or return false
