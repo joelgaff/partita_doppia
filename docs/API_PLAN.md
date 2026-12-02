@@ -61,7 +61,7 @@ the stage added.
    options, bank accounts.
 3. **Documents.** *(built)* Invoices, bills, expenses, deposits, transfers, journal
    entries, each with its lines, tracking, payments and history; `/payments`.
-4. **Reports.** Every report in `Reports::Catalog` at `/api/v1/reports/<key>`,
+4. **Reports.** *(built)* Every report in `Reports::Catalog` at `/api/v1/reports/<key>`,
    taking the options the page takes. One controller: every report already
    builds a `Reports::Table`. Budgets and saved reports.
 5. **Banking and control.** Statement lines with their match state, the

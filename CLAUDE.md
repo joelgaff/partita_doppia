@@ -276,6 +276,13 @@
   inheritance. A list carries lines; `show` adds payments, history and attachment names. `status` filters
   in SQL (`Document.unpaid`, `paid_up`, `part_paid`, `nothing_paid`) and must agree with `Document#status`.
   A list preloads everything it prints (a test counts queries).
+- Reports: `/api/v1/reports` is the catalogue (key, what it requires, the options it reads) and
+  `/api/v1/reports/<key>` any report in it as its `Reports::Table` (`title`, `subtitle`, the `options` it ran
+  with, `columns`, `rows` with `kind`, `cells`, `account_id` and `record`). `Reports::Builder` builds the
+  report from the key and parameters; unlike the pages it never picks a default subject (a missing
+  `account_id` is a 400), and dates or a preset that can't be read are refused. **A new catalogue report is
+  served with no API change**, unless it is about something: then it goes in `Builder::SUBJECTS`. A saved
+  report runs at `/api/v1/saved_reports/:id/report`. The cash projection has its own shape.
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
 ## Share links
