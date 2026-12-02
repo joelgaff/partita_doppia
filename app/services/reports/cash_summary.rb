@@ -106,7 +106,7 @@ module Reports
     def flow_rows(group, sign = 1)
       periods = columns.select(&:period?).map(&:period)
       group.select { |a| options.zero_rows || periods.any? { |p| effects(p)[a.id].nonzero? } }.map do |account|
-        Table::Row.new(kind: :row, cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| sign * effects(p)[account.id] } })
+        Table::Row.line(cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| sign * effects(p)[account.id] } })
       end
     end
 

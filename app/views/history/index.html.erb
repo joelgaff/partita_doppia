@@ -19,6 +19,6 @@
   <%= link_to "CSV", history_path(request.query_parameters.except("page").merge(format: :csv)), class: "btn btn-secondary", data: { turbo: false } %>
 <% end %>
 
-<p class="muted" style="font-size:13px;">Every record made, changed or removed here since the log began. Imports are not in it.</p>
+<p class="report-note">Every record made, changed or removed here since the log began. Imports are not in it.</p>
 <%= render "history/events", events: @events %>
 <%= render "shared/pagination" %>

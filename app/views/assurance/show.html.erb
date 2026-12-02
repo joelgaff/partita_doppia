@@ -12,7 +12,7 @@
 
 <% case @tab %>
 <% when "activity" %>
-  <p class="muted" style="font-size:13px;">The days each person made changes, over the last year. Darker is busier.</p>
+  <p class="report-note">The days each person made changes, over the last year. Darker is busier.</p>
   <% @people.each do |user, days| %>
     <% busiest = days.values.max %>
     <section class="activity-user">
@@ -26,12 +26,12 @@
     </section>
   <% end %>
 <% when "bank" %>
-  <p class="muted" style="font-size:13px;">Bank accounts added and bank details changed. A change nobody remembers making is worth asking about.</p>
+  <p class="report-note">Bank accounts added and bank details changed. A change nobody remembers making is worth asking about.</p>
   <%= render "history/events", events: @events %>
 <% when "contacts" %>
-  <p class="muted" style="font-size:13px;">Changes to a contact's email, address, account or tax number: the details a payment redirection would start with.</p>
+  <p class="report-note">Changes to a contact's email, address, account or tax number: the details a payment redirection would start with.</p>
   <%= render "history/events", events: @events %>
 <% when "documents" %>
-  <p class="muted" style="font-size:13px;">Invoices, bills and other documents edited or voided after they were paid or reconciled, and any that were deleted.</p>
+  <p class="report-note">Invoices, bills and other documents edited or voided after they were paid or reconciled, and any that were deleted.</p>
   <%= render "history/events", events: @events %>
 <% end %>

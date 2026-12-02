@@ -73,24 +73,24 @@ module Reports
       Table.new(title: title, subtitle: subtitle,
                 columns: [ Table::Column.text(party_label), *buckets.map { |b| Table::Column.money(b) },
                            Table::Column.money("Total") ],
-                rows: rows.map { |r| Table::Row.new(kind: :row, cells: [ r.contact_name, *buckets.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
-                      [ Table::Row.new(kind: :total, cells: [ "Totals", *buckets.map { |b| totals_by_bucket[b] }, grand_total ]) ])
+                rows: rows.map { |r| Table::Row.line(cells: [ r.contact_name, *buckets.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
+                      [ Table::Row.total(cells: [ "Totals", *buckets.map { |b| totals_by_bucket[b] }, grand_total ]) ])
     end
 
     def detail_table
       body = rows.flat_map do |row|
-        [ Table::Row.new(kind: :section, cells: [ row.contact_name ] + Array.new(7)),
+        [ Table::Row.section(cells: [ row.contact_name ] + Array.new(7)),
           *row.entries.map { |e|
-            Table::Row.new(kind: :row, record: e.document, cells: [ e.document.label, e.date, e.due_date, e.document.reference.presence, e.total, e.paid, e.due, e.bucket ])
+            Table::Row.line(record: e.document, cells: [ e.document.label, e.date, e.due_date, e.document.reference.presence, e.total, e.paid, e.due, e.bucket ])
           },
-          Table::Row.new(kind: :subtotal, cells: [ "Total #{row.contact_name}", nil, nil, nil, row.entries.sum(&:total), row.entries.sum(&:paid), row.total, nil ]) ]
+          Table::Row.subtotal(cells: [ "Total #{row.contact_name}", nil, nil, nil, row.entries.sum(&:total), row.entries.sum(&:paid), row.total, nil ]) ]
       end
       Table.new(title: "#{title}, detail", subtitle: subtitle,
                 columns: [ Table::Column.link(document_label), Table::Column.text("Date"),
                            Table::Column.text("Due"), Table::Column.text("Reference"),
                            Table::Column.money("Total"), Table::Column.money("Paid"),
                            Table::Column.money("Outstanding"), Table::Column.text("Age") ],
-                rows: body + [ Table::Row.new(kind: :total, cells: [ "Totals", nil, nil, nil, entries.sum(BigDecimal("0"), &:total), entries.sum(BigDecimal("0"), &:paid), grand_total, nil ]) ])
+                rows: body + [ Table::Row.total(cells: [ "Totals", nil, nil, nil, entries.sum(BigDecimal("0"), &:total), entries.sum(BigDecimal("0"), &:paid), grand_total, nil ]) ])
     end
   end
 end

@@ -115,14 +115,14 @@ module Reports
     def detail_rows
       section = ->(heading, items) {
         next [] if items.empty?
-        [ Table::Row.new(kind: :section, cells: [ nil, heading, nil, nil ]),
-          *items.map { |i| Table::Row.new(kind: :row, record: i.record, cells: [ i.date, i.description, i.reference, i.amount ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, "Total", nil, items.sum(BigDecimal("0"), &:amount) ]) ]
+        [ Table::Row.section(cells: [ nil, heading, nil, nil ]),
+          *items.map { |i| Table::Row.line(record: i.record, cells: [ i.date, i.description, i.reference, i.amount ]) },
+          Table::Row.subtotal(cells: [ nil, "Total", nil, items.sum(BigDecimal("0"), &:amount) ]) ]
       }
       section.("Outstanding payments", outstanding_payments) + section.("Outstanding receipts", outstanding_receipts) +
         section.("Statement lines not yet reconciled", unreconciled) +
         section.("Reconciled statement lines, #{as_of.strftime('%b %Y')}", reconciled) +
-        [ Table::Row.new(kind: :section, cells: [ nil, "Summary", nil, nil ]) ]
+        [ Table::Row.section(cells: [ nil, "Summary", nil, nil ]) ]
     end
   end
 end

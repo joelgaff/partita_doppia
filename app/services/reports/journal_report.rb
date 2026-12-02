@@ -19,13 +19,13 @@ module Reports
     def to_table
       money = ->(amount) { amount.zero? ? nil : amount }
       rows  = entries.flat_map do |entry|
-        [ Table::Row.new(kind: :section, record: entry.record, cells: [ entry.date, entry.source, entry.description, nil, nil, nil ]),
-          *entry.legs.map { |leg| Table::Row.new(kind: :row, cells: [ nil, nil, nil, leg.account.label, money.(leg.debit), money.(leg.credit) ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, nil, nil, "Journal #{entry.number}", entry.legs.sum(&:debit), entry.legs.sum(&:credit) ]) ]
+        [ Table::Row.section(record: entry.record, cells: [ entry.date, entry.source, entry.description, nil, nil, nil ]),
+          *entry.legs.map { |leg| Table::Row.line(cells: [ nil, nil, nil, leg.account.label, money.(leg.debit), money.(leg.credit) ]) },
+          Table::Row.subtotal(cells: [ nil, nil, nil, "Journal #{entry.number}", entry.legs.sum(&:debit), entry.legs.sum(&:credit) ]) ]
       end
       legs = entries.flat_map(&:legs)
       Table.new(title: title, subtitle: subtitle,
-                rows: rows + [ Table::Row.new(kind: :total, cells: [ nil, nil, nil, "Totals", legs.sum(BigDecimal("0"), &:debit), legs.sum(BigDecimal("0"), &:credit) ]) ],
+                rows: rows + [ Table::Row.total(cells: [ nil, nil, nil, "Totals", legs.sum(BigDecimal("0"), &:debit), legs.sum(BigDecimal("0"), &:credit) ]) ],
                 columns: [ Table::Column.text("Date"), Table::Column.text("Source"),
                            Table::Column.link("Description"), Table::Column.text("Account"),
                            Table::Column.money("Debit"), Table::Column.money("Credit") ])

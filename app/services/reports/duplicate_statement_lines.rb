@@ -26,12 +26,12 @@ module Reports
     def to_table
       rows = groups.flat_map do |group|
         heading = [ group.bank_account.name, group.date.strftime("%b %-d, %Y"), group.payee, number_to_currency(group.amount) ].join(" · ")
-        [ Table::Row.new(kind: :section, cells: [ heading, nil, nil, nil, nil ]),
+        [ Table::Row.section(cells: [ heading, nil, nil, nil, nil ]),
           *group.lines.sort_by(&:id).map { |l|
-            Table::Row.new(kind: :row, record: l.document || l.payments.first, cells: [ l.posted_on, l.display_payee, l.external_id.presence || l.reference.presence, l.status.capitalize, l.amount ])
+            Table::Row.line(record: l.document || l.payments.first, cells: [ l.posted_on, l.display_payee, l.external_id.presence || l.reference.presence, l.status.capitalize, l.amount ])
           } ]
       end
-      rows = [ Table::Row.new(kind: :note, cells: [ nil, "No statement lines look like duplicates in these dates.", nil, nil, nil ]) ] if rows.empty?
+      rows = [ Table::Row.note(cells: [ nil, "No statement lines look like duplicates in these dates.", nil, nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
                 columns: [ Table::Column.text("Date"), Table::Column.link("Statement line"),
                            Table::Column.text("Bank's id"), Table::Column.text("Status"),

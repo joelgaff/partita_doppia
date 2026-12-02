@@ -38,6 +38,12 @@ module Reports
     # `kind` is :section (a heading), :row, :subtotal, :total or :note.
     # `account` is the account a row is about, when there is one; `record` is
     # the document or payment behind a row that is one transaction.
-    Row = Struct.new(:kind, :cells, :account, :record, keyword_init: true)
+    Row = Struct.new(:kind, :cells, :account, :record, keyword_init: true) do
+      def self.section(**row)  = new(kind: :section, **row)    # a heading
+      def self.line(**row)     = new(kind: :row, **row)        # an ordinary row
+      def self.subtotal(**row) = new(kind: :subtotal, **row)
+      def self.total(**row)    = new(kind: :total, **row)
+      def self.note(**row)     = new(kind: :note, **row)       # a quieter row: an opening balance, a remark
+    end
   end
 end

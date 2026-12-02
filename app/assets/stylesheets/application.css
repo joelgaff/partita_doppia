@@ -1476,3 +1476,7 @@ body.native .app-tabs-wrap { display: none; }
 .report-check-inline { align-self: flex-end; margin-bottom: 10px; }
 .report-card-blurb { margin: 8px 0 12px; font-size: 13px; color: var(--dim); }
 .report-card-link { display: block; }
+.nowrap { white-space: nowrap; }
+.wrap { white-space: normal; }
+.empty-row { text-align: center; }
+.field-wide { flex: 1; }

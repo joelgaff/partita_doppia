@@ -18,11 +18,11 @@ module Reports
       groups = KINDS.map { |type, heading| [ heading, documents.select { |d| d.documentable_type == type }.map { |d| [ d.date, d.label, d.reference.presence, d.total, d ] } ] } +
                [ [ "Payments received", payments(:received) ], [ "Payments made", payments(:made) ] ]
       rows = groups.reject { |_, items| items.empty? }.flat_map do |heading, items|
-        [ Table::Row.new(kind: :section, cells: [ heading, nil, nil, nil ]),
-          *items.sort_by { |i| [ i.first, i.last.id ] }.map { |date, label, reference, amount, record| Table::Row.new(kind: :row, record: record, cells: [ date, label, reference, amount ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, "Total #{heading.downcase}", nil, items.sum(BigDecimal("0")) { |i| i[3] } ]) ]
+        [ Table::Row.section(cells: [ heading, nil, nil, nil ]),
+          *items.sort_by { |i| [ i.first, i.last.id ] }.map { |date, label, reference, amount, record| Table::Row.line(record: record, cells: [ date, label, reference, amount ]) },
+          Table::Row.subtotal(cells: [ nil, "Total #{heading.downcase}", nil, items.sum(BigDecimal("0")) { |i| i[3] } ]) ]
       end
-      rows = [ Table::Row.new(kind: :note, cells: [ nil, "Nothing with #{contact.name} in these dates.", nil, nil ]) ] if rows.empty?
+      rows = [ Table::Row.note(cells: [ nil, "Nothing with #{contact.name} in these dates.", nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
                 columns: [ Table::Column.text("Date"), Table::Column.link("Transaction"),
                            Table::Column.text("Reference"), Table::Column.money("Amount") ])

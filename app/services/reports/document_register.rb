@@ -48,11 +48,11 @@ module Reports
 
     def summary_table
       rows = documents.map do |doc|
-        Table::Row.new(kind: :row, record: doc, cells: [ doc.label, doc.counterparty, doc.date, due_of(doc), doc.reference.presence, STATUSES[status_of(doc)],
+        Table::Row.line(record: doc, cells: [ doc.label, doc.counterparty, doc.date, due_of(doc), doc.reference.presence, STATUSES[status_of(doc)],
                                                          doc.total, doc.paid_amount, doc.voided? ? BigDecimal("0") : doc.total - doc.paid_amount ])
       end
       sums = [ counted.sum(BigDecimal("0"), &:total), counted.sum(BigDecimal("0"), &:paid_amount) ]
-      Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.new(kind: :total, cells: [ "Totals", nil, nil, nil, nil, nil, *sums, sums.first - sums.last ]) ],
+      Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.total(cells: [ "Totals", nil, nil, nil, nil, nil, *sums, sums.first - sums.last ]) ],
                 columns: [ Table::Column.link(KINDS[kind]) ] +
                          %w[Contact Date Due Reference Status].map { |l| Table::Column.text(l) } +
                          %w[Total Paid Outstanding].map { |l| Table::Column.money(l) })
@@ -62,14 +62,14 @@ module Reports
       rows = documents.flat_map do |doc|
         doc.line_items.map do |item|
           quantity = item.quantity.to_d
-          Table::Row.new(kind: :row, record: doc, cells: [ doc.label, doc.counterparty, doc.date, item.description, (quantity.frac.zero? ? quantity.to_i : quantity.to_f).to_s, item.unit_amount,
+          Table::Row.line(record: doc, cells: [ doc.label, doc.counterparty, doc.date, item.description, (quantity.frac.zero? ? quantity.to_i : quantity.to_f).to_s, item.unit_amount,
                                                            item.account.label, item.tax_rate&.name,
                                                            item.tracking_selections.map { |s| s.tracking_option.name }.join(", ").presence, item.tax_total, item.gross ])
         end
       end
       lines = counted.flat_map(&:line_items)
       Table.new(title: title, subtitle: subtitle,
-                rows: rows + [ Table::Row.new(kind: :total, cells: [ "Totals" ] + Array.new(8) + [ lines.sum(BigDecimal("0"), &:tax_total), lines.sum(BigDecimal("0"), &:gross) ]) ],
+                rows: rows + [ Table::Row.total(cells: [ "Totals" ] + Array.new(8) + [ lines.sum(BigDecimal("0"), &:tax_total), lines.sum(BigDecimal("0"), &:gross) ]) ],
                 columns: [ Table::Column.link(KINDS[kind]) ] +
                          %w[Contact Date Description Quantity].map { |l| Table::Column.text(l) } + [ Table::Column.money("Unit price") ] +
                          [ "Account", "Tax rate", "Tracking" ].map { |l| Table::Column.text(l) } +

@@ -5,13 +5,13 @@
     <% events.each do |event| %>
       <% path = case event.subject when Document, Payment then entry_path_for(event.subject) when Contact then contact_path(event.subject) end %>
       <tr>
-        <td class="muted" style="white-space:nowrap;"><%= event.created_at.strftime("%b %-d, %Y %H:%M") %></td>
+        <td class="muted nowrap"><%= event.created_at.strftime("%b %-d, %Y %H:%M") %></td>
         <td><%= event.user&.name.presence || event.user&.email_address || "—" %></td>
         <td data-cell="primary"><span class="muted"><%= event.kind %>:</span> <%= link_to_if path, event.subject_label, path %></td>
         <td><%= event.action %></td>
-        <td class="muted" style="white-space:normal;"><%= event.summary %></td>
+        <td class="muted wrap"><%= event.summary %></td>
       </tr>
     <% end %>
-    <% if events.empty? %><tr><td colspan="5" class="muted" style="text-align:center;">Nothing here.</td></tr><% end %>
+    <% if events.empty? %><tr><td colspan="5" class="muted empty-row">Nothing here.</td></tr><% end %>
   </tbody>
 </table>

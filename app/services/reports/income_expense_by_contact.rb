@@ -21,7 +21,7 @@ module Reports
                   .sort_by { |name, *| [ name == "No contact" ? 1 : 0, name.downcase ] }
       totals = (1..3).map { |i| rows.sum(BigDecimal("0")) { |r| r[i] } }
       Table.new(title: title, subtitle: heading,
-                rows: rows.map { |cells| Table::Row.new(kind: :row, cells: cells) } + [ Table::Row.new(kind: :total, cells: [ "Totals", *totals ]) ],
+                rows: rows.map { |cells| Table::Row.line(cells: cells) } + [ Table::Row.total(cells: [ "Totals", *totals ]) ],
                 columns: [ Table::Column.text("Contact") ] + %w[Income Expenses Net].map { |l| Table::Column.money(l) })
     end
   end

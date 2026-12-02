@@ -13,13 +13,13 @@ module Reports
       rows = accounts.filter_map do |a|
         figures = [ opening_of(a), balances(period)[a.id] ]
         next if figures.all?(&:zero?) && !options.zero_rows
-        Table::Row.new(kind: :row, account: a, cells: lead(a.code, a.name) + figures + [ figures.sum ])
+        Table::Row.line(account: a, cells: lead(a.code, a.name) + figures + [ figures.sum ])
       end
       earned = [ [ "Retained earnings", *retained ], [ "Current year earnings", *current_year ] ]
-               .map { |label, opening, movement| Table::Row.new(kind: :row, cells: lead(nil, label) + [ opening, movement, opening + movement ]) }
+               .map { |label, opening, movement| Table::Row.line(cells: lead(nil, label) + [ opening, movement, opening + movement ]) }
       all    = rows + earned
       total  = (0..2).map { |i| all.sum(BigDecimal("0")) { |r| r.cells[-3 + i] } }
-      Table.new(title: title, subtitle: heading, rows: all + [ Table::Row.new(kind: :total, cells: lead(nil, "Total equity") + total) ],
+      Table.new(title: title, subtitle: heading, rows: all + [ Table::Row.total(cells: lead(nil, "Total equity") + total) ],
                 columns: lead_columns + [ [ "Opening", nil ], [ "Movement", columns.first ], [ "Closing", nil ] ]
                          .map { |label, source| Table::Column.money(label, source: source) })
     end

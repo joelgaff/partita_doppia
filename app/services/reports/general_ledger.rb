@@ -65,10 +65,10 @@ module Reports
     def block_rows(block, heading:)
       money = ->(amount) { amount.zero? ? nil : amount }
       edge  = ->(kind, label, amount) { Table::Row.new(kind: kind, account: block.account, cells: [ nil, nil, label, nil, nil, nil, nil, amount ]) }
-      [ (Table::Row.new(kind: :section, cells: [ block.account.label ] + Array.new(7)) if heading),
+      [ (Table::Row.section(cells: [ block.account.label ] + Array.new(7)) if heading),
         edge.(:note, "Opening balance", block.opening),
         *block.lines.map { |l|
-          Table::Row.new(kind: :row, record: l.document,
+          Table::Row.line(record: l.document,
                          cells: [ l.date, l.source, l.description, l.reference, l.contact, money.(l.debit), money.(l.credit), l.running_balance ])
         },
         edge.(heading ? :subtotal : :total, "Closing balance", block.closing) ].compact

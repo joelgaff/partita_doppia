@@ -18,10 +18,10 @@ module Reports
       rows = GROUPS.flat_map do |type, heading|
         group = (accounts[type] || []).select(&shown)
         next [] if group.empty?
-        [ Table::Row.new(kind: :section, cells: lead(nil, heading) + Array.new(5)), *group.map { |a| row_for(a) } ]
+        [ Table::Row.section(cells: lead(nil, heading) + Array.new(5)), *group.map { |a| row_for(a) } ]
       end
       totals = sides(period).values.transpose.map(&:sum).presence || [ BigDecimal("0"), BigDecimal("0") ]
-      Table.new(title: title, subtitle: heading, rows: rows + [ Table::Row.new(kind: :total, cells: lead(nil, "Totals") + [ nil, *totals, nil, nil ]) ],
+      Table.new(title: title, subtitle: heading, rows: rows + [ Table::Row.total(cells: lead(nil, "Totals") + [ nil, *totals, nil, nil ]) ],
                 columns: lead_columns + [ [ "Opening", nil ], [ "Debit", columns.first ], [ "Credit", columns.first ], [ "Net movement", columns.first ], [ "Closing", nil ] ]
                          .map { |label, source| Table::Column.money(label, source: source) })
     end
@@ -33,7 +33,7 @@ module Reports
     def row_for(account)
       debits, credits = sides(period)[account.id]
       net = balances(period)[account.id]
-      Table::Row.new(kind: :row, account: account, cells: lead(account.code, account.name) + [ opening(account), debits, credits, net, opening(account) + net ])
+      Table::Row.line(account: account, cells: lead(account.code, account.name) + [ opening(account), debits, credits, net, opening(account) + net ])
     end
   end
 end

@@ -20,10 +20,10 @@ module Reports
         net     = debit_grows?(account) ? debits - credits : credits - debits
         opening = running
         running += net
-        Table::Row.new(kind: :row, cells: [ month.from.strftime("%b %Y"), opening, debits, credits, net, running ])
+        Table::Row.line(cells: [ month.from.strftime("%b %Y"), opening, debits, credits, net, running ])
       end
       sums = [ 2, 3, 4 ].map { |i| rows.sum(BigDecimal("0")) { |r| r.cells[i] } }
-      Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.new(kind: :total, cells: [ "Total", nil, *sums, nil ]) ],
+      Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.total(cells: [ "Total", nil, *sums, nil ]) ],
                 columns: [ Table::Column.text("Month") ] +
                          [ "Opening", "Debit", "Credit", "Net movement", "Closing" ].map { |label| Table::Column.money(label) })
     end

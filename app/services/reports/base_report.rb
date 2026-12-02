@@ -137,11 +137,11 @@ module Reports
       [ (Table::Column.text("Code") if options.show_codes), Table::Column.text("Account") ].compact
     end
 
-    def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })
+    def section_row(label) = Table::Row.section(cells: lead(nil, label) + columns.map { nil })
 
     def account_row(account, **how)
       # The row's account is what links a figure to the ledger, and the ledger is accrual.
-      Table::Row.new(kind: :row, account: (account unless cash?),
+      Table::Row.line(account: (account unless cash?),
                      cells: lead(account.code, account.name) + columns.map { |c| cell(c, **how) { |p| balances(p)[account.id] } })
     end
 
