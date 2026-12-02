@@ -23,6 +23,10 @@
 - Root route → `home#index` (a trivial signed-in landing page).
 
 ## Conventions
+- **Content security policy** (`config/initializers/content_security_policy.rb`, enforced outside
+  development): scripts from this app only, by nonce. No inline `<script>` and no inline event handlers:
+  use a Stimulus action. The one exception is `onclick="window.print()"`, allowed by hash because the
+  public invoice page loads no scripts. A system test reads the browser console for violations.
 - **Hotwire-native by default.** Turbo Drive is on via importmap. Reach for `turbo_frame_tag`
   whenever a page updates one region rather than the whole page; use `turbo_stream` responses
   instead of `redirect_to` when appropriate; use Stimulus (`app/javascript/controllers/`) for
