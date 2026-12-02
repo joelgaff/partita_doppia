@@ -118,6 +118,11 @@ class BudgetsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Sales (200)", "1000.00", "1200.00" ], rows.second.first(3)
   end
 
+  test "a budget's own address opens its grid" do
+    get reports_budget_path(@budget)
+    assert_redirected_to edit_reports_budget_path(@budget)
+  end
+
   test "a Xero budget export uploads into the budget" do
     file = Rack::Test::UploadedFile.new(StringIO.new("Account,Mar-26,Apr-26\nSales (200),700,800\nGhosts (999),5,5\n"), "text/csv", original_filename: "budget.csv")
     post reports_budget_import_path(@budget), params: { file: file }
