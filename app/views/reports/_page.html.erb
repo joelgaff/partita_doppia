@@ -1,0 +1,19 @@
+<%# A report page: its heading, the toolbar and the report. A page of its own passes what it adds:
+    `lead` (fields at the front of the toolbar), `actions` (buttons beside the heading), `notice`,
+    `content` and `after` (see reports/_body), `empty` (what to say when there is nothing to report on), and
+    `toolbar: false` for a report that takes no settings. %>
+<% entry = Reports::Catalog[report_type] %>
+<% content_for :title, entry.title %>
+<header class="page-header">
+  <h1><%= entry.title %></h1>
+  <%= local_assigns[:actions] %>
+</header>
+
+<% if @report %>
+  <% unless local_assigns[:toolbar] == false %>
+    <%= render "reports/toolbar", url: public_send(entry.path_helper), report: @report, options: @options, lead: local_assigns[:lead] %>
+  <% end %>
+  <%= render "reports/body", report: @report, options: @options, notice: local_assigns[:notice], content: local_assigns[:content], after: local_assigns[:after] %>
+<% else %>
+  <p class="empty-state"><%= local_assigns[:empty] || "Nothing to report on yet." %></p>
+<% end %>

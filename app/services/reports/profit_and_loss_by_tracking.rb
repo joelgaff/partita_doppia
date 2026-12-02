@@ -1,15 +1,33 @@
 module Reports
-  # Profit & Loss with one column per option of a tracking category, plus
-  # "Unassigned". Built from document lines and journal lines rather than
-  # the ledger, because tracking lives on lines; the ledger's own P&L is the
-  # check figure (the report shows both totals). On cash basis the lines are
-  # the ones money moved for (CashBasisSource).
-  class ProfitAndLossByTracking < BaseReport
+  # The profit and loss with a column for each option of one tracking
+  # category, then the lines carrying none of them, then the total (Xero's
+  # "Compare Class" format). Everything else is the profit and loss's: its
+  # sections, gross profit, cash basis, and a tracking filter, which here
+  # narrows by the other category while this one makes the columns.
+  #
+  # Figures come from document and journal lines, where tracking lives, read
+  # once and dealt into the columns. The plain profit and loss for the same
+  # dates is the check figure (`ledger_net_income`).
+  class ProfitAndLossByTracking < ProfitAndLoss
     Row = Struct.new(:account, :by_option, :total, keyword_init: true)
     UNASSIGNED = :unassigned
 
-    def self.offers = %i[basis show_codes decimals]
-    def self.sections = %w[Revenue Expenses]
+    # A column's "period": the report's dates, for one option's lines.
+    class OptionPeriod < Period
+      attr_reader :option
+
+      def initialize(from:, to:, option:)
+        super(from: from, to: to)
+        @option = option
+      end
+
+      def ==(other) = other.is_a?(OptionPeriod) && option == other.option && super
+      alias eql? ==
+      def hash = [ :option, option, from, to ].hash
+    end
+
+    def self.offers   = %i[tracking basis zero_rows show_codes decimals]
+    def self.defaults = {}
 
     def initialize(organization:, category:, from: nil, to: nil, options: nil)
       super(organization: organization, from: from, to: to, options: options)
@@ -17,59 +35,69 @@ module Reports
     end
     attr_reader :category
 
-    # One per option, then the lines carrying none. (Not the period columns other reports have.)
-    def columns = category.options.to_a + [ UNASSIGNED ]
+    def title  = "Profit and loss by #{category.name}"
+    def budget = nil
 
-    def period   = @period ||= Period.new(from: from, to: to)
-    def title    = "Profit and loss by #{category.name}"
+    # The whole range asked for: this report has one period, cut by option.
+    def period = @period ||= @given ? options.period : Period.new(from: from, to: to)
 
-    def to_table
-      blank  = ->(amount) { amount.nil? || amount.zero? ? nil : amount }
-      detail = ->(rows) { rows.map { |r| Table::Row.new(kind: :row, account: r.account, cells: lead(r.account.code, r.account.name) + columns.map { |c| blank.(r.by_option[c]) } + [ r.total ]) } }
-      total  = ->(kind, label, rows) { Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| column_total(rows, c) } + [ rows.sum(BigDecimal("0"), &:total) ]) }
-      Table.new(title: title, subtitle: heading,
-                columns: lead_columns + columns.map { |c| Table::Column.new(label: c == UNASSIGNED ? "Unassigned" : c.name, type: :money) } +
-                         [ Table::Column.new(label: "Total", type: :money) ],
-                rows: [ Table::Row.new(kind: :section, cells: lead(nil, "Revenue") + Array.new(columns.size + 1)),
-                        *detail.(revenue_rows), total.(:subtotal, "Total revenue", revenue_rows),
-                        Table::Row.new(kind: :section, cells: lead(nil, "Expenses") + Array.new(columns.size + 1)),
-                        *detail.(expense_rows), total.(:subtotal, "Total expenses", expense_rows),
-                        Table::Row.new(kind: :total, cells: lead(nil, "Net income") + columns.map { |c| net_income(c) } + [ total_revenue - total_expenses ]) ])
+    # The options shown, in their own order: active ones, and archived ones holding figures.
+    def options_shown = @options_shown ||= category.options.sort_by { |o| [ o.position, o.name ] }.select { |o| o.active? || dealt.key?(o) }
+
+    def columns
+      @columns ||= (options_shown + [ UNASSIGNED ]).each_with_index.map { |option, i|
+        Columns::Column.new(key: "o#{i}", kind: :period, label: option == UNASSIGNED ? "Unassigned" : option.name,
+                            period: OptionPeriod.new(from: period.from, to: period.to, option: option))
+      } + [ Columns::Column.new(key: "total", kind: :period, label: "Total", period: period) ]
     end
+
+    # ── What it answered before it had sections ──
 
     def revenue_rows = rows_for("Plutus::Revenue")
     def expense_rows = rows_for("Plutus::Expense")
+    def column_total(rows, option) = rows.sum(BigDecimal("0")) { |r| r.by_option[option] || BigDecimal("0") }
+    def net_income(option = nil)   = option ? column_total(revenue_rows, option) - column_total(expense_rows, option) : super()
+    def total_revenue              = revenue_rows.sum(BigDecimal("0"), &:total)
+    def total_expenses             = expense_rows.sum(BigDecimal("0"), &:total)
 
-    def column_total(rows, column) = rows.sum { |r| r.by_option[column] || BigDecimal("0") }
-    def net_income(column)         = column_total(revenue_rows, column) - column_total(expense_rows, column)
-    def total_revenue              = revenue_rows.sum(&:total)
-    def total_expenses             = expense_rows.sum(&:total)
     # The plain profit and loss's net income for the same dates and basis: the check figure.
     def ledger_net_income
       same = Options.from_params({ from: period.from&.iso8601, to: period.to&.iso8601, basis: options.basis }.compact, defaults: { preset: nil })
       ProfitAndLoss.new(organization: organization, options: same).net_income
     end
 
+    protected
+
+    def balances(period) = period.is_a?(OptionPeriod) ? dealt[period.option] : dealt[:all]
+
+    # Nothing here links to the ledger: a column is one option's lines.
+    def account_row(account, **) = super.tap { |row| row.account = nil }
+
     private
 
-    def rows_for(type)
-      accounts = accounts_scope.where(type: type).order(:code, :name).to_a
-      accounts.filter_map do |account|
-        cells = cells_by_option[account.id] or next
-        Row.new(account: account, by_option: cells, total: cells.values.sum)
+    # { option | :unassigned | :all => { account_id => amount } }: every line
+    # in the dates that passes the report's own filter, dealt to the option of
+    # this category it carries.
+    def dealt
+      @dealt ||= begin
+        mine  = category.options.index_by(&:id)
+        piles = Hash.new { |h, k| h[k] = Hash.new(BigDecimal("0")) }
+        piles[:all]
+        source = (cash? ? CashBasisSource : LineSource).new(organization: organization, period: period,
+                                                            tracking_option_ids: options.tracking_option_ids, contact_id: options.contact_id)
+        source.each do |line|
+          option = mine.values_at(*line.tracking_option_ids).compact.first || UNASSIGNED
+          piles[option][line.account.id] += line.amount
+          piles[:all][line.account.id]   += line.amount
+        end
+        piles
       end
     end
 
-    # { account_id => { option | :unassigned => amount } } over posted documents in the window.
-    def cells_by_option
-      @cells ||= begin
-        options = category.options.index_by(&:id)
-        cells   = Hash.new { |h, k| h[k] = Hash.new(BigDecimal("0")) }
-        (cash? ? CashBasisSource : LineSource).new(organization: organization, period: period).each do |line|
-          option = options.values_at(*line.tracking_option_ids).compact.first || UNASSIGNED
-          cells[line.account.id][option] += line.amount
-        end
-        cells
+    def rows_for(type)
+      accounts.select { |a| a.type == type }.filter_map do |account|
+        cells = (options_shown + [ UNASSIGNED ]).to_h { |o| [ o, dealt[o][account.id] ] }.reject { |_, amount| amount.zero? }
+        Row.new(account: account, by_option: cells, total: dealt[:all][account.id]) if cells.any?
       end
     end
   end

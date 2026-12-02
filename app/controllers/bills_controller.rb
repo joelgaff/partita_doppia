@@ -4,7 +4,7 @@ class BillsController < DocumentsController
   private
 
   def documentable_class     = Bill
-  def documentable_permitted = %i[number vendor]
+  def documentable_permitted = %i[number vendor due_date]
   def index_preloads         = [ { documentable: :payable_account }, { line_items: :account } ]
   def after_create_path      = bills_path
   def created_notice         = "Bill recorded."

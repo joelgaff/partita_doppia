@@ -1,0 +1,4 @@
+<% kind = @report.kind == :bill ? "Bill" : "Invoice" %>
+<% contacts = Current.organization.contacts.ordered %>
+<% lead = render("reports/narrow", options: @options, statuses: Reports::DocumentRegister::STATUSES, contacts: contacts, detail: @report.detail) %>
+<%= render "reports/page", lead: lead %>

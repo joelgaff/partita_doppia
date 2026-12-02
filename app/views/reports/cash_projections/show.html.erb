@@ -1,0 +1,63 @@
+<% content_for :title, "Cash projection" %>
+<% p = @projection %>
+<header class="page-header">
+  <h1>Cash Projection</h1>
+</header>
+
+<%= form_with url: reports_cash_projection_path, method: :get, class: "app-form filter-bar report-toolbar" do |f| %>
+  <div class="field">
+    <%= f.label :days, "Look ahead" %>
+    <%= f.select :days, options_for_select(Reports::CashProjection::HORIZONS.map { |d| [ "#{d} days", d ] }, p.days), {}, data: { no_combobox: true } %>
+  </div>
+  <fieldset class="field projection-banks">
+    <legend class="muted">Bank accounts</legend>
+    <% @bank_accounts.each do |bank| %>
+      <label class="report-check"><%= check_box_tag "bank_account_ids[]", bank.id, p.bank_accounts.include?(bank), id: nil %> <%= bank.name %></label>
+    <% end %>
+  </fieldset>
+  <%= f.submit "Update", class: "btn btn-primary" %>
+<% end %>
+
+<div class="kpi-grid">
+  <article class="kpi-card"><div class="kpi-label">Owed to you</div><div class="kpi-value"><%= report_money(p.owed_to_you) %></div></article>
+  <article class="kpi-card"><div class="kpi-label">To pay</div><div class="kpi-value"><%= report_money(p.to_pay) %></div></article>
+  <article class="kpi-card"><div class="kpi-label">Balance in <%= p.days %> days</div><div class="kpi-value"><%= report_money(p.ending_balance) %></div></article>
+</div>
+
+<% chart = projection_chart(p.series) %>
+<figure class="projection-figure">
+  <svg class="projection-chart" viewBox="0 0 <%= chart[:width] %> <%= chart[:height] %>" role="img" preserveAspectRatio="none"
+       aria-label="Projected bank balance: <%= report_money(p.starting_balance) %> today, <%= report_money(p.ending_balance) %> on <%= p.horizon.strftime("%b %-d, %Y") %>">
+    <% if chart[:zero] %><line class="projection-zero" x1="0" x2="<%= chart[:width] %>" y1="<%= chart[:zero] %>" y2="<%= chart[:zero] %>" /><% end %>
+    <polyline points="<%= chart[:points] %>" />
+  </svg>
+  <figcaption class="muted">
+    <span><%= p.today.strftime("%b %-d") %>: <%= report_money(p.series.first.last) %></span>
+    <span>Lowest: <%= report_money(p.series.map(&:last).min) %></span>
+    <span><%= p.horizon.strftime("%b %-d") %>: <%= report_money(p.ending_balance) %></span>
+  </figcaption>
+</figure>
+<p class="report-note">From <%= report_money(p.starting_balance) %> in <%= p.bank_accounts.map(&:name).to_sentence %> today. Invoices and bills land on the day they are due, anything overdue today. It knows only what is in the books.</p>
+
+<div class="report-scroll">
+  <table class="data-table report-table">
+    <thead><tr><th>Due</th><th>What</th><th class="num">In</th><th class="num">Out</th><th class="num">Balance</th></tr></thead>
+    <tbody>
+      <% p.weeks.each do |week| %>
+        <tr class="section"><td colspan="5">Week of <%= week.from.strftime("%b %-d") %></td></tr>
+        <% week.items.each do |item| %>
+          <% path = item.document.is_a?(Document) ? document_path_for(item.document) : recurring_invoice_path(item.document) %>
+          <tr>
+            <td><%= item.date.strftime("%b %-d") %></td>
+            <td><%= link_to item.label, path %></td>
+            <td class="num"><%= report_money(item.amount) if item.amount.positive? %></td>
+            <td class="num"><%= report_money(-item.amount) if item.amount.negative? %></td>
+            <td></td>
+          </tr>
+        <% end %>
+        <tr class="subtotal"><td></td><td><%= week.items.empty? ? "Nothing due" : "Week's total" %></td>
+          <td class="num"><%= report_money(week.incoming) %></td><td class="num"><%= report_money(week.outgoing) %></td><td class="num"><%= report_money(week.closing) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

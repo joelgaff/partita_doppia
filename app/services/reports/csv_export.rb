@@ -14,7 +14,7 @@ module Reports
 
     def to_csv
       CSV.generate do |csv|
-        csv << @table.columns.map(&:label)
+        csv << @table.columns.map { |column| write(column.label, nil) }   # a heading can be a name someone typed (a tracking option)
         @table.rows.each { |row| csv << row.cells.each_with_index.map { |cell, i| write(cell, @table.columns[i]) } }
       end
     end

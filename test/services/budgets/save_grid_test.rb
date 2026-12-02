@@ -55,4 +55,12 @@ class Budgets::SaveGridTest < ActiveSupport::TestCase
     assert_not save(@sales.id.to_s => { "soon" => "5" }).ok?
     assert_equal 2, @budget.lines.count
   end
+
+  test "a grid of more months than any page shows is refused whole" do
+    months = (0...40).to_h { |i| [ (Date.new(2026, 1, 1) >> i).strftime("%Y-%m"), "5" ] }
+    result = save(@sales.id.to_s => months)
+    assert_not result.ok?
+    assert_match(/more months than a budget page holds/, result.errors.first)
+    assert_equal 2, @budget.lines.count
+  end
 end

@@ -20,7 +20,7 @@ module Reconciliation
 
     def self.display(account)
       return nil unless account
-      [ account.code, account.name ].compact_blank.join(" ")
+      account.label
     end
   end
 

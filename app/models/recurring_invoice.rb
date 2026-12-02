@@ -19,6 +19,21 @@ class RecurringInvoice < ApplicationRecord
 
   def customer_display = contact&.name.presence || client_name
 
+  # What each run will invoice, tax included.
+  def amount = line_items.sum { |item| item.gross }
+
+  # The dates it will run on up to a date, while it is active and before it ends.
+  def runs_until(date)
+    return [] unless active?
+    runs = []
+    run  = next_run_on
+    while run <= date && (end_on.nil? || run <= end_on)
+      runs << run
+      run = advance(run)
+    end
+    runs
+  end
+
   # Materialize one real Invoice for the current period and advance the schedule.
   def generate!(as_of: Date.current)
     ActiveRecord::Base.transaction do

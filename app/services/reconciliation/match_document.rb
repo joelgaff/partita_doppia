@@ -12,6 +12,7 @@ module Reconciliation
 
     def call
       raise Mismatch, "this line is already #{@txn.status}" unless @txn.unmatched?
+      raise Mismatch, "#{@document.label} #{@document.locked_message}" if @document.locked? && !@document.settleable?   # a payment answers for its own date
 
       Document.transaction do
         if @document.settleable?

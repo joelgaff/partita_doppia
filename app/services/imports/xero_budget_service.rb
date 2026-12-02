@@ -35,7 +35,7 @@ module Imports
         @budget.lines.where(month: @months).delete_all
         rows.drop(at + 1).each do |row|
           label   = row.first.to_s.strip
-          figures = months.filter_map { |i, month| (amount = money(row[i])) && !amount.zero? && [ month, amount ] }
+          figures = months.filter_map { |i, month| (amount = MoneyText.parse(row[i])) && !amount.zero? && [ month, amount ] }
           next if label.empty? || figures.empty? && !label.include?("(")   # a section heading, or a blank line
           account = account_for(label)
           if account.nil?
@@ -66,12 +66,6 @@ module Imports
         next
       end
       nil
-    end
-
-    def money(cell)
-      text = cell.to_s.strip.delete(",$ ")
-      text = "-#{text[1..-2]}" if text.start_with?("(") && text.end_with?(")")
-      text.match?(/\A-?\d*\.?\d+\z/) ? BigDecimal(text).round(2) : nil
     end
 
     # "Sales (200)" by its code, then by the name before the brackets; a bare name by name.

@@ -1,0 +1,12 @@
+<% payable = @report.side == :payable %>
+<% contacts = Current.organization.contacts.ordered %>
+<% statements = capture do %>
+  <% unless payable || @report.blocks.empty? %>
+    <p class="report-note">Statement for:
+      <% @report.blocks.select(&:contact).each do |block| %>
+        <%= link_to "Statement for #{block.name}", reports_statement_path(contact_id: block.contact.id, from: @options.from&.iso8601, to: @options.to.iso8601), data: { turbo_frame: "_top" } %>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>
+<%= render "reports/page", lead: render("reports/narrow", options: @options, contacts: contacts), notice: statements %>

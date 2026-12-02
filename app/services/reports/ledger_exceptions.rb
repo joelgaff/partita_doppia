@@ -34,14 +34,14 @@ module Reports
 
     def to_table
       rows = flags.map do |flag|
-        Table::Row.new(kind: :row, record: flag.document, account: flag.account,
-                       cells: [ flag.date, [ flag.account.code, flag.account.name ].compact_blank.join(" "), flag.document.label, flag.amount, flag.reason ])
+        Table::Row.line(record: flag.document, account: flag.account,
+                       cells: [ flag.date, flag.account.label, flag.document.label, flag.amount, flag.reason ])
       end
-      rows = [ Table::Row.new(kind: :note, cells: [ nil, nil, "Nothing unusual in these twelve months.", nil, nil ]) ] if rows.empty?
+      rows = [ Table::Row.note(cells: [ nil, nil, "Nothing unusual in these twelve months.", nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Account", type: :text),
-                           Table::Column.new(label: "Description", type: :text, source: :record),
-                           Table::Column.new(label: "Amount", type: :money), Table::Column.new(label: "Why", type: :text) ])
+                columns: [ Table::Column.text("Date"), Table::Column.text("Account"),
+                           Table::Column.link("Description"),
+                           Table::Column.money("Amount"), Table::Column.text("Why") ])
     end
 
     private

@@ -58,7 +58,7 @@
     </div>
     <div class="field">
       <%= f.label :account_id, "Account (expense or deposit)" %>
-      <%= f.collection_select :account_id, accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name} (#{a.type.demodulize})" }, include_blank: "—" %>
+      <%= f.collection_select :account_id, accounts, :id, :picker_label, include_blank: "—" %>
     </div>
     <div class="field">
       <%= f.label :transfer_bank_account_id, "Other account (transfer)" %>

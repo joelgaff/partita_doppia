@@ -21,10 +21,16 @@ class Reports::BudgetsController < ApplicationController
     end
   end
 
-  # The export: the months on the page, in the layout Xero's Budget Manager uses.
+  # A budget's page is its grid; as CSV it is the export: the months on the
+  # page, in the layout Xero's Budget Manager uses.
   def show
-    export = Budgets::CsvExport.new(grid)
-    send_data export.to_csv, filename: export.filename, type: "text/csv", disposition: "attachment"
+    respond_to do |format|
+      format.html { redirect_to edit_reports_budget_path(@budget, start: params[:start].presence) }
+      format.csv do
+        export = Budgets::CsvExport.new(grid)
+        send_data export.to_csv, filename: export.filename, type: "text/csv", disposition: "attachment"
+      end
+    end
   end
 
   def edit
