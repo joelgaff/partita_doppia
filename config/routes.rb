@@ -121,6 +121,15 @@ Rails.application.routes.draw do
   end
   resources :tax_rates, path: "settings/tax_rates"
 
+  # The JSON API (docs/API_PLAN.md): a bearer token, one organization per token.
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      resource :me, only: :show, controller: "me"
+      resource :organization, only: :show
+      match "*path", to: "base#not_found", via: :all
+    end
+  end
+
   get "history"   => "history#index",  as: :history     # the organisation's audit log
   get "assurance" => "assurance#show", as: :assurance   # what the log says is worth a second look
   get "reports" => "reports#index", as: :reports
