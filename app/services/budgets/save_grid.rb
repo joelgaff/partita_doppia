@@ -27,7 +27,7 @@ module Budgets
               next unless line
               line.destroy!
               result.removed += 1
-            elsif (amount = amount_for(raw)).nil?
+            elsif (amount = MoneyText.parse(raw)).nil?
               result.errors << "#{account.name}, #{month.strftime('%b %Y')}: #{raw.to_s.inspect} is not an amount"
             elsif line.nil?
               @budget.lines.create!(account: account, month: month, amount: amount)
@@ -49,13 +49,6 @@ module Budgets
       Date.strptime(key.to_s, "%Y-%m")
     rescue Date::Error
       nil
-    end
-
-    # "1,300.50", "$40" and "(25)" are amounts; anything else is not.
-    def amount_for(raw)
-      text = raw.to_s.strip.delete(",$ ")
-      text = "-#{text[1..-2]}" if text.start_with?("(") && text.end_with?(")")
-      text.match?(/\A-?\d*\.?\d+\z/) ? BigDecimal(text).round(2) : nil
     end
   end
 end

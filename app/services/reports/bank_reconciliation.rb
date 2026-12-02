@@ -24,7 +24,7 @@ module Reports
     def initialize(organization:, bank_account:, options:, statement_balance: nil, detail: false)
       super(organization: organization, options: options)
       @bank, @detail = bank_account, detail
-      @entered = BigDecimal(statement_balance.to_s.delete(",$ "), exception: false) if statement_balance.present?
+      @entered = MoneyText.parse(statement_balance)
     end
     attr_reader :detail
 
