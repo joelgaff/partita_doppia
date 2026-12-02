@@ -26,17 +26,11 @@ class Reports::StatementsController < ApplicationController
 
   def set_statement
     contact = Current.organization.contacts.find_by(id: params[:contact_id]) or return head :not_found
-    @statement = Statement.new(organization: Current.organization, contact: contact, from: date(params[:from]), to: date(params[:to]) || Date.current, kind: params[:kind])
+    @statement = Statement.new(organization: Current.organization, contact: contact, from: date_param(:from), to: date_param(:to) || Date.current, kind: params[:kind])
   end
 
   def statement_query
     { contact_id: @statement.contact.id, from: params[:from].presence, to: params[:to].presence, kind: params[:kind].presence }.compact
   end
   helper_method :statement_query
-
-  def date(value)
-    Date.iso8601(value.to_s)
-  rescue Date::Error
-    nil
-  end
 end
