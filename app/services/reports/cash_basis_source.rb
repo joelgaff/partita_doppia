@@ -26,6 +26,15 @@ module Reports
       totals
     end
 
+    # Each payment in the period with the lines it recognised: [ payment, [ Line, ... ] ].
+    def by_payment
+      recognitions.map do |document, payment, legs, shares|
+        [ payment, legs.zip(shares).reject { |_, share| share.zero? }.map { |leg, share|
+          build(leg[:item], document, account: leg[:account], date: payment.paid_on, **side(document, share))
+        } ]
+      end
+    end
+
     private
 
     def all_lines = document_lines(SPOT) + journal_lines + payment_lines

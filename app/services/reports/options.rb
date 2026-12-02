@@ -24,12 +24,13 @@ module Reports
     attribute :percent_of_income, :boolean, default: false
     attribute :total, :boolean, default: false
     attribute :ytd, :boolean, default: false
+    attribute :average, :boolean, default: false   # a monthly-average column for the financial year so far
     attribute :tracking_option_ids, default: -> { [] }
     attribute :account_ids, default: -> { [] }
     attribute :contact_id, :integer
     attribute :budget_id, :integer
 
-    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd contact_id budget_id].freeze
+    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd average contact_id budget_id].freeze
     LISTS    = %w[tracking_option_ids account_ids].freeze
     KEYS     = (%w[from to as_of preset] + SETTINGS).freeze
 

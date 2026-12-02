@@ -60,7 +60,8 @@
     <summary class="btn btn-secondary">More</summary>
     <div class="report-more-panel">
       <% { zero_rows: "Accounts with nothing in them", show_codes: "Account codes", decimals: "Cents",
-           percent_of_income: "Percent of income", total: "Total column", ytd: "Year to date column" }.each do |setting, label| %>
+           percent_of_income: "Percent of income", total: "Total column", ytd: "Year to date column",
+           average: "Monthly average (year to date)" }.each do |setting, label| %>
         <% next unless offers.(setting) %>
         <label class="report-check"><%= f.check_box setting, { checked: options.public_send(setting) }, "1", "0" %> <%= label %></label>
       <% end %>
