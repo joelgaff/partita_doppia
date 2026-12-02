@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_033317) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_040542) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -145,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_033317) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "number"
+    t.date "due_date"
     t.index ["payable_account_id"], name: "index_bills_on_payable_account_id"
     t.index ["xero_invoice_number"], name: "index_bills_on_xero_invoice_number", unique: true, where: "xero_invoice_number IS NOT NULL"
   end

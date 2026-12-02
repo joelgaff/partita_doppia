@@ -32,6 +32,16 @@ class Reports::AgingTest < ActiveSupport::TestCase
     assert_equal BigDecimal("600"), r.grand_total
   end
 
+  test "AP aging goes by each bill's own due date" do
+    create_bill(@org, vendor: "DO",  amount: 20, category: @host, payable: @ap, date: Date.current - 50)                                   # due 20 days ago by default
+    bill = create_bill(@org, vendor: "AWS", amount: 45, category: @host, payable: @ap, date: Date.current - 50)
+    bill.bill.update!(due_date: Date.current + 10)                                                                                        # long terms: not due yet
+
+    r = Reports::AccountsPayableAging.new(organization: @org)
+    assert_equal BigDecimal("20"), r.totals_by_bucket["1-30"]
+    assert_equal BigDecimal("45"), r.totals_by_bucket["Current"]
+  end
+
   test "AP aging buckets outstanding bills" do
     create_bill(@org, vendor: "DO",  amount: 20, category: @host, payable: @ap)                            # Current (due today+30)
     create_bill(@org, vendor: "AWS", amount: 45, category: @host, payable: @ap, date: Date.current - 60)   # ~30 days past

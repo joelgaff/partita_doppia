@@ -50,8 +50,7 @@ module Reports
       buckets = Hash.new(BigDecimal("0"))
       total   = BigDecimal("0")
       exps.each do |bill|
-        # Bills don't carry a due date yet; treat them as due 30 days after the bill date.
-        b = bucket_for(bill.date + 30)
+        b = bucket_for(bill.bill.due_date || bill.date + Bill::TERMS)
         buckets[b] += bill.balance_due
         total     += bill.balance_due
       end

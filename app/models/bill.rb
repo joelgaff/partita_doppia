@@ -7,12 +7,19 @@ class Bill < ApplicationRecord
 
   scoped_to_organization :payable_account, organization: ->(b) { b.document&.organization }
 
+  TERMS = 30   # days a bill has to be paid when it names no due date
+  before_validation { self.due_date ||= document.date + TERMS if document&.date }
+
   def settleable? = true
   def control_account = payable_account
   def draftable?  = true
   def copyable?   = true
 
-  def copy_from(source, original:, document:) = self.vendor = source.vendor
+  # The vendor and the payment terms: the gap between the bill's date and when it is due.
+  def copy_from(source, original:, document:)
+    self.vendor   = source.vendor
+    self.due_date = document.date + (source.due_date - original.date).to_i if source.due_date && document.date
+  end
 
   def take_control_account_from(settings)
     self.payable_account = settings.payable_account if settings.payable_account
