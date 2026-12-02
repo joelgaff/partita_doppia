@@ -18,151 +18,17 @@
 <% end %>
 
 <div class="kpi-grid">
-  <article class="kpi-card">
-    <div class="kpi-label">Profit &amp; Loss</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Revenue minus expenses over a date range.</p>
-    <%= link_to "Open →", reports_profit_and_loss_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">P&amp;L by tracking</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">The profit and loss with a column for each option of a tracking category.</p>
-    <% categories = tracking_categories %>
-    <% if categories.any? %>
-      <% categories.each do |category| %><%= link_to "Compare #{category.name}", reports_profit_and_loss_by_tracking_path(tracking_category_id: category.id), style: "display:block;" %><% end %>
-    <% else %>
-      <%= link_to "Open →", reports_profit_and_loss_by_tracking_path %>
-    <% end %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Tracking Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Income, expenses and net for each option of a tracking category.</p>
-    <%= link_to "Open →", reports_tracking_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Balance Sheet</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Assets = Liabilities + Equity as of a date.</p>
-    <%= link_to "Open →", reports_balance_sheet_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Trial Balance</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Every account's debit or credit position. Sanity check.</p>
-    <%= link_to "Open →", reports_trial_balance_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">AR Aging</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Outstanding invoices bucketed by days past due.</p>
-    <%= link_to "Open →", reports_accounts_receivable_aging_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">AP Aging</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Outstanding bills bucketed by days past due.</p>
-    <%= link_to "Open →", reports_accounts_payable_aging_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">General Ledger Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Each account's opening balance, debits, credits and closing balance.</p>
-    <%= link_to "Open →", reports_general_ledger_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Account Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">One account month by month.</p>
-    <%= link_to "Open →", reports_account_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Journal Report</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Every ledger entry with what it debited and credited.</p>
-    <%= link_to "Open →", reports_journal_report_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Owner&#39;s Equity</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Equity accounts and earnings: opening, movement, closing.</p>
-    <%= link_to "Open →", reports_equity_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Ledger Exceptions</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Lines that look unlike the rest of their account. A review aid.</p>
-    <%= link_to "Open →", reports_ledger_exceptions_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Invoice Register</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Invoices in a period with status, total, paid and outstanding; or line by line.</p>
-    <%= link_to "Open →", reports_invoice_register_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Bill Register</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Bills in a period, the same way.</p>
-    <%= link_to "Open →", reports_bill_register_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Customer Activity</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Per customer: opening balance, invoices, payments, closing balance. Statements start here.</p>
-    <%= link_to "Open →", reports_customer_activity_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Supplier Activity</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Per vendor: opening balance, bills, payments, closing balance.</p>
-    <%= link_to "Open →", reports_supplier_activity_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Contact Transactions</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Everything with one contact in a period.</p>
-    <%= link_to "Open →", reports_contact_transactions_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Income by Contact</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Income, expenses and the net for each contact.</p>
-    <%= link_to "Open →", reports_income_expense_by_contact_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Billable Expenses</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Costs flagged for a customer and not yet invoiced.</p>
-    <%= link_to "Open →", reports_billable_expenses_outstanding_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Cash Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">How cash moved, by the account each movement was for.</p>
-    <%= link_to "Open →", reports_cash_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Cash Flow Statement</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Cash from operating, investing and financing.</p>
-    <%= link_to "Open →", reports_cash_flow_statement_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Cash Projection</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">The bank balance over the next 7, 30 or 60 days from what is owed and owing.</p>
-    <%= link_to "Open →", reports_cash_projection_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Bank Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Each bank account and card: opening, received, spent, closing.</p>
-    <%= link_to "Open →", reports_bank_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Bank Reconciliation</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">One account's books beside its statement as at a date, with what is outstanding.</p>
-    <%= link_to "Open →", reports_bank_reconciliation_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Duplicate Statement Lines</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Statement lines that look imported twice.</p>
-    <%= link_to "Open →", reports_duplicate_statement_lines_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Budgets</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">A figure for each account and month: enter them, import them from Xero, export them.</p>
-    <%= link_to "Open →", reports_budgets_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Budget Summary</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">A budget laid out as a profit and loss, month by month.</p>
-    <%= link_to "Open →", reports_budget_summary_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Budget Variance</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Actual against budget for a period, and for the year so far.</p>
-    <%= link_to "Open →", reports_budget_variance_path %>
-  </article>
+  <% Reports::Catalog.listed.each do |entry| %>
+    <article class="kpi-card">
+      <div class="kpi-label"><%= entry.title %></div>
+      <p class="report-card-blurb"><%= entry.blurb %></p>
+      <% categories = entry.key == "profit_and_loss_by_tracking" ? tracking_categories : [] %>
+      <% categories.each do |category| %>
+        <%= link_to "Compare #{category.name}", reports_profit_and_loss_by_tracking_path(tracking_category_id: category.id), class: "report-card-link" %>
+      <% end %>
+      <%= link_to "Open →", public_send(entry.path_helper) if categories.empty? %>
+    </article>
+  <% end %>
 </div>
 
 <p class="muted" style="margin-top:22px;font-size:13px;">

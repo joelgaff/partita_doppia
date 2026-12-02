@@ -1,0 +1,7 @@
+<%# The toolbar's account field. `all:` adds a first choice for every account, with that label. %>
+<div class="field" style="flex:1;">
+  <%= label_tag :account_id, "Account" %>
+  <% choices = accounts.map { |a| [ a.picker_label, a.id ] } %>
+  <% choices.unshift([ all, "all" ]) if local_assigns[:all] %>
+  <%= select_tag :account_id, options_for_select(choices, chosen&.id || "all") %>
+</div>

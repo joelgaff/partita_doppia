@@ -22,5 +22,5 @@
   </div>
 <% end %>
 <% if local_assigns.key?(:detail) %>
-  <label class="report-check" style="align-self:flex-end;margin-bottom:10px;"><%= check_box_tag :detail, "1", detail %> <%= local_assigns[:detail_label] || "List every line" %></label>
+  <label class="report-check report-check-inline"><%= check_box_tag :detail, "1", detail %> <%= local_assigns[:detail_label] || "List every line" %></label>
 <% end %>

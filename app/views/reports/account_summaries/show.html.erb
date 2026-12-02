@@ -1,17 +1,2 @@
-<% content_for :title, "Account summary" %>
-<header class="page-header">
-  <h1>Account Summary</h1>
-</header>
-
-<% if @report %>
-  <% picker = capture do %>
-    <div class="field" style="flex:1;">
-      <%= label_tag :account_id, "Account" %>
-      <%= select_tag :account_id, options_from_collection_for_select(@accounts, :id, :picker_label, @account.id) %>
-    </div>
-  <% end %>
-  <%= render "reports/toolbar", url: reports_account_summary_path, report: @report, options: @options, lead: picker %>
-  <%= render "reports/body", report: @report, options: @options %>
-<% else %>
-  <p class="empty-state">No accounts yet — import a Chart of Accounts to get started.</p>
-<% end %>
+<% picker = render("reports/account_picker", accounts: @accounts, chosen: @account) if @report %>
+<%= render "reports/page", lead: picker, empty: "No accounts yet — import a Chart of Accounts to get started." %>
