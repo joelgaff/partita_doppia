@@ -11,7 +11,7 @@
   <%= link_to "← Back", reports_customer_activity_path(from: s.from.iso8601, to: s.to.iso8601), class: "btn btn-secondary" %>
   <%= form_with url: deliver_reports_statement_path, style: "display:flex;gap:6px;margin-left:auto;" do %>
     <% statement_query.each { |key, value| concat hidden_field_tag(key, value, id: nil) } %>
-    <%= email_field_tag :email, s.contact.email, required: true, placeholder: "customer@example.com", "aria-label": "Send to" %>
+    <%= email_field_tag :email, s.contact.email, required: true, placeholder: "customer@example.com", "aria-label": "Send to", style: "background:#fff;color:#14181f;border:1px solid #c9d0d9;padding:6px 10px;" %>
     <%= submit_tag "Email it", class: "btn btn-secondary" %>
   <% end %>
 </div>
