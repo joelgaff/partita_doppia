@@ -1,29 +1,37 @@
 # Be sure to restart your server when you modify this file.
 
-# Define an application-wide content security policy.
-# See the Securing Rails Applications Guide for more information:
-# https://guides.rubyonrails.org/security.html#content-security-policy-header
+# What a page may load and do. Scripts come from this app only, and only the
+# ones the page names with its nonce (the import map and its modules); nothing
+# is embedded and the app is framed by nobody.
+#
+# Three things are looser than they might be, each for a reason:
+# - Styles allow inline: the views carry `style` attributes throughout, which
+#   a nonce cannot cover. Scripts are the risk a policy is for.
+# - One inline handler is allowed by its hash: `window.print()` on the Print
+#   buttons. The public invoice page loads no scripts at all, so its button
+#   cannot be a Stimulus action. A test holds the views to that one handler.
+# - Forms may post to the sign-in hub: that is where Sign out goes.
+Rails.application.configure do
+  print_button = "'sha256-#{Base64.strict_encode64(Digest::SHA256.digest('window.print()'))}'"
 
-# Rails.application.configure do
-#   config.content_security_policy do |policy|
-#     policy.default_src :self, :https
-#     policy.font_src    :self, :https, :data
-#     policy.img_src     :self, :https, :data
-#     policy.object_src  :none
-#     policy.script_src  :self, :https
-#     policy.style_src   :self, :https
-#     # Specify URI for violation reports
-#     # policy.report_uri "/csp-violation-report-endpoint"
-#   end
-#
-#   # Generate session nonces for permitted importmap, inline scripts, and inline styles.
-#   config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
-#   config.content_security_policy_nonce_directives = %w(script-src style-src)
-#
-#   # Automatically add `nonce` to `javascript_tag`, `javascript_include_tag`, and `stylesheet_link_tag`
-#   # if the corresponding directives are specified in `content_security_policy_nonce_directives`.
-#   # config.content_security_policy_nonce_auto = true
-#
-#   # Report violations without enforcing the policy.
-#   # config.content_security_policy_report_only = true
-# end
+  config.content_security_policy do |policy|
+    policy.default_src     :self
+    policy.script_src      :self, "'unsafe-hashes'", print_button
+    policy.style_src       :self, :unsafe_inline, "https://fonts.googleapis.com"
+    policy.font_src        :self, :data, "https://fonts.gstatic.com"
+    policy.img_src         :self, :data, :blob, :https     # attachments may be served from object storage
+    policy.connect_src     :self
+    policy.object_src      :none
+    policy.base_uri        :self
+    policy.frame_ancestors :none
+    policy.form_action     :self, -> { Auth.launchpad_base_url.presence || "'self'" }
+  end
+
+  # A fresh nonce a response; Turbo reads it from the csp-nonce meta tag.
+  config.content_security_policy_nonce_generator  = ->(_request) { SecureRandom.base64(16) }
+  config.content_security_policy_nonce_directives = %w[script-src]
+  config.content_security_policy_nonce_auto       = true
+
+  # In development the error pages' console is inline script: report there, enforce everywhere else.
+  config.content_security_policy_report_only = Rails.env.development?
+end

@@ -79,7 +79,7 @@ module Reports
 
     def detail_table
       body = rows.flat_map do |row|
-        [ Table::Row.section(cells: [ row.contact_name ] + Array.new(7)),
+        [ Table::Row.section(row.contact_name, width: 8),
           *row.entries.map { |e|
             Table::Row.line(record: e.document, cells: [ e.document.label, e.date, e.due_date, e.document.reference.presence, e.total, e.paid, e.due, e.bucket ])
           },

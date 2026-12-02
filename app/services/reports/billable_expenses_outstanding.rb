@@ -19,7 +19,7 @@ module Reports
 
     def to_table
       rows = customers.flat_map do |customer|
-        [ Table::Row.section(cells: [ customer.contact.name, nil, nil, nil ]),
+        [ Table::Row.section(customer.contact.name, width: 4),
           *customer.documents.map { |d| Table::Row.line(record: d, cells: [ d.date, d.counterparty, d.label, d.total ]) },
           Table::Row.subtotal(cells: [ nil, nil, "Total #{customer.contact.name}", customer.total ]) ]
       end
