@@ -136,7 +136,21 @@ Rails.application.routes.draw do
         end
       end
       resources :payments, only: %i[index show create destroy]
-      resources :bank_transactions, :bank_rules, :recurring_invoices, only: %i[index show]
+      resources :bank_statements, only: :create   # bring a statement in: a file's text, or lines
+      resources :bank_transactions, only: %i[index show] do
+        member do   # reconciling a line
+          post :match
+          post :allocate
+          post :categorize
+          post :transfer
+          post :ignore
+          post :unmatch
+        end
+      end
+      resources :bank_rules, only: %i[index show create update destroy] do
+        post :apply, on: :collection   # run the rules over every line still waiting
+      end
+      resources :recurring_invoices, only: %i[index show]
       get "reconciliation", to: "reconciliations#show"
       get "history",        to: "history#index"
       resources :budgets, only: %i[index show]

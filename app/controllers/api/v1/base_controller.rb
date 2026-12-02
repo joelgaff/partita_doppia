@@ -134,21 +134,30 @@ class Api::V1::BaseController < ActionController::API
 
   # The body of a write: the record's fields, bare or under its name. Only the
   # named fields are taken; any other is refused, so a misspelt one is never
-  # quietly dropped. `nested` names fields that hold a list of records.
+  # quietly dropped. `nested` names fields that hold a record or a list of them.
   def fields(key, *permitted, nested: {}, allow_empty: false)
     body  = request.request_parameters
     given = body[key.to_s].is_a?(Hash) ? body[key.to_s] : body
     raise InvalidParameter, "Send the #{key.to_s.humanize.downcase}'s fields as JSON." if given.empty? && !allow_empty
-    unknown = given.keys - permitted.map(&:to_s) - nested.keys.map(&:to_s)
+    names   = permitted.flat_map { |name| name.is_a?(Hash) ? name.keys : name }.map(&:to_s)   # { tracking_option_ids: [] } takes a list
+    unknown = given.keys - names - nested.keys.map(&:to_s)
     raise InvalidParameter, "Unknown #{'field'.pluralize(unknown.size)}: #{unknown.join(', ')}." if unknown.any?
     nested.each do |list, allowed|
       rows = given[list.to_s] or next
+      rows = [ rows ] if rows.is_a?(Hash)   # one record, where the field holds one
       raise InvalidParameter, "#{list} must be a list of records." unless rows.is_a?(Array) && rows.all?(Hash)
       names   = allowed.flat_map { |name| name.is_a?(Hash) ? name.keys : name }.map(&:to_s)
       unknown = rows.flat_map(&:keys).uniq - names
       raise InvalidParameter, "Unknown #{'field'.pluralize(unknown.size)} in #{list}: #{unknown.join(', ')}." if unknown.any?
     end
     ActionController::Parameters.new(given).permit(*permitted, **nested)
+  end
+
+  # Tracking options may only be this organization's: the models look one up by id alone.
+  def own_tracking!(ids)
+    ids  = Array(ids).flatten.compact_blank.map(&:to_i).uniq
+    ours = TrackingOption.joins(:tracking_category).where(tracking_categories: { organization_id: Current.organization.id }, id: ids).count
+    raise ActiveRecord::RecordNotFound if ours != ids.size
   end
 
   # `archived: true` archives and `false` restores; anything else leaves it be.

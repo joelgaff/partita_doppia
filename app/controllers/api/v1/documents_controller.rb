@@ -80,7 +80,7 @@ class Api::V1::DocumentsController < Api::V1::BaseController
     attributes = given.except(:lines, *type_fields)
     attributes[:documentable_attributes] = given.slice(*type_fields) if (given.keys & type_fields).any?
     if given.key?(:lines)
-      own_tracking!(given[:lines])
+      own_tracking!(given[:lines].map { |line| line["tracking_option_ids"] })
       attributes = attributes.deep_merge(lines_attributes(given[:lines]))
     end
     attributes
@@ -92,13 +92,6 @@ class Api::V1::DocumentsController < Api::V1::BaseController
   def replacing(existing, lines)
     kept = lines.filter_map { |line| line["id"].presence&.to_i }
     lines.map(&:to_h) + existing.reject { |line| line.new_record? || kept.include?(line.id) }.map { |line| { "id" => line.id, "_destroy" => true } }
-  end
-
-  # A line may only carry this organization's tracking options: the model looks an option up by id alone.
-  def own_tracking!(lines)
-    ids = lines.flat_map { |line| Array(line["tracking_option_ids"]) }.compact_blank.map(&:to_i).uniq
-    ours = TrackingOption.joins(:tracking_category).where(tracking_categories: { organization_id: Current.organization.id }, id: ids).count
-    raise ActiveRecord::RecordNotFound if ours != ids.size
   end
 
   # A rule of the books says no: 422, with the document as the subject.
