@@ -72,7 +72,7 @@ the stage added.
 ### Write
 
 7. **Contacts and reference data.** *(built)* The first use of the `write` scope.
-8. **Documents.** Create, update, approve, void, delete; payments. Drafts, the
+8. **Documents.** *(built)* Create, update, approve, void, delete; payments. Drafts, the
    lock date and archived accounts hold as they do in the pages. Every change is
    in the history under the token's user, marked as made through the API. An
    `Idempotency-Key` header makes a repeated request safe.
