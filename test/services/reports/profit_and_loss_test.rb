@@ -72,6 +72,11 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     assert_equal [ 1500, 2000 ], amounts(report(preset: "last_month", ytd: "1").to_table, "Sales")
   end
 
+  test "the subtitle is the whole range asked for, however it is cut into columns" do
+    assert_equal "Jan 1 – Mar 31, 2026", report(from: "2026-01-01", to: "2026-03-31", split: "month").to_table.subtitle
+    assert_equal "Mar 2026", report(preset: "last_month", compare_count: "3").to_table.subtitle
+  end
+
   test "percent of income is each figure over that period's revenue" do
     table = report(preset: "last_month", percent_of_income: "1").to_table
     assert_equal %i[text text money percent], table.columns.map(&:type)

@@ -2,7 +2,7 @@
     the table, its own `content` in place of the table, and something to go `after` it. %>
 <% table = report_table %>
 <%= turbo_frame_tag dom_id(Current.organization, :report) do %>
-  <div class="report-head">
+  <div class="report-head" data-from="<%= options.from&.iso8601 %>" data-to="<%= options.to&.iso8601 %>">
     <h2><%= table.title %></h2>
     <div class="muted"><%= Current.organization.name %><% if saved_report %> · <%= saved_report.kind %><% end %></div>
     <div class="muted"><%= table.subtitle %><% if report.class.offers?(:basis) %> · <%= options.basis.capitalize %> basis<% end %></div>

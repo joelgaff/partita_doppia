@@ -41,7 +41,8 @@ module Reports
     def period = @period ||= @given ? columns.first.period : Period.new(from: from, to: to)
 
     def title    = self.class.name.demodulize.titleize.capitalize
-    def subtitle = period.label
+    # The dates asked for: the whole range, however it is cut into columns.
+    def subtitle = @given && !self.class.as_of? ? @given.period.label : period.label
 
     protected
 

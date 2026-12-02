@@ -58,6 +58,16 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the short toolbar lists stay plain dropdowns, and the body says which dates it ran for" do
+    get reports_profit_and_loss_path(preset: "last_month")
+    assert_select "select[name=preset][data-no-combobox]"
+    assert_select "select[name=compare_count][data-no-combobox]"
+    # The toolbar sits outside the frame; its date fields follow these once a preset has rerun the report.
+    last_month = Reports::Period.preset(:last_month)
+    assert_select "#{frame} .report-head[data-from=?][data-to=?]", last_month.from.iso8601, last_month.to.iso8601
+    assert_select "form.report-toolbar[data-action*='turbo:frame-load@document->report-options#ranFor']"
+  end
+
   test "an opened report with nothing asked covers the year to date" do
     get reports_profit_and_loss_path
     assert_select "select[name=preset] option[selected][value=year_to_date]"

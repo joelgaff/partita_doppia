@@ -1,28 +1,29 @@
 <%# The settings every report shares; `lead` is a field of the page's own (an account, a category). Submitting redraws only the report's frame and moves the address with it. %>
 <% offers = ->(feature) { report.class.offers?(feature) } %>
 <%= form_with url: url, method: :get, class: "app-form filter-bar report-toolbar",
-      data: { controller: "report-options", turbo_frame: dom_id(Current.organization, :report), turbo_action: "advance" } do |f| %>
+      data: { controller: "report-options", turbo_frame: dom_id(Current.organization, :report), turbo_action: "advance",
+              action: "turbo:frame-load@document->report-options#ranFor" } do |f| %>
   <%= local_assigns[:lead] %>
   <div class="field">
     <%= f.label :preset, report.class.as_of? ? "As of" : "Date range" %>
     <%= f.select :preset, options_for_select(report_preset_choices(report), options.preset.to_s), {},
-          data: { report_options_target: "preset", action: "report-options#presetChosen" } %>
+          data: { report_options_target: "preset", action: "report-options#presetChosen", no_combobox: true } %>
   </div>
   <% unless report.class.as_of? %>
     <div class="field">
       <%= f.label :from, "From" %>
-      <%= f.date_field :from, value: options.from, data: { report_options_target: "date", action: "change->report-options#dateEdited" } %>
+      <%= f.date_field :from, value: options.from, data: { report_options_target: "from", action: "change->report-options#dateEdited" } %>
     </div>
   <% end %>
   <div class="field">
     <%= f.label :to, report.class.as_of? ? "Date" : "To" %>
-    <%= f.date_field :to, value: options.to, data: { report_options_target: "date", action: "change->report-options#dateEdited" } %>
+    <%= f.date_field :to, value: options.to, data: { report_options_target: "to", action: "change->report-options#dateEdited" } %>
   </div>
   <% if offers.(:compare) %>
     <div class="field">
       <%= f.label :compare_count, "Compare with" %>
       <div class="report-pair">
-        <%= f.select :compare_count, options_for_select([ [ "None", 0 ] ] + (1..Reports::Options::MAX_COMPARE).map { |n| [ "Previous #{n}", n ] }, options.compare_count), {}, "aria-label": "How many periods" %>
+        <%= f.select :compare_count, options_for_select([ [ "None", 0 ] ] + (1..Reports::Options::MAX_COMPARE).map { |n| [ "Previous #{n}", n ] }, options.compare_count), {}, "aria-label": "How many periods", data: { no_combobox: true } %>
         <%= f.select :compare_unit, options_for_select(Reports::Options::UNITS.map { |u| [ u.pluralize, u ] }, options.compare_unit), {}, "aria-label": "Period length" %>
       </div>
     </div>
