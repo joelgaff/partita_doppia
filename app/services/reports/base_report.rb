@@ -16,6 +16,9 @@ module Reports
     def self.offers = %i[decimals]
     def self.offers?(feature) = offers.include?(feature)
 
+    # The headings of the sections its table has, for a saved report that hides some.
+    def self.sections = []
+
     def initialize(organization:, from: nil, to: nil, options: nil)
       @organization = organization
       @given   = options

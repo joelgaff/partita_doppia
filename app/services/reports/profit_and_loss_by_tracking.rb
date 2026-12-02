@@ -8,6 +8,7 @@ module Reports
     UNASSIGNED = :unassigned
 
     def self.offers = %i[show_codes decimals]
+    def self.sections = %w[Revenue Expenses]
 
     def initialize(organization:, category:, from: nil, to: nil, options: nil)
       super(organization: organization, from: from, to: to, options: options)

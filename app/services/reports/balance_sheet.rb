@@ -10,6 +10,7 @@ module Reports
 
     def self.as_of? = true
     def self.offers = %i[compare zero_rows show_codes decimals]
+    def self.sections = %w[Assets Liabilities Equity]
 
     def initialize(organization:, as_of: Date.current, options: nil, **_)
       super(organization: organization, from: nil, to: as_of, options: options)

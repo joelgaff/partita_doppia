@@ -1,0 +1,61 @@
+# A report kept under a name with the settings it was run with (Xero's "Save
+# as"; listed under Reports → Custom). Running one opens its report with those
+# settings; `layout` holds what the saved copy changes about the look.
+class SavedReport < ApplicationRecord
+  # The reports that can be saved: what each is called, the class that builds
+  # it, and the preset it opens on (nil: a point-in-time report, today).
+  TYPES = {
+    "profit_and_loss"             => { title: "Profit and loss",             report: "Reports::ProfitAndLoss" },
+    "profit_and_loss_by_tracking" => { title: "Profit and loss by tracking", report: "Reports::ProfitAndLossByTracking" },
+    "balance_sheet"               => { title: "Balance sheet",               report: "Reports::BalanceSheet" },
+    "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
+    "general_ledger"              => { title: "General ledger",              report: "Reports::GeneralLedger" },
+    "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
+    "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" }
+  }.freeze
+
+  # What a report page is about besides its options (an account, a category).
+  SUBJECTS = %w[account_id tracking_category_id].freeze
+
+  belongs_to :organization
+
+  normalizes :name, with: ->(name) { name.to_s.squish }
+  validates :name, presence: true, length: { maximum: 80 }, uniqueness: { scope: :organization_id, case_sensitive: false }
+  validates :report_type, inclusion: { in: TYPES.keys }
+
+  before_validation :keep_only_what_the_report_reads
+
+  scope :ordered,   -> { order(favorite: :desc).order(Arel.sql("lower(name)")) }
+  scope :favorites, -> { where(favorite: true) }
+
+  def kind         = TYPES.dig(report_type, :title)
+  def report_class = TYPES.dig(report_type, :report)&.constantize
+  def sections     = report_class&.sections || []
+
+  # The settings as a report page's query, plus which saved report this is.
+  def run_params = options.merge("saved" => id)
+
+  def hidden_sections = Array(layout["hidden_sections"])
+
+  def hidden_sections=(names)
+    self.layout = layout.merge("hidden_sections" => Array(names).map(&:to_s) & sections)
+  end
+
+  # Options as a report would read them for this kind of report.
+  def self.report_options(report_type, params, **context)
+    as_of = TYPES.dig(report_type, :report)&.constantize&.as_of?
+    Reports::Options.from_params(params, defaults: as_of ? { preset: nil } : {}, **context)
+  end
+
+  private
+
+  # Stored settings come from a query string: pass them through the options
+  # reader so only known settings, in their plain form, are kept.
+  def keep_only_what_the_report_reads
+    return unless TYPES.key?(report_type)
+    given    = (options || {}).to_h.stringify_keys
+    subjects = given.slice(*SUBJECTS).transform_values(&:to_s).select { |_, id| id.match?(/\A\d+\z/) }
+    self.options = self.class.report_options(report_type, given.except(*SUBJECTS)).to_query.merge(subjects)
+    self.layout  = { "hidden_sections" => hidden_sections & sections }
+  end
+end

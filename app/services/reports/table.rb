@@ -4,6 +4,24 @@ module Reports
   # BigDecimal, a Date or nil.
   Table = Struct.new(:title, :subtitle, :columns, :rows, keyword_init: true) do
     def filename(extension) = "#{[ title, subtitle ].compact.join(' ').parameterize}.#{extension}"
+
+    # The headings of its sections, in order.
+    def sections = rows.select { |r| r.kind == :section }.filter_map { |r| r.cells.compact.first }
+
+    # A copy under another title.
+    def titled(title) = self.class.new(**to_h, title: title)
+
+    # A copy without the named sections: each goes from its heading to the row
+    # before the next heading or grand total.
+    def without_sections(names)
+      hiding = false
+      kept = rows.reject do |row|
+        hiding = names.include?(row.cells.compact.first) if row.kind == :section
+        hiding = false if row.kind == :total
+        hiding
+      end
+      self.class.new(**to_h, rows: kept)
+    end
   end
 
   class Table
