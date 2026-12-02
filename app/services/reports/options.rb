@@ -51,7 +51,8 @@ module Reports
     def read(given)
       given = given.to_h.stringify_keys
       assign_attributes(given.slice(*SETTINGS).compact_blank)
-      LISTS.each { |list| public_send("#{list}=", Array(given[list]).compact_blank.map(&:to_i).uniq) }
+      self.account_ids         = Array(given["account_ids"]).compact_blank.map(&:to_i).uniq
+      self.tracking_option_ids = Array(given["tracking_option_ids"]).filter_map { |id| tracking_filter(id) }.uniq
       self.compare_count = (compare_count || 0).clamp(0, MAX_COMPARE)
       self.compare_unit  = "month"   unless UNITS.include?(compare_unit)
       self.split         = nil       unless UNITS.include?(split)
@@ -115,6 +116,14 @@ module Reports
         self.from, self.to = to, from if from && from > to
       else
         self.preset, self.from, self.to = defaults[:preset]&.to_s, default.from, default.to
+      end
+    end
+
+    # An option's id, or "none:<category id>" for lines with no option of that category.
+    def tracking_filter(value)
+      case value.to_s
+      when /\A\d+\z/      then value.to_i
+      when /\Anone:\d+\z/ then value.to_s
       end
     end
 

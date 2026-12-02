@@ -69,6 +69,30 @@ class Reports::LineSourceTest < ActiveSupport::TestCase
     assert_equal BigDecimal("0"),    source(tracking_option_ids: [ @north.id, @y2025.id ]).balances[@sales.id]
   end
 
+  test "not assigned keeps the lines with no option of that category" do
+    none = source(tracking_option_ids: [ "none:#{@klass.id}" ]).balances
+    assert_equal BigDecimal("300"), none[@sales.id]      # the taxed invoice; the tracked 1000 and 500 are out
+    assert_equal BigDecimal("25"),  none[@other.id]
+    assert_equal BigDecimal("220"), none[@hosting.id]    # the expense; the journal and the refund are North's
+  end
+
+  test "each option and not assigned add up to everything" do
+    parts = [ @north.id, @south.id, "none:#{@klass.id}" ].map { |f| source(tracking_option_ids: [ f ]).balances }
+    whole = source.balances
+    [ @sales, @other, @hosting, @travel ].each { |a| assert_equal whole[a.id], parts.sum { |p| p[a.id] }, a.name }
+  end
+
+  test "not assigned sits beside options of its category and narrows with another category" do
+    assert_equal BigDecimal("1300"), source(tracking_option_ids: [ @north.id, "none:#{@klass.id}" ]).balances[@sales.id]
+    assert_equal BigDecimal("0"),    source(tracking_option_ids: [ @y2026.id, "none:#{@klass.id}" ]).balances[@sales.id]
+    assert_equal BigDecimal("300"),  source(tracking_option_ids: [ "none:#{@klass.id}", "none:#{@year.id}" ]).balances[@sales.id]
+  end
+
+  test "not assigned for a category of another organisation finds nothing" do
+    theirs = Organization.create!(name: "Elsewhere").tracking_categories.create!(name: "Region")
+    assert_empty source(tracking_option_ids: [ "none:#{theirs.id}" ]).to_a
+  end
+
   test "a filter on an option that no longer exists finds nothing, rather than everything" do
     assert_empty source(tracking_option_ids: [ 0 ]).to_a
   end

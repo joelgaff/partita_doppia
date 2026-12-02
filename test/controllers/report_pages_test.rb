@@ -93,6 +93,12 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "select[name='tracking_option_ids[]'] option[selected][value=?]", @north.id.to_s
   end
 
+  test "the tracking filter offers not assigned" do
+    get reports_profit_and_loss_path(from: "2026-01-01", to: "2026-03-31", tracking_option_ids: [ "none:#{@klass.id}" ])
+    assert_select "select[name='tracking_option_ids[]'] option[selected][value=?]", "none:#{@klass.id}", text: "Not assigned"
+    assert_select "tr.grand-total td.num", text: "$99.50"   # February's 400 less the 300.50 expense; March's 1,000 is North's
+  end
+
   test "a figure links to the account's ledger for that column's dates, out of the frame" do
     get reports_profit_and_loss_path(march.merge(compare_count: "1"))
     assert_select "td.num a[data-turbo-frame=_top][href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31"), text: "$1,000.00"

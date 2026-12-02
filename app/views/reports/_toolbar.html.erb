@@ -38,7 +38,8 @@
     <% tracking_categories.each do |category| %>
       <div class="field">
         <%= label_tag "tracking_#{category.id}", category.name %>
-        <%= select_tag "tracking_option_ids[]", options_for_select([ [ "All", "" ] ] + category.options.map { |o| [ o.name, o.id ] }, (options.tracking_option_ids & category.options.map(&:id)).first), id: "tracking_#{category.id}" %>
+        <% choices = category.options.map { |o| [ o.name, o.id ] } + [ [ "Not assigned", "none:#{category.id}" ] ] %>
+        <%= select_tag "tracking_option_ids[]", options_for_select([ [ "All", "" ] ] + choices, (options.tracking_option_ids & choices.map(&:last)).first), id: "tracking_#{category.id}" %>
       </div>
     <% end %>
   <% end %>
