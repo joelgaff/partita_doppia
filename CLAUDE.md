@@ -288,6 +288,9 @@
   `/history` (the audit log, the page's filters) and `/organization` (settings a caller needs).
 - The CLI builds its commands from one table (`RESOURCES` in `partita_doppia_cli`): **a new list endpoint
   here needs an entry there**, and its `SKILL.md` row.
+- Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
+  `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
+  `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
 ## Share links

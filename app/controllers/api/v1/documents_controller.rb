@@ -20,7 +20,7 @@ class Api::V1::DocumentsController < Api::V1::BaseController
   def documents = Current.organization.documents.where(documentable_type: documentable_class.name)
 
   # Everything a page of documents reads, loaded once.
-  def preloads = [ :contact, :payments, :share, :documentable, { line_items: :tracking_selections } ]
+  def preloads = [ :contact, :payments, :share, :documentable, { line_items: %i[tracking_selections tax_rate] } ]
 
   def by_status(scope, status)
     status == "voided" ? scope.voided : scope

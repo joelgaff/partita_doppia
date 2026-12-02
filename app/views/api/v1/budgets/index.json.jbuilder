@@ -1,1 +1,3 @@
-json.array! @budgets, partial: "api/v1/budgets/budget", as: :budget
+json.array! @budgets do |budget|
+  json.partial! "api/v1/budgets/budget", budget: budget, months: @months[budget.id]
+end
