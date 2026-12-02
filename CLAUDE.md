@@ -304,6 +304,12 @@
 - A POST with an `Idempotency-Key` is done once (`answer_once`, `ApiIdempotencyKey`, kept a day, swept
   nightly): the same request gets the first answer back, a different one under the same key is refused.
   A document's own history names the token (`DocumentEvent#actor_name`).
+- Banking writes: `POST /bank_statements` takes a file's text (`content`, read by `Imports::StatementUpload`,
+  which the import page uses too) or `lines`. A statement line is reconciled by `POST
+  /bank_transactions/:id/match|allocate|categorize|transfer|ignore|unmatch`, each calling the
+  `Reconciliation::` service the reconcile page calls and answering the line as it now stands; a
+  `Mismatch` is a 422. Bank rules are written like any record (`conditions` replace) and run with `POST
+  /bank_rules/apply`. Ids a coding names are looked up in the organization first (`owned!`, `own_tracking!`).
 - Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
   `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
   `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.
