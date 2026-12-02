@@ -205,6 +205,22 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an export with nothing to be about is not found, rather than an error" do
+    Document.where(organization: @org).destroy_all
+    @org.tracking_categories.destroy_all
+    get reports_profit_and_loss_by_tracking_path(format: :csv)
+    assert_response :not_found
+    get reports_profit_and_loss_by_tracking_path
+    assert_select ".empty-state", text: /No tracking categories yet/
+
+    BankAccount.where(organization: @org).destroy_all
+    Plutus::Account.where(tenant: @org).delete_all
+    get reports_general_ledger_path(format: :pdf)
+    assert_response :not_found
+    get reports_general_ledger_path
+    assert_select ".empty-state", text: /No accounts yet/
+  end
+
   test "every report page has a title and takes a preset" do
     { reports_trial_balance_path => "Trial balance", reports_balance_sheet_path => "Balance sheet",
       reports_general_ledger_path => "General ledger", reports_accounts_receivable_aging_path => "Receivables aging",

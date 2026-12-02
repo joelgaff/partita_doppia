@@ -9,6 +9,11 @@ class Reports::BaseController < ApplicationController
                                             fiscal_year_end_month: Current.organization.settings.financial_year_end_month)
   end
 
+  # No account or category to report on: the page says so, a file is not found.
+  def nothing_to_report
+    head :not_found unless request.format.html?
+  end
+
   # The page, or the same table as a file.
   def render_report(report)
     @report = report
