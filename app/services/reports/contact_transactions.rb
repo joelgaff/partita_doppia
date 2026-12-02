@@ -18,7 +18,7 @@ module Reports
       groups = KINDS.map { |type, heading| [ heading, documents.select { |d| d.documentable_type == type }.map { |d| [ d.date, d.label, d.reference.presence, d.total, d ] } ] } +
                [ [ "Payments received", payments(:received) ], [ "Payments made", payments(:made) ] ]
       rows = groups.reject { |_, items| items.empty? }.flat_map do |heading, items|
-        [ Table::Row.section(cells: [ heading, nil, nil, nil ]),
+        [ Table::Row.section(heading, width: 4),
           *items.sort_by { |i| [ i.first, i.last.id ] }.map { |date, label, reference, amount, record| Table::Row.line(record: record, cells: [ date, label, reference, amount ]) },
           Table::Row.subtotal(cells: [ nil, "Total #{heading.downcase}", nil, items.sum(BigDecimal("0")) { |i| i[3] } ]) ]
       end

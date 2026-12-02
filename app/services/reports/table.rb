@@ -39,7 +39,12 @@ module Reports
     # `account` is the account a row is about, when there is one; `record` is
     # the document or payment behind a row that is one transaction.
     Row = Struct.new(:kind, :cells, :account, :record, keyword_init: true) do
-      def self.section(**row)  = new(kind: :section, **row)    # a heading
+      # A heading: `section("Assets", width: 7)` is the label and blanks across the
+      # table (`at:` puts it in another column); or pass the cells whole.
+      def self.section(label = nil, width: nil, at: 0, **row)
+        row[:cells] ||= Array.new(width).tap { |cells| cells[at] = label }
+        new(kind: :section, **row)
+      end
       def self.line(**row)     = new(kind: :row, **row)        # an ordinary row
       def self.subtotal(**row) = new(kind: :subtotal, **row)
       def self.total(**row)    = new(kind: :total, **row)
