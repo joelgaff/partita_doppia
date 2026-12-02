@@ -14,6 +14,9 @@ class Document < ApplicationRecord
   include DocumentHistory
   include Shareable
   include LockDate
+  include Auditable
+  audited organization: ->(d) { d.organization }, label: ->(d) { d.label }, only: %w[date contact_id reference total state voided_at],
+          settled: ->(d) { d.payments.exists? || d.bank_transactions.exists? }
 
   attr_accessor :created_via   # noted in the history: "memory" when reconcile coded it from past codings
   attr_accessor :contact_name  # a name typed on a form: the contact is found or made before validation
@@ -199,6 +202,7 @@ class Document < ApplicationRecord
     raise ActiveRecord::RecordInvalid.new(self) if voided? || draft?
     ensure_unlocked!
     transaction do
+      was_settled  = payments.exists? || bank_transactions.exists?
       consequences = void_consequences
       payments.each { |p| p.unwind!(record: false) }
       bank_transactions.each(&:unlink!)
@@ -206,6 +210,7 @@ class Document < ApplicationRecord
       end_share
       update_columns(voided_at: Time.current, updated_at: Time.current)
       record_event!(:voided, **consequences)
+      record_audit!("voided", {}, settled: was_settled)
     end
   end
 

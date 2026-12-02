@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_042827) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_043140) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_042827) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "audit_events", force: :cascade do |t|
+    t.integer "organization_id", null: false
+    t.integer "user_id"
+    t.string "subject_type", null: false
+    t.bigint "subject_id"
+    t.string "subject_label", default: "", null: false
+    t.string "action", null: false
+    t.json "changed_fields", default: {}, null: false
+    t.boolean "settled", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["organization_id", "created_at"], name: "index_audit_events_on_organization_id_and_created_at"
+    t.index ["organization_id"], name: "index_audit_events_on_organization_id"
+    t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject_type_and_subject_id"
+    t.index ["user_id"], name: "index_audit_events_on_user_id"
   end
 
   create_table "bank_accounts", force: :cascade do |t|
@@ -546,6 +562,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_042827) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "audit_events", "organizations"
+  add_foreign_key "audit_events", "users", on_delete: :nullify
   add_foreign_key "bank_accounts", "bank_feeds"
   add_foreign_key "bank_accounts", "organizations"
   add_foreign_key "bank_accounts", "plutus_accounts", column: "account_id"

@@ -7,6 +7,8 @@ class Payment < ApplicationRecord
   belongs_to :bank_transaction, optional: true        # the statement line this settled, if any
   has_many   :entries, class_name: "Plutus::Entry", as: :commercial_document
   include LockDate
+  include Auditable
+  audited organization: ->(p) { p.organization }, label: ->(p) { "Payment · #{p.document.label}" }, only: %w[amount paid_on bank_account_id]
 
   def lock_dated_on     = paid_on
   def lock_dated_on_was = paid_on_in_database

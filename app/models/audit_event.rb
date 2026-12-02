@@ -1,0 +1,24 @@
+# One line of the organisation's history: who did what to which record, and
+# for an edit which fields changed. Written by Auditable; never changed after.
+class AuditEvent < ApplicationRecord
+  belongs_to :organization
+  belongs_to :user, optional: true
+  belongs_to :subject, polymorphic: true, optional: true   # nil once the record is gone; subject_label still names it
+
+  KINDS = { "Document" => "Documents", "Payment" => "Payments", "Contact" => "Contacts", "BankAccount" => "Bank accounts",
+            "Plutus::Account" => "Accounts", "OrganizationSettings" => "Settings", "User" => "People" }.freeze
+
+  scope :recent, -> { order(created_at: :desc, id: :desc) }
+
+  def readonly? = persisted?
+
+  def kind = KINDS[subject_type] || subject_type
+
+  # "email: a@x → b@x; phone: (empty) → 555", with a secret field just named.
+  def summary
+    changed_fields.map { |field, change|
+      next "#{field.humanize.downcase} changed" unless change.is_a?(Array)
+      "#{field.humanize.downcase}: #{change.first.presence || '(empty)'} → #{change.last.presence || '(empty)'}"
+    }.join("; ")
+  end
+end
