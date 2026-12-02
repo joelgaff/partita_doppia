@@ -7,6 +7,7 @@ module Reconciliation
 
     def call
       @txn.reload
+      @txn.document&.ensure_unlocked!
       Document.transaction do
         @txn.payments.to_a.each(&:unwind!)
         if (document = @txn.document)

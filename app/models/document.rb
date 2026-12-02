@@ -13,6 +13,7 @@ class Document < ApplicationRecord
   include HasBalanceDue
   include DocumentHistory
   include Shareable
+  include LockDate
 
   attr_accessor :created_via   # noted in the history: "memory" when reconcile coded it from past codings
   attr_accessor :contact_name  # a name typed on a form: the contact is found or made before validation
@@ -80,6 +81,10 @@ class Document < ApplicationRecord
     documentable.status
   end
   def voided? = voided_at.present?
+
+  # The date the lock date is held against, now and as last saved.
+  def lock_dated_on     = date
+  def lock_dated_on_was = date_in_database
 
   # "Invoice INV-2378" when the type carries a number; otherwise what it is and
   # who it was with, "Expense · Zoom", since a row id means nothing to a reader.
@@ -192,6 +197,7 @@ class Document < ApplicationRecord
   def void!
     errors.add(:base, "is a draft; delete it instead") if draft?
     raise ActiveRecord::RecordInvalid.new(self) if voided? || draft?
+    ensure_unlocked!
     transaction do
       consequences = void_consequences
       payments.each { |p| p.unwind!(record: false) }

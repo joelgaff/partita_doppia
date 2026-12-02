@@ -6,6 +6,10 @@ class Payment < ApplicationRecord
   belongs_to :bank_account
   belongs_to :bank_transaction, optional: true        # the statement line this settled, if any
   has_many   :entries, class_name: "Plutus::Entry", as: :commercial_document
+  include LockDate
+
+  def lock_dated_on     = paid_on
+  def lock_dated_on_was = paid_on_in_database
 
   validates :amount, numericality: { greater_than: 0 }
   validates :paid_on, presence: true
@@ -24,6 +28,7 @@ class Payment < ApplicationRecord
   # statement line it settled returns to the queue, then the row itself.
   # record: false when the caller writes its own history line (a void does).
   def unwind!(record: true)
+    ensure_unlocked!
     transaction do
       line = bank_transaction
       Ledger.reset_for(self)

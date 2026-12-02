@@ -1,6 +1,9 @@
 class LineItem < ApplicationRecord
   include Trackable
   include RefusesArchivedAccount
+  include LockedLine
+
+  def locking_document = lineable.is_a?(Document) ? lineable : nil
 
   belongs_to :lineable, polymorphic: true
   belongs_to :account,  class_name: "Plutus::Account"
