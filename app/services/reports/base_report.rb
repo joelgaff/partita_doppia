@@ -1,14 +1,38 @@
 module Reports
+  # What every report shares: the organisation, the options it was asked for,
+  # the columns those make, and a balance for every account in each column.
+  #
+  # A report built with `options:` follows them. One built with bare dates
+  # (`from:`/`to:`, either may be nil) is a single column over those dates.
   class BaseReport
-    def initialize(organization:, from: nil, to: nil)
+    DEBIT_NORMAL = %w[Plutus::Asset Plutus::Expense].freeze
+
+    # A point-in-time report (a balance sheet) reads everything up to a date.
+    def self.as_of? = false
+
+    def initialize(organization:, from: nil, to: nil, options: nil)
       @organization = organization
-      @from = from
-      @to   = to
+      @given   = options
+      @from = options ? (self.class.as_of? ? nil : options.from) : from
+      @to   = options ? options.to : to
     end
 
     attr_reader :organization, :from, :to
 
-    DEBIT_NORMAL = %w[Plutus::Asset Plutus::Expense].freeze
+    # Bare dates still get the display settings' defaults.
+    def options = @given || (@blank ||= Options.new)
+
+    def columns
+      @columns ||= if @given then Columns.build(@given, as_of: self.class.as_of?)
+      else [ Columns::Column.new(key: "p0", kind: :period, label: period.label, period: period) ]
+      end
+    end
+
+    # The report's first column: the period the plain figures are for.
+    def period = @period ||= @given ? columns.first.period : Period.new(from: from, to: to)
+
+    def title    = self.class.name.demodulize.titleize.capitalize
+    def subtitle = period.label
 
     protected
 
@@ -16,28 +40,87 @@ module Reports
     # the way the account reads (an expense grows with debits, revenue with
     # credits, a contra account the other way). One grouped query per period,
     # kept for the life of the report; accounts with nothing posted read zero.
+    # With a tracking or contact filter on, the figures come from the lines.
     def balances(period)
-      (@balances ||= {})[period] ||= begin
-        rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })
-        rel = rel.where(plutus_entries: { date: period.from.. }) if period.from
-        rel = rel.where(plutus_entries: { date: ..period.to })   if period.to
-        sums = rel.group("plutus_amounts.account_id", "plutus_accounts.type", "plutus_accounts.contra", "plutus_amounts.type").sum(:amount)
-        sums.each_with_object(Hash.new(BigDecimal("0"))) do |((account_id, account_type, contra, side), amount), totals|
-          debit_side = side == "Plutus::DebitAmount"
-          grows_on_debit = DEBIT_NORMAL.include?(account_type) ^ ActiveModel::Type::Boolean.new.cast(contra)
-          totals[account_id] += grows_on_debit == debit_side ? amount : -amount
-        end
+      (@balances ||= {})[period] ||= line_filtered? ? line_balances(period) : ledger_balances(period)
+    end
+
+    def line_filtered? = options.filtered_by_tracking? || options.contact_id.present?
+
+    # A column's figure, given a block that answers the amount for any period.
+    # Period columns ask it once; the others are worked out from the columns
+    # they are `of`. A percentage is nil when there is nothing to divide by.
+    def cell(column, &amount)
+      case column.kind
+      when :period   then amount.call(column.period)
+      when :variance then amount.call(column.of.first.period) - amount.call(column.of.second.period)
+      when :total    then column.of.sum { |c| amount.call(c.period) }
+      when :percent
+        base = percent_base(column.of.first.period)
+        base.nil? || base.zero? ? nil : (amount.call(column.of.first.period) / base * 100).round(1)
       end
     end
+
+    # What a percent column divides by; a report that offers one says.
+    def percent_base(_period) = nil
 
     # Whether a debit makes this account's balance larger.
     def debit_grows?(account) = DEBIT_NORMAL.include?(account.type) ^ account.contra
 
     def accounts_scope
-      Plutus::Account.where(tenant: organization)
+      scope = Plutus::Account.where(tenant: organization)
+      options.account_ids.any? ? scope.where(id: options.account_ids) : scope
     end
 
-    # The report's own window, as the period its single column covers.
-    def period = @period ||= Period.new(from: from, to: to)
+    # ── Laying a statement out as a table ──
+
+    def statement_table(rows)
+      Table.new(title: title, subtitle: subtitle, rows: rows, columns: lead_columns + columns.map { |c|
+        Table::Column.new(label: c.label, type: c.kind == :percent ? :percent : :money, source: c)
+      })
+    end
+
+    def lead_columns
+      [ (Table::Column.new(label: "Code", type: :text) if options.show_codes), Table::Column.new(label: "Account", type: :text) ].compact
+    end
+
+    def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })
+
+    def account_row(account)
+      Table::Row.new(kind: :row, account: account,
+                     cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| balances(p)[account.id] } })
+    end
+
+    def sum_row(kind, label, &amount)
+      Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| cell(c, &amount) })
+    end
+
+    # Accounts worth a row: something in at least one column, unless zero rows are asked for.
+    def shown(accounts)
+      return accounts if options.zero_rows
+      periods = columns.select(&:period?).map(&:period)
+      accounts.select { |a| periods.any? { |p| balances(p)[a.id].nonzero? } }
+    end
+
+    private
+
+    def lead(code, label) = options.show_codes ? [ code, label ] : [ label ]
+
+    def ledger_balances(period)
+      rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })
+      rel = rel.where(plutus_entries: { date: period.from.. }) if period.from
+      rel = rel.where(plutus_entries: { date: ..period.to })   if period.to
+      sums = rel.group("plutus_amounts.account_id", "plutus_accounts.type", "plutus_accounts.contra", "plutus_amounts.type").sum(:amount)
+      sums.each_with_object(Hash.new(BigDecimal("0"))) do |((account_id, account_type, contra, side), amount), totals|
+        debit_side = side == "Plutus::DebitAmount"
+        grows_on_debit = DEBIT_NORMAL.include?(account_type) ^ ActiveModel::Type::Boolean.new.cast(contra)
+        totals[account_id] += grows_on_debit == debit_side ? amount : -amount
+      end
+    end
+
+    def line_balances(period)
+      LineSource.new(organization: organization, period: period, tracking_option_ids: options.tracking_option_ids,
+                     contact_id: options.contact_id).balances
+    end
   end
 end

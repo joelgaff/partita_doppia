@@ -75,7 +75,8 @@ module Reports
 
     def label
       @label ||
-        if from.nil?            then "To #{long(to)}"
+        if to.nil?              then from ? "From #{long(from)}" : "All dates"
+        elsif from.nil?         then "To #{long(to)}"
         elsif whole_month?      then from.strftime("%b %Y")
         elsif whole_year?       then from.year.to_s
         elsif from.year == to.year then "#{from.strftime('%b %-d')} – #{long(to)}"

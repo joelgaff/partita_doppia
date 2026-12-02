@@ -95,6 +95,8 @@ class Reports::PeriodTest < ActiveSupport::TestCase
 
   test "an open start reads as up to the end date" do
     assert_equal "To Jun 30, 2026", Reports::Period.new(from: nil, to: Date.new(2026, 6, 30)).label
+    assert_equal "From Jun 30, 2026", Reports::Period.new(from: Date.new(2026, 6, 30), to: nil).label
+    assert_equal "All dates", Reports::Period.new(from: nil, to: nil).label
   end
 
   test "periods with the same dates are equal" do
