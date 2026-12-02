@@ -37,6 +37,14 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     assert_select "td a[href=?]", contact_path(@acme)
   end
 
+  test "a change nobody was signed in for is marked automatic" do
+    Current.organization = @org
+    @org.contacts.create!(name: "From a job", kind: "customer")     # no Current.user: a background job
+    Current.reset
+    get history_path(kind: "Contact")
+    assert_select "tbody tr", text: /Automatic.*From a job/m
+  end
+
   test "History narrows by person, kind and dates, and exports" do
     get history_path(kind: "Contact")
     assert_select "table tbody tr", 2

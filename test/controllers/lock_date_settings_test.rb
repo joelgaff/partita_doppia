@@ -35,7 +35,11 @@ class LockDateSettingsTest < ActionDispatch::IntegrationTest
     get invoice_path(@old)
     assert_select ".lock-mark", text: /Locked/
     assert_select "a[href=?]", edit_invoice_path(@old), count: 0
+    assert_select "form[action=?]", void_invoice_path(@old), count: 0
+    assert_select "form[action=?] input[name=_method][value=delete]", invoice_path(@old), count: 0
+    assert_select "a[href=?]", copy_invoice_path(@old), minimum: 1
     get invoice_path(@new)
+    assert_select "form[action=?]", void_invoice_path(@new), minimum: 1
     assert_select ".lock-mark", count: 0
     assert_select "a[href=?]", edit_invoice_path(@new)
   end

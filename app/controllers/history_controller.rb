@@ -25,7 +25,7 @@ class HistoryController < ApplicationController
     CSV.generate do |out|
       out << [ "When", "Who", "Kind", "What", "Action", "Changes" ]
       events.each do |event|
-        cells = [ event.created_at.iso8601, event.user&.name.presence || event.user&.email_address, event.kind, event.subject_label, event.action, event.summary ]
+        cells = [ event.created_at.iso8601, event.actor, event.kind, event.subject_label, event.action, event.summary ]
         out << cells.map { |cell| cell.to_s.match?(Reports::CsvExport::FORMULA_START) ? "'#{cell}" : cell }
       end
     end

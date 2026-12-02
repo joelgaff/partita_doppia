@@ -45,7 +45,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
 - [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
 - [ ] **The audit log misses some things.** Bank feed and Xero connection changes, bank rules, tracking categories, budgets and tax rates write no history line. Notes on documents are still only on the document.
-- [ ] **Locked documents still offer Void and Delete.** The lock badge hides Edit; the other actions are refused with the reason rather than hidden.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

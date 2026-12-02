@@ -14,6 +14,9 @@ class AuditEvent < ApplicationRecord
 
   def kind = KINDS[subject_type] || subject_type
 
+  # Who did it; a change with nobody signed in (a nightly job, a bank feed) is the app's own.
+  def actor = user&.name.presence || user&.email_address || "Automatic"
+
   # "email: a@x → b@x; phone: (empty) → 555", with a secret field just named.
   def summary
     changed_fields.map { |field, change|
