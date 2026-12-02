@@ -48,7 +48,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Should an import answer to the lock date?** Today every importer is let through it (the plan's rule, so a Xero migration can load closed years). That also lets an uploaded invoices or bills CSV rewrite an invoice in a locked period; the run is in the history, the invoice's changes are not. A flag for "this is a migration" set only by the `xero:` tasks and the Xero pull would close it.
 - [ ] **The history keeps contact details by value.** A contact's old and new email, phone and address are copied into `audit_events` and stay after the contact is deleted. Useful for spotting a redirected payment; decide whether they should expire.
 - [ ] **No content security policy.** The initializer is commented out. The statement and invoice print pages use an inline `onclick` for Print that a policy would block.
-- [ ] **The budget grid takes any number of cells.** `Budgets::SaveGrid` saves whatever months are posted; only someone signed in can post them.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

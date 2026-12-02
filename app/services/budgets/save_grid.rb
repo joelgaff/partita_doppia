@@ -14,6 +14,9 @@ module Budgets
 
     def call
       result   = Result.new(created: 0, updated: 0, removed: 0, errors: [])
+      if @cells.values.flat_map { |by_month| by_month.to_h.keys }.uniq.size > Grid::MAX_MONTHS
+        return Result.new(created: 0, updated: 0, removed: 0, errors: [ "That is more months than a budget page holds (#{Grid::MAX_MONTHS}); nothing was saved" ])
+      end
       accounts = Plutus::Account.where(tenant: @budget.organization, id: @cells.keys).index_by { |a| a.id.to_s }
       existing = @budget.lines.where(account_id: accounts.values).index_by { |line| [ line.account_id, line.month ] }
 
