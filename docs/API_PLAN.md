@@ -28,9 +28,10 @@ Rails API.
   are made and revoked under Settings; both write a history line. Requests are
   rate limited (`rate_limit`).
 - **One organization per token.** No tenant header.
-- **Lists** are paged (`page`, `per_page`, with `Link` and total headers) and
-  take `updated_since`, `from`, `to`, `status`, `contact_id` and `q` where they
-  mean something.
+- **Lists come a page at a time**, as Basecamp's API does it: a `Link` header
+  carries the address of the next page and `X-Total-Count` the number of records.
+  A caller follows the link until there is none. Lists also take `updated_since`,
+  `from`, `to`, `status`, `contact_id` and `q` where they mean something.
 - **Values.** Money is a decimal string, dates are ISO 8601, ids are the
   application's own.
 - **Errors** have one shape: `{ "error": { "code", "message", "fields" } }`,
@@ -38,8 +39,11 @@ Rails API.
 - **The CLI is its own repository**, `partita_doppia_cli`, cloned beside this
   one like the iOS app: a Ruby gem on Thor, installed as `pd`. It reads a base
   address and a token from its own config file, prints a table or `--json`, and
-  has `pd describe`, which lists every resource and option so an agent can find
-  out what it may do.
+  has `pd describe`, which lists every resource and option. Its repository
+  carries a README for people and a skill file for agents (when to use `pd`,
+  the common commands), as 37signals' own command-line tools do.
+- **A token is `read` or `write`**, nothing finer.
+- **No dry run.** A write either happens or is refused with the reason.
 - **Never in the API:** the bank feed access URL, tokens of any kind, sign-in
   codes.
 
@@ -86,9 +90,5 @@ the stage added.
 
 ## Open
 
-- Whether a token can be narrowed further than `read` and `write` (say, reports
-  only).
-- Whether the write stages need a dry run (`?dry_run=1`) so an agent can ask
-  what a change would do before making it.
 - How the CLI is installed on the machines that use it (a gem from the
   repository, or a published gem).
