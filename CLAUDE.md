@@ -283,6 +283,11 @@
   `account_id` is a 400), and dates or a preset that can't be read are refused. **A new catalogue report is
   served with no API change**, unless it is about something: then it goes in `Builder::SUBJECTS`. A saved
   report runs at `/api/v1/saved_reports/:id/report`. The cash projection has its own shape.
+- Banking and control: `/bank_transactions` (statement lines; `document` and `payment_ids` say what each
+  was matched to), `/reconciliation` (`Reconciliation::Summary#rows`), `/bank_rules`, `/recurring_invoices`,
+  `/history` (the audit log, the page's filters) and `/organization` (settings a caller needs).
+- The CLI builds its commands from one table (`RESOURCES` in `partita_doppia_cli`): **a new list endpoint
+  here needs an entry there**, and its `SKILL.md` row.
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
 ## Share links
