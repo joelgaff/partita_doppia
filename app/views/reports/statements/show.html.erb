@@ -5,7 +5,8 @@
 <% s = @statement %>
 
 <div class="print-hide" style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-  <%= link_to "Download PDF", reports_statement_path(statement_query.merge(format: :pdf)), class: "btn btn-primary" %>
+  <% pdf = reports_statement_path(statement_query.merge(format: :pdf)) %>
+  <%= link_to "Download PDF", pdf, class: "btn btn-primary", data: { turbo: false, controller: "bridge--share", action: "click->bridge--share#share", bridge_url: pdf } %>
   <button onclick="window.print()" class="btn btn-secondary">Print</button>
   <%= link_to (s.activity? ? "Outstanding only" : "Show activity"), reports_statement_path(statement_query.merge(kind: s.activity? ? "outstanding" : "activity")), class: "btn btn-secondary" %>
   <%= link_to "← Back", reports_customer_activity_path(from: s.from.iso8601, to: s.to.iso8601), class: "btn btn-secondary" %>

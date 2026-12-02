@@ -37,7 +37,7 @@
     <span><%= p.horizon.strftime("%b %-d") %>: <%= report_money(p.ending_balance) %></span>
   </figcaption>
 </figure>
-<p class="muted" style="font-size:13px;">From <%= report_money(p.starting_balance) %> in <%= p.bank_accounts.map(&:name).to_sentence %> today. Invoices and bills land on the day they are due, anything overdue today. It knows only what is in the books.</p>
+<p class="report-note">From <%= report_money(p.starting_balance) %> in <%= p.bank_accounts.map(&:name).to_sentence %> today. Invoices and bills land on the day they are due, anything overdue today. It knows only what is in the books.</p>
 
 <div class="report-scroll">
   <table class="data-table report-table">

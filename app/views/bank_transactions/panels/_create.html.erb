@@ -7,7 +7,7 @@
   <div class="field grow">
     <%= f.label :account_id, txn.deposit? ? "Income account" : "Expense category" %>
     <% accounts = txn.deposit? ? @income_accts : @expense_accts %>
-    <%= f.collection_select :account_id, accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name}#{txn.deposit? && !a.is_a?(Plutus::Revenue) ? " (#{a.type.demodulize})" : ""}" }, { prompt: "Choose…", selected: hint&.account&.id } %>
+    <%= f.collection_select :account_id, accounts, :id, ->(a) { a.picker_label(kind: txn.deposit? && !a.is_a?(Plutus::Revenue)) }, { prompt: "Choose…", selected: hint&.account&.id } %>
   </div>
   <% if @tax_rates.any? %>
     <div class="field">

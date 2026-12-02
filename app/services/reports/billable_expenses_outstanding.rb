@@ -19,15 +19,15 @@ module Reports
 
     def to_table
       rows = customers.flat_map do |customer|
-        [ Table::Row.new(kind: :section, cells: [ customer.contact.name, nil, nil, nil ]),
-          *customer.documents.map { |d| Table::Row.new(kind: :row, record: d, cells: [ d.date, d.counterparty, d.label, d.total ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, nil, "Total #{customer.contact.name}", customer.total ]) ]
+        [ Table::Row.section(customer.contact.name, width: 4),
+          *customer.documents.map { |d| Table::Row.line(record: d, cells: [ d.date, d.counterparty, d.label, d.total ]) },
+          Table::Row.subtotal(cells: [ nil, nil, "Total #{customer.contact.name}", customer.total ]) ]
       end
-      rows = [ Table::Row.new(kind: :note, cells: [ nil, nil, "Every billable cost is on an invoice.", nil ]) ] if rows.empty?
+      rows = [ Table::Row.note(cells: [ nil, nil, "Every billable cost is on an invoice.", nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle,
-                rows: rows + (customers.any? ? [ Table::Row.new(kind: :total, cells: [ nil, nil, "Total to bill", customers.sum(&:total) ]) ] : []),
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Vendor", type: :text),
-                           Table::Column.new(label: "Cost", type: :text, source: :record), Table::Column.new(label: "Amount", type: :money) ])
+                rows: rows + (customers.any? ? [ Table::Row.total(cells: [ nil, nil, "Total to bill", customers.sum(&:total) ]) ] : []),
+                columns: [ Table::Column.text("Date"), Table::Column.text("Vendor"),
+                           Table::Column.link("Cost"), Table::Column.money("Amount") ])
     end
   end
 end

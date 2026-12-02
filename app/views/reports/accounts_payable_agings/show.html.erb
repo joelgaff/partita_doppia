@@ -1,11 +1,5 @@
-<% content_for :title, "Payables aging" %>
-<header class="page-header">
-  <h1>AP Aging</h1>
-</header>
-
-<% lead = render("reports/narrow", aging: @report, detail: @report.detail, detail_label: "List every bill") %>
-<%= render "reports/toolbar", url: reports_accounts_payable_aging_path, report: @report, options: @options, lead: lead %>
+<% lead = render("reports/narrow", options: @options, aging: @report, detail: @report.detail, detail_label: "List every bill") %>
 <% empty = capture do %>
   <p class="empty-state">No outstanding vendor bills 🎉</p>
 <% end %>
-<%= render "reports/body", report: @report, options: @options, content: (empty if @report.rows.empty?) %>
+<%= render "reports/page", lead: lead, content: (empty if @report.rows.empty?) %>

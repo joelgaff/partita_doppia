@@ -2,40 +2,12 @@
 # as"; listed under Reports → Custom). Running one opens its report with those
 # settings; `layout` holds what the saved copy changes about the look.
 class SavedReport < ApplicationRecord
-  # The reports that can be saved: what each is called, the class that builds
-  # it, and the preset it opens on (nil: a point-in-time report, today).
-  TYPES = {
-    "profit_and_loss"             => { title: "Profit and loss",             report: "Reports::ProfitAndLoss" },
-    "profit_and_loss_by_tracking" => { title: "Profit and loss by tracking", report: "Reports::ProfitAndLossByTracking" },
-    "tracking_summary"            => { title: "Tracking summary",            report: "Reports::TrackingSummary" },
-    "balance_sheet"               => { title: "Balance sheet",               report: "Reports::BalanceSheet" },
-    "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
-    "general_ledger"              => { title: "Account transactions",        report: "Reports::GeneralLedger" },
-    "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
-    "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" },
-    "general_ledger_summary"      => { title: "General ledger summary",      report: "Reports::GeneralLedgerSummary" },
-    "account_summary"             => { title: "Account summary",             report: "Reports::AccountSummary" },
-    "journal_report"              => { title: "Journal report",              report: "Reports::JournalReport" },
-    "equity_summary"              => { title: "Owner's equity summary",      report: "Reports::EquitySummary" },
-    "ledger_exceptions"           => { title: "General ledger exceptions",   report: "Reports::LedgerExceptions" },
-    "invoice_register"            => { title: "Invoice register",            report: "Reports::DocumentRegister" },
-    "bill_register"               => { title: "Bill register",               report: "Reports::DocumentRegister" },
-    "customer_activity"           => { title: "Customer invoice activity",   report: "Reports::ContactActivity" },
-    "supplier_activity"           => { title: "Supplier bill activity",      report: "Reports::ContactActivity" },
-    "contact_transactions"        => { title: "Contact transactions",        report: "Reports::ContactTransactions" },
-    "income_expense_by_contact"   => { title: "Income and expenses by contact", report: "Reports::IncomeExpenseByContact" },
-    "billable_expenses_outstanding" => { title: "Billable expenses outstanding", report: "Reports::BillableExpensesOutstanding" },
-    "cash_summary"                => { title: "Cash summary",                report: "Reports::CashSummary" },
-    "cash_flow_statement"         => { title: "Cash flow statement",         report: "Reports::CashFlowStatement" },
-    "bank_summary"                => { title: "Bank summary",                report: "Reports::BankSummary" },
-    "bank_reconciliation"         => { title: "Bank reconciliation",         report: "Reports::BankReconciliation" },
-    "duplicate_statement_lines"   => { title: "Duplicate statement lines",   report: "Reports::DuplicateStatementLines" },
-    "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
-    "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
-  }.freeze
+  # The reports that can be saved: what each is called and the class that
+  # builds it. Reports::Catalog is where they are listed.
+  TYPES = Reports::Catalog.savable.to_h { |entry| [ entry.key, { title: entry.title, report: entry.report } ] }.freeze
 
-  # What a report page is about besides its options (an account, a category, a bank account, whether to list every line).
-  SUBJECTS = %w[account_id tracking_category_id bank_account_id detail status age_by days].freeze
+  # What a report page is about besides its options (an account, a category, a bank account).
+  SUBJECTS = %w[account_id tracking_category_id bank_account_id].freeze
 
   belongs_to :organization
 
@@ -72,7 +44,7 @@ class SavedReport < ApplicationRecord
   # page is about.
   def self.clean_options(report_type, given)
     given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
-    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, value| value.match?(/\A[a-z0-9_]{1,20}\z/) }   # an id or a short word; each page checks what it is given
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A(\d+|all)\z/) }
     report_options(report_type, given).to_query.merge(subjects)
   end
 

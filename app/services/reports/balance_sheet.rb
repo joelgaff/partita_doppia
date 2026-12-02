@@ -145,7 +145,7 @@ module Reports
     # The breakdown under retained earnings; it only reads clearly beside one date.
     def year_notes
       return [] unless columns.one? && !cash?   # the breakdown is read from the ledger, which is accrual
-      prior_year_rows.map { |r| Table::Row.new(kind: :note, cells: (options.show_codes ? [ nil ] : []) + [ r.year.to_s, r.amount ]) }
+      prior_year_rows.map { |r| Table::Row.note(cells: (options.show_codes ? [ nil ] : []) + [ r.year.to_s, r.amount ]) }
     end
 
     def earnings_by_year

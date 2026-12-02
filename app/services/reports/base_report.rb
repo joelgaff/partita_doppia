@@ -102,7 +102,8 @@ module Reports
     # A column's figure, given a block that answers the amount for any period.
     # Period columns ask it once; the others are worked out from the columns
     # they are `of`. A percentage is nil when there is nothing to divide by.
-    def cell(column, &amount)
+    # A report may take settings for a row (`how`) and read them in its own `cell`.
+    def cell(column, **_how, &amount)
       case column.kind
       when :period   then amount.call(column.period)
       when :variance then amount.call(column.of.first.period) - amount.call(column.of.second.period)
@@ -133,19 +134,19 @@ module Reports
     end
 
     def lead_columns
-      [ (Table::Column.new(label: "Code", type: :text) if options.show_codes), Table::Column.new(label: "Account", type: :text) ].compact
+      [ (Table::Column.text("Code") if options.show_codes), Table::Column.text("Account") ].compact
     end
 
-    def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })
+    def section_row(label) = Table::Row.section(cells: lead(nil, label) + columns.map { nil })
 
-    def account_row(account)
+    def account_row(account, **how)
       # The row's account is what links a figure to the ledger, and the ledger is accrual.
-      Table::Row.new(kind: :row, account: (account unless cash?),
-                     cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| balances(p)[account.id] } })
+      Table::Row.line(account: (account unless cash?),
+                     cells: lead(account.code, account.name) + columns.map { |c| cell(c, **how) { |p| balances(p)[account.id] } })
     end
 
-    def sum_row(kind, label, &amount)
-      Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| cell(c, &amount) })
+    def sum_row(kind, label, **how, &amount)
+      Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| cell(c, **how, &amount) })
     end
 
     # Accounts worth a row: something in at least one column, unless zero rows are asked for.

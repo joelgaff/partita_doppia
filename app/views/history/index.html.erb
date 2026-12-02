@@ -16,9 +16,10 @@
   <div class="field"><%= f.label :from, "From" %><%= f.date_field :from, value: params[:from] %></div>
   <div class="field"><%= f.label :to, "To" %><%= f.date_field :to, value: params[:to] %></div>
   <%= f.submit "Show", class: "btn btn-primary" %>
-  <%= link_to "CSV", history_path(request.query_parameters.except("page").merge(format: :csv)), class: "btn btn-secondary", data: { turbo: false } %>
+  <% csv = history_path(request.query_parameters.except("page").merge(format: :csv)) %>
+  <%= link_to "CSV", csv, class: "btn btn-secondary", data: { turbo: false, controller: "bridge--share", action: "click->bridge--share#share", bridge_url: csv } %>
 <% end %>
 
-<p class="muted" style="font-size:13px;">Every record made, changed or removed here since the log began. Imports are not in it.</p>
+<p class="report-note">Every record made, changed or removed here since the log began. Imports are not in it.</p>
 <%= render "history/events", events: @events %>
 <%= render "shared/pagination" %>

@@ -78,6 +78,21 @@ class Reports::CashBasisBalanceSheetTest < ActiveSupport::TestCase
     assert_not_empty sheet(as_of: "2026-03-31").to_table.rows.select { |r| r.kind == :note }
   end
 
+  test "it takes the same number of queries however many invoices have been paid" do
+    count = -> {
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { sheet(as_of: "2026-03-31", basis: "cash").to_table }
+      queries
+    }
+    before = count.call
+    5.times do |i|
+      invoice = create_invoice(@org, client_name: "Acme", amount: 100 + i, receivable: @ar, revenue: @sales, date: Date.new(2026, 2, 1 + i))
+      pay invoice, 100 + i, Date.new(2026, 2, 10 + i)
+    end
+    assert_equal before, count.call
+  end
+
   private
 
   def sheet(params) = Reports::BalanceSheet.new(organization: @org, options: Reports::Options.from_params(params, defaults: { preset: nil }))

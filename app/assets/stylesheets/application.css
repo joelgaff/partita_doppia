@@ -1467,3 +1467,16 @@ body.native .app-tabs-wrap { display: none; }
 .activity-day.level-2 { background: rgba(34, 211, 238, 0.50); }
 .activity-day.level-3 { background: rgba(34, 211, 238, 0.75); }
 .activity-day.level-4 { background: rgb(34, 211, 238); }
+
+/* Notes and notices a report page puts above or below its table. */
+.report-note { margin: 0 0 12px; font-size: 13px; color: var(--dim); }
+.report-note.after { margin: 8px 0 0; font-size: 12px; }
+.report-notice { margin-bottom: 16px; }
+.report-actions { margin: 0 0 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.report-check-inline { align-self: flex-end; margin-bottom: 10px; }
+.report-card-blurb { margin: 8px 0 12px; font-size: 13px; color: var(--dim); }
+.report-card-link { display: block; }
+.nowrap { white-space: nowrap; }
+.wrap { white-space: normal; }
+.empty-row { text-align: center; }
+.field-wide { flex: 1; }

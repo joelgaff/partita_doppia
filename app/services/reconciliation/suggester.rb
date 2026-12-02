@@ -61,7 +61,7 @@ module Reconciliation
     end
 
     def memory_suggestion(txn, hit)
-      account = [ hit.account.code, hit.account.name ].compact_blank.join(" ")
+      account = hit.account.label
       Suggestion.new(kind: :memory, target: nil, data: hit, score: hit.confident? ? MEMORY_CONFIDENT : MEMORY_HINT,
                      label: "#{txn.deposit? ? 'Deposit' : 'Expense'} · #{hit.contact_name.presence || 'no contact'}",
                      coding: Coding.of(account: hit.account, tracking_option_ids: hit.tracking_option_ids, options: @options))

@@ -69,11 +69,47 @@ class AuditEventTest < ActiveSupport::TestCase
     assert_equal [ "User", "created", "new@example.test" ], [ last_event.subject_type, last_event.action, last_event.subject_label ]
   end
 
+  test "a change to what only the kind of document holds is on the document's line" do
+    savings = create_bank_account(@org, name: "Savings", kind: "savings")
+    hosting = Plutus::Expense.create!(tenant: @org, name: "Hosting")
+    spend   = create_expense(@org, vendor: "Hostco", amount: 40, category: hosting, bank_account: @bank)
+    spend.update_and_repost!(documentable_attributes: { bank_account_id: savings.id })
+    assert_equal [ "Document", "updated", { "bank_account_id" => [ @bank.id, savings.id ] } ], [ last_event.subject_type, last_event.action, last_event.changed_fields ]
+  end
+
   test "sign-in codes and the like are not edits, and an import logs nothing" do
     assert_no_difference -> { AuditEvent.count } do
       @user.update!(login_code_attempts: 2, theme: "light")
       Current.set(importing: true) { @org.contacts.create!(name: "Imported", kind: "customer") }
     end
+  end
+
+  test "an import writes one line for the run: which importer, who ran it and how much it brought in" do
+    Plutus::Expense.create!(tenant: @org, name: "Rent", code: "400")
+    Plutus::Liability.create!(tenant: @org, name: "Accruals", code: "2100")
+    csv = "JournalDate,JournalNumber,SourceType,Description,AccountCode,NetAmount\n2026-01-31,MJ-a,MANJOURNAL,Accrue rent,400,100\n2026-01-31,MJ-a,MANJOURNAL,Accrue rent,2100,-100\n"
+    assert_difference -> { AuditEvent.count }, 1 do
+      Imports::XeroJournalsService.new(csv, organization: @org).call
+    end
+    event = last_event
+    assert_equal [ "Import", "imported", "Xero journals", @user ], [ event.subject_type, event.action, event.subject_label, event.user ]
+    assert_equal 1, event.changed_fields["created"]
+    assert_equal "1 created", event.summary
+    assert_equal "Imports", event.kind
+
+    assert_no_difference -> { AuditEvent.count } do
+      Imports::XeroJournalsService.new("JournalDate,JournalNumber,AccountCode,NetAmount\n", organization: @org).call   # nothing in it: nothing to say
+    end
+  end
+
+  test "who did it is kept on the line, so removing or renaming the person later doesn't rewrite history" do
+    @org.contacts.create!(name: "Acme", kind: "customer")
+    event = last_event
+    assert_equal "Ana (ana@example.test)", event.actor
+    @user.update!(name: "Somebody Else")
+    assert_equal "Ana (ana@example.test)", event.reload.actor
+    Current.set(importing: true) { @user.destroy! }
+    assert_equal "Ana (ana@example.test)", AuditEvent.find(event.id).actor
   end
 
   test "an event belongs to its organisation and is never changed afterwards" do

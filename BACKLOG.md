@@ -45,7 +45,9 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
 - [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
 - [ ] **The audit log misses some things.** Bank feed and Xero connection changes, bank rules, tracking categories, budgets and tax rates write no history line. Notes on documents are still only on the document.
-- [ ] **Locked documents still offer Void and Delete.** The lock badge hides Edit; the other actions are refused with the reason rather than hidden.
+- [ ] **Should an import answer to the lock date?** Today every importer is let through it (the plan's rule, so a Xero migration can load closed years). That also lets an uploaded invoices or bills CSV rewrite an invoice in a locked period; the run is in the history, the invoice's changes are not. A flag for "this is a migration" set only by the `xero:` tasks and the Xero pull would close it.
+- [ ] **The history keeps contact details by value.** A contact's old and new email, phone and address are copied into `audit_events` and stay after the contact is deleted. Useful for spotting a redirected payment; decide whether they should expire.
+- [ ] **The content security policy allows inline styles.** The views carry `style` attributes throughout; moving them to classes would let `style-src` drop `unsafe-inline`. Not checked in the iOS app, which loads the same pages in a web view.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

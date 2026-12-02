@@ -4,9 +4,9 @@ module Reports
   # (`aging_documents`), when each is due (`due_date_of`) and what it calls
   # them (`party_label`, `document_label`).
   #
-  # `detail:` lists every outstanding document under its contact; `age_by:
-  # "date"` ages from the document's own date instead of its due date; `days:`
-  # is how wide a bucket is (7, 14, 30 or 60). Outstanding is as at the date:
+  # Its options: `detail` lists every outstanding document under its contact;
+  # `age_by` "date" ages from the document's own date instead of its due date;
+  # `days` is how wide a bucket is (7, 14, 30 or 60). Outstanding is as at the date:
   # documents dated later and payments made later are left out.
   module Aging
     WIDTHS  = [ 7, 14, 30, 60 ].freeze
@@ -24,14 +24,13 @@ module Reports
       def defaults = { preset: nil }
     end
 
-    def initialize(organization:, as_of: Date.current, options: nil, detail: false, age_by: nil, days: nil)
+    def initialize(organization:, as_of: Date.current, options: nil)
       super(organization: organization, from: nil, to: as_of, options: options)
-      @detail = detail
-      @age_by = age_by.to_s == "date" ? "date" : "due_date"
-      @days   = WIDTHS.include?(days.to_i) ? days.to_i : 30
     end
 
-    attr_reader :detail, :age_by, :days
+    def detail = options.detail
+    def age_by = options.age_by == "date" ? "date" : "due_date"
+    def days   = WIDTHS.include?(options.days) ? options.days : 30
 
     def as_of    = to
     def subtitle = "As of #{as_of.strftime('%b %-d, %Y')}#{' · by ' + document_label.downcase + ' date' if age_by == 'date'}"
@@ -72,26 +71,26 @@ module Reports
 
     def summary_table
       Table.new(title: title, subtitle: subtitle,
-                columns: [ Table::Column.new(label: party_label, type: :text), *buckets.map { |b| Table::Column.new(label: b, type: :money) },
-                           Table::Column.new(label: "Total", type: :money) ],
-                rows: rows.map { |r| Table::Row.new(kind: :row, cells: [ r.contact_name, *buckets.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
-                      [ Table::Row.new(kind: :total, cells: [ "Totals", *buckets.map { |b| totals_by_bucket[b] }, grand_total ]) ])
+                columns: [ Table::Column.text(party_label), *buckets.map { |b| Table::Column.money(b) },
+                           Table::Column.money("Total") ],
+                rows: rows.map { |r| Table::Row.line(cells: [ r.contact_name, *buckets.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
+                      [ Table::Row.total(cells: [ "Totals", *buckets.map { |b| totals_by_bucket[b] }, grand_total ]) ])
     end
 
     def detail_table
       body = rows.flat_map do |row|
-        [ Table::Row.new(kind: :section, cells: [ row.contact_name ] + Array.new(7)),
+        [ Table::Row.section(row.contact_name, width: 8),
           *row.entries.map { |e|
-            Table::Row.new(kind: :row, record: e.document, cells: [ e.document.label, e.date, e.due_date, e.document.reference.presence, e.total, e.paid, e.due, e.bucket ])
+            Table::Row.line(record: e.document, cells: [ e.document.label, e.date, e.due_date, e.document.reference.presence, e.total, e.paid, e.due, e.bucket ])
           },
-          Table::Row.new(kind: :subtotal, cells: [ "Total #{row.contact_name}", nil, nil, nil, row.entries.sum(&:total), row.entries.sum(&:paid), row.total, nil ]) ]
+          Table::Row.subtotal(cells: [ "Total #{row.contact_name}", nil, nil, nil, row.entries.sum(&:total), row.entries.sum(&:paid), row.total, nil ]) ]
       end
       Table.new(title: "#{title}, detail", subtitle: subtitle,
-                columns: [ Table::Column.new(label: document_label, type: :text, source: :record), Table::Column.new(label: "Date", type: :text),
-                           Table::Column.new(label: "Due", type: :text), Table::Column.new(label: "Reference", type: :text),
-                           Table::Column.new(label: "Total", type: :money), Table::Column.new(label: "Paid", type: :money),
-                           Table::Column.new(label: "Outstanding", type: :money), Table::Column.new(label: "Age", type: :text) ],
-                rows: body + [ Table::Row.new(kind: :total, cells: [ "Totals", nil, nil, nil, entries.sum(BigDecimal("0"), &:total), entries.sum(BigDecimal("0"), &:paid), grand_total, nil ]) ])
+                columns: [ Table::Column.link(document_label), Table::Column.text("Date"),
+                           Table::Column.text("Due"), Table::Column.text("Reference"),
+                           Table::Column.money("Total"), Table::Column.money("Paid"),
+                           Table::Column.money("Outstanding"), Table::Column.text("Age") ],
+                rows: body + [ Table::Row.total(cells: [ "Totals", nil, nil, nil, entries.sum(BigDecimal("0"), &:total), entries.sum(BigDecimal("0"), &:paid), grand_total, nil ]) ])
     end
   end
 end

@@ -11,11 +11,6 @@ module Reports
 
     def title = "Budget summary"
 
-    # The budget asked for, else the organisation's first by name.
-    def budget
-      return @budget if defined?(@budget)
-      @budget = organization.budgets.find_by(id: options.budget_id) || organization.budgets.ordered.first
-    end
 
     def heading = [ budget&.name, super ].compact.join(" · ")
 
@@ -27,6 +22,6 @@ module Reports
     def balances(period) = budget_balances(period)
 
     # Nothing here has transactions behind it.
-    def account_row(account) = super.tap { |row| row.account = nil }
+    def account_row(account, **) = super.tap { |row| row.account = nil }
   end
 end

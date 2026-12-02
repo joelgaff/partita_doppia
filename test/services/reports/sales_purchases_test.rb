@@ -55,7 +55,7 @@ class Reports::SalesPurchasesTest < ActiveSupport::TestCase
   end
 
   test "the detail is a row a line, and its amounts add up to the summary's totals" do
-    table = register(:invoice, detail: true, status: "awaiting").to_table
+    table = register(:invoice, detail: "1", status: "awaiting").to_table
     assert_equal [ "Invoice", "Contact", "Date", "Description", "Quantity", "Unit price", "Account", "Tax rate", "Tracking", "Tax", "Amount" ], table.columns.map(&:label)
     assert_equal [ @part.label, "Acme", Date.new(2026, 3, 5), "Timing", "2", BigDecimal("400"), "200 Sales", "Sales tax 10%", "North", BigDecimal("80"), BigDecimal("880") ], table.rows.first.cells
     assert_equal BigDecimal("1080"), table.rows.last.cells.last
@@ -140,8 +140,8 @@ class Reports::SalesPurchasesTest < ActiveSupport::TestCase
 
   def options(params) = Reports::Options.from_params(params, today: TODAY)
   def march = options(from: "2026-03-01", to: "2026-03-31")
-  def register(kind, detail: false, status: nil, **params)
-    Reports::DocumentRegister.new(organization: @org, kind: kind, detail: detail, status: status, options: options({ from: "2026-03-01", to: "2026-03-31" }.merge(params)))
+  def register(kind, **params)
+    Reports::DocumentRegister.new(organization: @org, kind: kind, options: options({ from: "2026-03-01", to: "2026-03-31" }.merge(params)))
   end
   def activity(side, **params) = Reports::ContactActivity.new(organization: @org, side: side, options: options({ from: "2026-03-01", to: "2026-03-31" }.merge(params)))
 end
