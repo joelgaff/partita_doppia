@@ -7,12 +7,13 @@ class Api::V1::BaseController < ActionController::API
   # mistakes an unfiltered list for a filtered one.
   class InvalidParameter < StandardError; end
 
-  PER_PAGE, MAX_PER_PAGE = 50, 200
+  PER_PAGE, MAX_PER_PAGE, MAX_PAGE = 50, 200, 1_000_000
+  LIST_PARAMS = %w[tracking_option_ids account_ids bank_account_ids].freeze   # the only parameters that take several values
   helper ApiHelper
 
   before_action { request.format = :json }
   rate_limit to: 300, within: 1.minute, scope: "api", with: -> { render_error :too_many_requests, "rate_limited", "Too many requests; wait a minute." }
-  before_action :authenticate, :require_write_scope
+  before_action :authenticate, :require_write_scope, :one_value_each
 
   rescue_from ActiveRecord::RecordNotFound do
     render_error :not_found, "not_found", "No such record."
@@ -43,10 +44,20 @@ class Api::V1::BaseController < ActionController::API
     render_error :forbidden, "forbidden", "This token is read-only."
   end
 
+  # `page[]=1` or `number[a]=1` where one value is meant would break whatever
+  # reads it; refuse it here, once, for every address.
+  def one_value_each
+    request.query_parameters.each do |name, value|
+      next if value.is_a?(String) || (LIST_PARAMS.include?(name) && value.is_a?(Array) && value.all?(String))
+      raise InvalidParameter, "#{name} takes #{LIST_PARAMS.include?(name) ? 'a list of values' : 'one value'}."
+    end
+  end
+
   # One page of a list. The headers say how many records there are in all and
   # where the pages either side are, filters kept.
   def paginate(scope)
     page     = [ params[:page].to_i, 1 ].max
+    raise InvalidParameter, "page must be no more than #{MAX_PAGE}." if page > MAX_PAGE
     per_page = (params[:per_page].presence || PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
     total    = scope.count
     links = { "prev" => (page - 1 if page > 1), "next" => (page + 1 if page * per_page < total) }.compact.map do |rel, number|
@@ -65,14 +76,19 @@ class Api::V1::BaseController < ActionController::API
     raise InvalidParameter, "updated_since must be a time like 2026-05-01T00:00:00Z."
   end
 
-  # Narrowed to a column's dates from `from` to `to` (YYYY-MM-DD), either or both.
-  def between_dates(scope, column)
-    from, to = %i[from to].map do |name|
+  # `from` and `to` as dates (YYYY-MM-DD), each nil when not sent.
+  def date_params
+    %i[from to].map do |name|
       next if params[name].blank?
       Date.iso8601(params[name].to_s)
     rescue Date::Error
       raise InvalidParameter, "#{name} must be a date like 2026-05-01."
     end
+  end
+
+  # Narrowed to a date column from `from` to `to`, either or both.
+  def between_dates(scope, column)
+    from, to = date_params
     scope = scope.where(column => from..) if from
     scope = scope.where(column => ..to)   if to
     scope

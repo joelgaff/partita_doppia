@@ -64,9 +64,9 @@ the stage added.
 4. **Reports.** *(built)* Every report in `Reports::Catalog` at `/api/v1/reports/<key>`,
    taking the options the page takes. One controller: every report already
    builds a `Reports::Table`. Budgets and saved reports.
-5. **Banking and control.** Statement lines with their match state, the
+5. **Banking and control.** *(built)* Statement lines with their match state, the
    reconciliation summary, bank rules, the history, the lock date and settings.
-6. **The CLI, complete for reads.** `pd invoices list --status overdue`,
+6. **The CLI, complete for reads.** *(built)* `pd invoices list --status overdue`,
    `pd reports profit_and_loss --preset last_quarter`, `pd describe`.
 
 ### Write
@@ -90,5 +90,6 @@ the stage added.
 
 ## Open
 
-- How the CLI is installed on the machines that use it (a gem from the
-  repository, or a published gem).
+- How the CLI is installed on the machines that use it. Today: clone it and
+  `bundle exec rake install`. A published gem would be one `gem install`.
+- The write stages (7 to 10) are not started.

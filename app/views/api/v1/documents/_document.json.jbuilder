@@ -19,7 +19,7 @@ json.extract! document, :source, :billable_to_id
 case type
 when Invoice
   json.extract! type, :sent_at, :receivable_account_id
-  json.shared document.share.present?   # a public link exists; the link itself is never served
+  json.shared document.live_share.present?   # a public link that still works; the link itself is never served
 when Bill              then json.extract! type, :payable_account_id
 when Expense, Deposit  then json.extract! type, :bank_account_id
 when Transfer          then json.extract! type, :from_bank_account_id, :to_bank_account_id
