@@ -2,21 +2,22 @@ module Reports
   # Invoices or bills dated in a period, as a list: one row a document
   # (Xero's Receivable / Payable Invoice Summary) or, with `detail:`, one row a
   # line. Drafts and voided documents are listed under their status but left
-  # out of the totals. `status:` keeps one of STATUSES; the options' contact
-  # keeps one contact's.
+  # out of the totals. The options' `status` keeps one of STATUSES and their
+  # contact keeps one contact's.
   class DocumentRegister < BaseReport
     STATUSES = { "draft" => "Draft", "awaiting" => "Awaiting payment", "paid" => "Paid", "voided" => "Voided" }.freeze
     KINDS    = { invoice: "Invoice", bill: "Bill" }.freeze
 
     def self.offers = %i[decimals]
 
-    def initialize(organization:, kind:, options:, detail: false, status: nil)
+    def initialize(organization:, kind:, options:)
       super(organization: organization, options: options)
-      @kind   = KINDS.key?(kind.to_sym) ? kind.to_sym : :invoice
-      @detail = detail
-      @status = status.to_s if STATUSES.key?(status.to_s)
+      @kind = KINDS.key?(kind.to_sym) ? kind.to_sym : :invoice
     end
-    attr_reader :kind, :detail, :status
+    attr_reader :kind
+
+    def detail = options.detail
+    def status = STATUSES.key?(options.status) ? options.status : nil
 
     def title    = "#{KINDS[kind]} #{detail ? 'detail' : 'summary'}"
     def subtitle = [ (STATUSES[status] if status), super ].compact.join(" · ")

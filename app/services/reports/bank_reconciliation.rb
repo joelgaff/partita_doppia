@@ -21,12 +21,12 @@ module Reports
     def self.offers   = %i[decimals]
     def self.defaults = { preset: nil }
 
-    def initialize(organization:, bank_account:, options:, statement_balance: nil, detail: false)
+    def initialize(organization:, bank_account:, options:, statement_balance: nil)
       super(organization: organization, options: options)
-      @bank, @detail = bank_account, detail
+      @bank = bank_account
       @entered = MoneyText.parse(statement_balance)
     end
-    attr_reader :detail
+    def detail = options.detail
 
     def bank_account = @bank
     def as_of        = to

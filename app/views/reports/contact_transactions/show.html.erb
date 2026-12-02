@@ -4,7 +4,7 @@
 </header>
 
 <% if @report %>
-  <%= render "reports/toolbar", url: reports_contact_transactions_path, report: @report, options: @options, lead: render("reports/narrow", contacts: @contacts, any_contact: false) %>
+  <%= render "reports/toolbar", url: reports_contact_transactions_path, report: @report, options: @options, lead: render("reports/narrow", options: @options, contacts: @contacts, any_contact: false) %>
   <%= render "reports/body", report: @report, options: @options %>
 <% else %>
   <p class="empty-state">No contacts yet.</p>

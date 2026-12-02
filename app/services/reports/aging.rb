@@ -4,9 +4,9 @@ module Reports
   # (`aging_documents`), when each is due (`due_date_of`) and what it calls
   # them (`party_label`, `document_label`).
   #
-  # `detail:` lists every outstanding document under its contact; `age_by:
-  # "date"` ages from the document's own date instead of its due date; `days:`
-  # is how wide a bucket is (7, 14, 30 or 60). Outstanding is as at the date:
+  # Its options: `detail` lists every outstanding document under its contact;
+  # `age_by` "date" ages from the document's own date instead of its due date;
+  # `days` is how wide a bucket is (7, 14, 30 or 60). Outstanding is as at the date:
   # documents dated later and payments made later are left out.
   module Aging
     WIDTHS  = [ 7, 14, 30, 60 ].freeze
@@ -24,14 +24,13 @@ module Reports
       def defaults = { preset: nil }
     end
 
-    def initialize(organization:, as_of: Date.current, options: nil, detail: false, age_by: nil, days: nil)
+    def initialize(organization:, as_of: Date.current, options: nil)
       super(organization: organization, from: nil, to: as_of, options: options)
-      @detail = detail
-      @age_by = age_by.to_s == "date" ? "date" : "due_date"
-      @days   = WIDTHS.include?(days.to_i) ? days.to_i : 30
     end
 
-    attr_reader :detail, :age_by, :days
+    def detail = options.detail
+    def age_by = options.age_by == "date" ? "date" : "due_date"
+    def days   = WIDTHS.include?(options.days) ? options.days : 30
 
     def as_of    = to
     def subtitle = "As of #{as_of.strftime('%b %-d, %Y')}#{' · by ' + document_label.downcase + ' date' if age_by == 'date'}"

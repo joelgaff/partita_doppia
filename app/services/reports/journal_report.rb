@@ -1,16 +1,12 @@
 module Reports
   # Every ledger entry in the period, oldest first, each with its legs: what
-  # was debited and what was credited. `source:` narrows it to entries of one
+  # was debited and what was credited. The options' `source` narrows it to entries of one
   # kind ("Invoice", "Payment", "Manual journal"...).
   class JournalReport < BaseReport
     Entry = Struct.new(:number, :date, :source, :description, :record, :legs, keyword_init: true)
     Leg   = Struct.new(:account, :debit, :credit, keyword_init: true)
 
-    def initialize(organization:, source: nil, from: nil, to: nil, options: nil)
-      super(organization: organization, from: from, to: to, options: options)
-      @source = source.presence
-    end
-    attr_reader :source
+    def source = options.source.presence
 
     def title    = "Journal report"
     def subtitle = [ source, super ].compact.join(" · ")

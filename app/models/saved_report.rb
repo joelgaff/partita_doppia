@@ -34,8 +34,8 @@ class SavedReport < ApplicationRecord
     "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
   }.freeze
 
-  # What a report page is about besides its options (an account, a category, a bank account, whether to list every line).
-  SUBJECTS = %w[account_id tracking_category_id bank_account_id detail status age_by days].freeze
+  # What a report page is about besides its options (an account, a category, a bank account).
+  SUBJECTS = %w[account_id tracking_category_id bank_account_id].freeze
 
   belongs_to :organization
 
@@ -72,7 +72,7 @@ class SavedReport < ApplicationRecord
   # page is about.
   def self.clean_options(report_type, given)
     given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
-    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, value| value.match?(/\A[a-z0-9_]{1,20}\z/) }   # an id or a short word; each page checks what it is given
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A(\d+|all)\z/) }
     report_options(report_type, given).to_query.merge(subjects)
   end
 
