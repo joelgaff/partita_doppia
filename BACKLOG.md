@@ -62,3 +62,9 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 ## Platform
 - [ ] Multi-tenant membership and switching (structure is ready; single-tenant today).
 - [ ] Cloudflare caching rules, uptime monitoring on `/up`, off-site SQLite backup (see DEPLOY.md).
+
+## The API (`docs/API_PLAN.md`)
+
+- [ ] **A token outlives a quiet removal at the hub.** Someone removed at Launchpad loses their tokens only when they next open the pages and are refused. Until then the token works. With one person this is moot; before a second person gets a token, either have the hub tell this app, or refuse a token whose person hasn't been seen signed in for some weeks.
+- [ ] **Tokens never expire.** Revoking is by hand. Decide whether a token should carry an end date.
+- [ ] **Which address the rate limit counts.** It goes by `request.remote_ip`. If production traffic arrives through Cloudflare's proxy without its ranges being trusted, every caller shares one bucket. Log `request.remote_ip` on one production API request to find out.

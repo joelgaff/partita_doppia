@@ -127,7 +127,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       resource :me, only: :show, controller: "me"
       resource :organization, only: :show
-      match "*path", to: "base#not_found", via: :all
+      match "*path", to: "base#not_found", via: :all   # keep last: anything below it is never reached
     end
   end
 

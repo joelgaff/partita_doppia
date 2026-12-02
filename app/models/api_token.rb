@@ -26,10 +26,12 @@ class ApiToken < ApplicationRecord
     end
   end
 
-  # The live token this plaintext belongs to, or nil.
+  # The live token this plaintext belongs to, or nil. A token is no better
+  # than its person: someone who couldn't sign in to the pages can't use one.
   def self.authenticate(plaintext)
     return nil if plaintext.blank?
-    live.find_by(token_digest: digest(plaintext))&.tap(&:used!)
+    token = live.find_by(token_digest: digest(plaintext))
+    token&.tap(&:used!) if token&.user&.may_sign_in?
   end
 
   def self.digest(plaintext) = OpenSSL::Digest::SHA256.hexdigest(plaintext.to_s)

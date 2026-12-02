@@ -65,6 +65,28 @@ class ApiTokenTest < ActiveSupport::TestCase
     assert_no_match(/#{token.plaintext}|#{token.token_digest}/, events.map { |e| e.changed_fields.to_json }.join)
   end
 
+  test "a token is only as good as its person's way of signing in" do
+    local = @user.organization.users.create!(email_address: "local@example.com", name: "Local")
+    theirs, mine = ApiToken.issue!(user: local, name: "Theirs"), ApiToken.issue!(user: @user, name: "Mine")
+
+    assert_nil ApiToken.authenticate(theirs.plaintext), "Launchpad mode: someone the hub doesn't know"
+    assert_equal mine, ApiToken.authenticate(mine.plaintext)
+
+    ENV["AUTH_MODE"] = "local"
+    assert_equal theirs, ApiToken.authenticate(theirs.plaintext)
+    assert_nil ApiToken.authenticate(mine.plaintext), "local mode: someone who only ever came through the hub"
+  ensure
+    ENV.delete("AUTH_MODE")
+  end
+
+  test "a change made through the API says which token made it" do
+    Current.user = @user
+    Current.api_token = ApiToken.issue!(user: @user, name: "Laptop")
+    event = AuditEvent.record!(organization: @user.organization, action: "updated", subject_type: "Contact", subject_label: "Acme")
+
+    assert_equal "User One (one@example.com) via API token Laptop", event.actor
+  end
+
   test "a person's tokens go with them" do
     token = ApiToken.issue!(user: @user, name: "Laptop")
     @user.destroy!

@@ -20,6 +20,8 @@ class ApiTokensTest < ActionDispatch::IntegrationTest
       post api_tokens_path, params: { api_token: { name: "Laptop", scope: "read" } }
     end
     assert_response :created
+    assert_equal "no-store", response.headers["Cache-Control"], "the page showing the token is not kept"
+    assert_select "meta[name='turbo-cache-control'][content='no-cache']"
     token = ApiToken.last
     assert_equal [ "Laptop", "read", user ], [ token.name, token.scope, token.user ]
 
@@ -72,6 +74,17 @@ class ApiTokensTest < ActionDispatch::IntegrationTest
     delete api_token_path(other)
     assert_response :not_found
     assert_not other.reload.revoked?
+  end
+
+  test "someone the hub no longer lets in loses their tokens when they next come by" do
+    token = ApiToken.issue!(user: user, name: "Laptop")
+    payload = { sub: "u-#{@org.id}", email: "joel@example.com", name: "Joel", apps: [ "something_else" ],
+                iat: Time.current.to_i, exp: 1.hour.from_now.to_i, iss: Ee::Jwt.issuer }
+    cookies[Ee::Jwt::COOKIE_NAME.to_s] = ::JWT.encode(payload, Rails.application.credentials.ee_jwt_secret, "HS256")
+
+    get settings_path
+    assert_response :forbidden
+    assert token.reload.revoked?
   end
 
   test "signed out, the page is not shown" do

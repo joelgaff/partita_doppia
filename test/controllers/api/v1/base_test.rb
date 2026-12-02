@@ -82,6 +82,15 @@ class Api::V1::BaseTest < ActionDispatch::IntegrationTest
     assert_equal "rate_limited", json.dig("error", "code")
   end
 
+  test "one rate limit for the whole API, not one an address" do
+    keys = []
+    stub_method(Rails.cache, :increment, ->(key, *, **) { keys << key; 1 }) do
+      get "/api/v1/me", headers: bearer
+      get "/api/v1/organization", headers: bearer
+    end
+    assert_equal 1, keys.uniq.size, keys.inspect
+  end
+
   test "using a token notes it" do
     get "/api/v1/me", headers: bearer
     assert_not_nil @token.reload.last_used_at

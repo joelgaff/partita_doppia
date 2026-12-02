@@ -8,6 +8,7 @@ class ApiTokensController < ApplicationController
   def create
     @token = ApiToken.issue!(user: Current.user, name: token_params[:name], scope: token_params[:scope])
     @issued, @token = @token, ApiToken.new
+    response.headers["Cache-Control"] = "no-store"   # the one answer that carries the token
     respond_to do |format|
       format.turbo_stream
       format.html { render :index, status: :created }

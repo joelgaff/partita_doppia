@@ -251,6 +251,22 @@
   on a document keeps `settled`: whether it had a payment or a matched bank line at the time.
   `DocumentEvent` is still each document's own history.
 
+## The API
+- `/api/v1` is a JSON API for the books, built in the stages of `docs/API_PLAN.md`; the command-line tool
+  on it (`pd`) lives in `partita_doppia_cli`, cloned beside this one. Conventional Rails: `namespace :api
+  { namespace :v1 }` with plain `resources`, controllers under `Api::V1` inheriting `Api::V1::BaseController`
+  (`ActionController::API`), Jbuilder views in `app/views/api/v1/`. **A new endpoint is a route above the
+  catch-all, a controller and a Jbuilder partial**, reusing the scopes and services the pages use.
+- Sign-in is a bearer token, never the browser's cookie. An `ApiToken` belongs to a user, is shown once
+  (Settings → API tokens, `ApiTokensController`), kept as a SHA-256 digest, `read` or `write`, and revoked
+  rather than deleted. `ApiToken.authenticate` refuses a token whose person couldn't sign in to the pages
+  (`User#may_sign_in?`), and the hub refusing someone revokes their tokens. The base controller sets
+  `Current.user`, `Current.organization` and `Current.api_token` from the token; a history line written
+  during an API request says "via API token <name>".
+- Anything but GET and HEAD needs a `write` token, by verb, so **nothing with an effect answers to GET**.
+  Errors are `{ error: { code, message, fields } }`. One rate limit covers the whole API.
+- Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
+
 ## Share links
 - An approved invoice can carry one public link (`DocumentShare`, `has_one :share` through the
   `Shareable` concern on `Document`): the record being there is what "shared" means. The token is

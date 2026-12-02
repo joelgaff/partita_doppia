@@ -54,7 +54,7 @@ the stage added.
 
 ### Read
 
-1. **Tokens and the skeleton.** `ApiToken`, the Settings page for them, the base
+1. **Tokens and the skeleton.** *(built)* `ApiToken`, the Settings page for them, the base
    controller, `GET /api/v1/organization` and `/api/v1/me`. A security review
    before merging: this is a new way in.
 2. **Reference data.** Accounts, contacts, tax rates, tracking categories and

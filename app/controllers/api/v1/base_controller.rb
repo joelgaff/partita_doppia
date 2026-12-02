@@ -4,7 +4,7 @@ class Api::V1::BaseController < ActionController::API
   include ActionController::HttpAuthentication::Token::ControllerMethods
 
   before_action { request.format = :json }
-  rate_limit to: 300, within: 1.minute, with: -> { render_error :too_many_requests, "rate_limited", "Too many requests; wait a minute." }
+  rate_limit to: 300, within: 1.minute, scope: "api", with: -> { render_error :too_many_requests, "rate_limited", "Too many requests; wait a minute." }
   before_action :authenticate, :require_write_scope
 
   rescue_from ActiveRecord::RecordNotFound do
@@ -28,7 +28,8 @@ class Api::V1::BaseController < ActionController::API
     render_error :unauthorized, "unauthorized", "Send an API token: Authorization: Bearer <token>. Tokens are made under Settings."
   end
 
-  # Anything but a read needs a token made for writing.
+  # Anything but a read needs a token made for writing. This goes by the verb,
+  # so nothing with an effect (a sync, an email) may ever answer to GET.
   def require_write_scope
     return if request.get? || request.head? || Current.api_token.write?
     render_error :forbidden, "forbidden", "This token is read-only."
