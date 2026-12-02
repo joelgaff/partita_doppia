@@ -43,7 +43,9 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).
 - [ ] SimpleFIN pending transactions are skipped; consider showing them greyed out.
-- [ ] Reconciliation report per period (statement balance vs ledger with the outstanding lines listed), on top of the summary strip.
+- [ ] **Uncoded statement lines, shareable.** A public page listing unreconciled lines with a comment each (`docs/xero_parity/06_BANK_REPORTS.md`); left for a separate ask.
+- [ ] **Bank reconciliation: money from before the first statement line.** It is taken as cleared. Imported history that never met a statement line is therefore never listed as outstanding; the difference line is where it would show.
+- [ ] **Duplicate statement lines link to the document, not the line.** The reconcile page can't be filtered to a group of lines, so the report only points at Reconcile.
 
 ## Documents
 - [ ] Recurring bills (recurring invoices exist).

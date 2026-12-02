@@ -1,0 +1,13 @@
+<% content_for :title, "Duplicate statement lines" %>
+<header class="page-header">
+  <h1>Duplicate Statement Lines</h1>
+</header>
+
+<%= render "reports/toolbar", url: reports_duplicate_statement_lines_path, report: @report, options: @options %>
+<% intro = capture do %>
+  <p class="muted" style="margin:0 0 12px;font-size:13px;">
+    Statement lines in one account with the same date, amount and payee. If one of a pair is a second copy, ignore it on
+    <%= link_to "Reconcile", bank_transactions_path, data: { turbo_frame: "_top" } %>.
+  </p>
+<% end %>
+<%= render "reports/body", report: @report, options: @options, notice: intro %>

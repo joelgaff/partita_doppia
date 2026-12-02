@@ -173,6 +173,13 @@
   `AccountSummary` (one account by month), `TrialBalance` (as at a date, or opening/movement/closing given
   a start), `EquitySummary`, `JournalReport` (entries with legs, `source:` narrows) and `LedgerExceptions`
   (rules and thresholds listed at the top of the class).
+- Bank reports: `Reports::BankSummary` (opening, received, spent, closing per bank account),
+  `Reports::BankReconciliation` (one account as at a date: books, outstanding payments and receipts, lines
+  not yet reconciled, the statement balance expected and the difference; `detail` lists the lines) and
+  `Reports::DuplicateStatementLines`. All read in the statement's sign.
+  `Reconciliation::Summary.book_balance` and `.statement_balance(bank, as_of:)` are shared with the
+  reconcile page's strip. A posting is outstanding when no statement line is matched to it (a payment's
+  `bank_transaction`, a line's `document`) and it is dated on or after the account's first statement line.
 - Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
   (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
   sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid

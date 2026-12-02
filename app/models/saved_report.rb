@@ -17,12 +17,15 @@ class SavedReport < ApplicationRecord
     "journal_report"              => { title: "Journal report",              report: "Reports::JournalReport" },
     "equity_summary"              => { title: "Owner's equity summary",      report: "Reports::EquitySummary" },
     "ledger_exceptions"           => { title: "General ledger exceptions",   report: "Reports::LedgerExceptions" },
+    "bank_summary"                => { title: "Bank summary",                report: "Reports::BankSummary" },
+    "bank_reconciliation"         => { title: "Bank reconciliation",         report: "Reports::BankReconciliation" },
+    "duplicate_statement_lines"   => { title: "Duplicate statement lines",   report: "Reports::DuplicateStatementLines" },
     "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
     "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
   }.freeze
 
-  # What a report page is about besides its options (an account, a category).
-  SUBJECTS = %w[account_id tracking_category_id].freeze
+  # What a report page is about besides its options (an account, a category, a bank account, whether to list every line).
+  SUBJECTS = %w[account_id tracking_category_id bank_account_id detail].freeze
 
   belongs_to :organization
 

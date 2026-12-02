@@ -135,6 +135,9 @@ Rails.application.routes.draw do
     resource :ledger_exceptions,           only: :show, controller: "ledger_exceptions"
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
+    resource :bank_summary,                only: :show
+    resource :bank_reconciliation,         only: :show
+    resource :duplicate_statement_lines,   only: :show, controller: "duplicate_statement_lines"
     resource :budget_summary,              only: :show
     resource :budget_variance,             only: :show
     resources :saved_reports, only: %i[create show edit update destroy]   # Save as: a report kept with its settings

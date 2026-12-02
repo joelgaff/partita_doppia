@@ -1,0 +1,7 @@
+<% content_for :title, "Bank summary" %>
+<header class="page-header">
+  <h1>Bank Summary</h1>
+</header>
+
+<%= render "reports/toolbar", url: reports_bank_summary_path, report: @report, options: @options %>
+<%= render "reports/body", report: @report, options: @options %>
