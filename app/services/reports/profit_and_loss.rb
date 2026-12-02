@@ -6,10 +6,21 @@ module Reports
     Row     = Struct.new(:account, :amount, keyword_init: true)
     Section = Struct.new(:key, :name, :accounts, keyword_init: true)
 
-    def self.offers   = %i[compare split tracking basis zero_rows show_codes decimals percent_of_income total ytd]
+    def self.offers   = %i[compare split tracking basis budget zero_rows show_codes decimals percent_of_income total ytd]
     def self.sections = AccountSections::SECTIONS.values
 
     def title = "Profit and loss"
+
+    # The budget shown beside the actual figures, when one is chosen.
+    def budget
+      return @budget if defined?(@budget)
+      @budget = options.budget_id && organization.budgets.find_by(id: options.budget_id)
+    end
+
+    # With a budget chosen, each period is followed by what was budgeted for it.
+    def columns
+      @columns ||= budget ? super.flat_map { |c| c.period? ? [ c, budget_column(c) ] : [ c ] } : super
+    end
 
     # Every section, in statement order, with the accounts that belong to it.
     def sections
@@ -51,6 +62,16 @@ module Reports
     protected
 
     def percent_base(period) = sum(:income, period)
+
+    # A budget period reads the budget; any other reads the books.
+    def balances(period) = period.is_a?(BudgetPeriod) ? budget_balances(period) : super
+
+    def budget_balances(period) = (@budget_balances ||= {})[period] ||= budget.balances(period)
+
+    def budget_column(column, label: "Budget")
+      Columns::Column.new(key: "#{column.key}_budget", kind: :period, label: label,
+                          period: BudgetPeriod.new(from: column.period.from, to: column.period.to))
+    end
 
     private
 

@@ -6,6 +6,7 @@ module Reports
   # (`from:`/`to:`, either may be nil) is a single column over those dates.
   class BaseReport
     DEBIT_NORMAL = %w[Plutus::Asset Plutus::Expense].freeze
+    PERCENTS     = %i[percent variance_percent].freeze   # the column kinds that read as a percentage
 
     # A point-in-time report (a balance sheet) reads everything up to a date.
     def self.as_of? = false
@@ -97,7 +98,7 @@ module Reports
 
     def statement_table(rows)
       Table.new(title: title, subtitle: heading, rows: rows, columns: lead_columns + columns.map { |c|
-        Table::Column.new(label: c.label, type: c.kind == :percent ? :percent : :money, source: c)
+        Table::Column.new(label: c.label, type: c.kind.in?(PERCENTS) ? :percent : :money, source: c)
       })
     end
 

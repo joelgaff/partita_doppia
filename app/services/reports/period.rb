@@ -100,4 +100,12 @@ module Reports
     def whole_year?  = from.yday == 1 && to == from.end_of_year
     def long(date)   = date.strftime("%b %-d, %Y")
   end
+
+  # The same dates, read from a budget rather than the books. A report keeps
+  # figures by period, so the two must not be mistaken for each other.
+  class BudgetPeriod < Period
+    def ==(other) = other.is_a?(BudgetPeriod) && super
+    alias eql? ==
+    def hash = [ :budget, from, to ].hash
+  end
 end
