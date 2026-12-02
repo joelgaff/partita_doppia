@@ -50,6 +50,16 @@ class NativeAppTest < ActionDispatch::IntegrationTest
     assert_includes native["patterns"], "/app/settings$", "the app's own settings screen is native"
   end
 
+  test "a budget's grid is a page in the app, not a modal, though its address ends in edit" do
+    get "/configurations/ios_v1.json"
+    rules = response.parsed_body["rules"]
+    context_of = ->(path) { rules.select { |r| r["patterns"].any? { |pattern| path.match?(Regexp.new(pattern)) } }.last.dig("properties", "context") }
+    assert_equal "default", context_of.("/reports/budgets/12/edit")
+    assert_equal "modal",   context_of.("/reports/budgets/new")
+    assert_equal "modal",   context_of.("/reports/saved_reports/3/edit")
+    assert_equal "modal",   context_of.("/invoices/5/edit")
+  end
+
   test "the More page offers the app's own settings, in the app only" do
     get menu_path, headers: { "User-Agent" => NATIVE_UA }
     assert_select "a[href='/app/settings']", text: "App settings"

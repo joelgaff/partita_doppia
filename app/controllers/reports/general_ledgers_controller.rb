@@ -5,7 +5,12 @@ class Reports::GeneralLedgersController < Reports::BaseController
     report_options
     @accounts = Plutus::Account.where(tenant: Current.organization).order(:type, :code, :name)
     return nothing_to_report if @accounts.empty?
-    @account = (@accounts.find_by(id: params[:account_id]) || @accounts.first) unless params[:account_id] == "all"
-    render_report Reports::GeneralLedger.new(organization: Current.organization, accounts: [ @account ].compact, options: @options)
+    @account = (@accounts.find_by(id: params[:account_id]) || @accounts.first) unless every_account?
+    render_report report_class.new(organization: Current.organization, **subject, options: @options)
   end
+
+  private
+
+  def every_account? = params[:account_id] == "all"
+  def subject        = { accounts: [ @account ].compact }
 end

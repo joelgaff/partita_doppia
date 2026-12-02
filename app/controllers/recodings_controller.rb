@@ -39,6 +39,7 @@ class RecodingsController < ApplicationController
       costs = helpers.pluralize(result.billed, "cost")
       said << (r.unbilling? ? "#{costs} no longer billable." : "#{costs} now billable to #{r.customer_to_bill.name}.")
       said << "#{result.skipped} already on an invoice #{result.skipped == 1 ? 'was' : 'were'} left alone." if result.skipped.positive?
+      said << "#{result.locked} in the locked period #{result.locked == 1 ? 'was' : 'were'} left alone." if result.locked.positive?
     end
     said.join(" ")
   end

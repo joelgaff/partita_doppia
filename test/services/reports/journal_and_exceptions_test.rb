@@ -43,7 +43,7 @@ class Reports::JournalAndExceptionsTest < ActiveSupport::TestCase
     invoice.payments.create!(organization: @org, amount: 500, paid_on: Date.new(2026, 3, 9), bank_account: @bank)
 
     assert_equal %w[Invoice Payment], journal_report({ from: "2026-03-01", to: "2026-03-31" }).sources
-    assert_equal %w[Payment], journal_report({ from: "2026-03-01", to: "2026-03-31" }, source: "Payment").entries.map(&:source)
+    assert_equal %w[Payment], journal_report({ from: "2026-03-01", to: "2026-03-31", source: "Payment" }).entries.map(&:source)
   end
 
   # ── Ledger exceptions ──
@@ -94,6 +94,6 @@ class Reports::JournalAndExceptionsTest < ActiveSupport::TestCase
   private
 
   def options(params, defaults = {}) = Reports::Options.from_params(params, today: TODAY, defaults: defaults)
-  def journal_report(params, source: nil) = Reports::JournalReport.new(organization: @org, options: options(params), source: source)
+  def journal_report(params) = Reports::JournalReport.new(organization: @org, options: options(params))
   def exceptions(**params) = Reports::LedgerExceptions.new(organization: @org, options: options(params, preset: nil))
 end

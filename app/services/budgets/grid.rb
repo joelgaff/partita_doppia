@@ -5,6 +5,7 @@ module Budgets
   class Grid
     Section = Struct.new(:key, :name, :accounts, keyword_init: true)
     EXPENSES = %i[cost_of_sales operating_expense other_expense].freeze
+    MAX_MONTHS = 24   # the most one page shows, and so the most one save takes
 
     attr_reader :budget, :months
 
@@ -13,7 +14,7 @@ module Budgets
     def initialize(budget, start: nil, months: 12, today: Date.current)
       @budget = budget
       first   = (start || default_start(today)).beginning_of_month
-      @months = Array.new(months.to_i.clamp(1, 24)) { |i| first >> i }
+      @months = Array.new(months.to_i.clamp(1, MAX_MONTHS)) { |i| first >> i }
     end
 
     # Sections with an account to show, in statement order. An archived

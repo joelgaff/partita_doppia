@@ -11,6 +11,11 @@ Rails.application.config.to_prepare do
   end
   Plutus::Account.include BillingIncome unless Plutus::Account.include?(BillingIncome)
   Plutus::Account.include AccountSections unless Plutus::Account.include?(AccountSections)
+  Plutus::Account.include AccountLabels unless Plutus::Account.include?(AccountLabels)
+  unless Plutus::Account.include?(Auditable)
+    Plutus::Account.include Auditable
+    Plutus::Account.audited organization: ->(a) { a.tenant }, label: ->(a) { a.name }, only: %w[name code description archived_at xero_type]
+  end
   Plutus::Entry.include EntrySource unless Plutus::Entry.include?(EntrySource)
   Plutus::Account.has_one :bank_account, dependent: :destroy unless Plutus::Account.reflect_on_association(:bank_account)
 end

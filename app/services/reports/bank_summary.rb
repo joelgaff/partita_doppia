@@ -13,12 +13,12 @@ module Reports
         received, spent = sides(period)[bank.account_id]
         opening = before(period) ? sides(before(period))[bank.account_id].then { |d, c| d - c } : BigDecimal("0")
         next if bank.archived? && [ opening, received, spent ].all?(&:zero?)
-        Table::Row.new(kind: :row, account: bank.account, cells: lead(bank.code, bank.name) + [ opening, received, spent, opening + received - spent ])
+        Table::Row.line(account: bank.account, cells: lead(bank.code, bank.name) + [ opening, received, spent, opening + received - spent ])
       end
       totals = (-4..-1).map { |i| rows.sum(BigDecimal("0")) { |r| r.cells[i] } }
-      Table.new(title: title, subtitle: heading, rows: rows + [ Table::Row.new(kind: :total, cells: lead(nil, "Total") + totals) ],
+      Table.new(title: title, subtitle: heading, rows: rows + [ Table::Row.total(cells: lead(nil, "Total") + totals) ],
                 columns: lead_columns + [ [ "Opening", nil ], [ "Received", columns.first ], [ "Spent", columns.first ], [ "Closing", nil ] ]
-                         .map { |label, source| Table::Column.new(label: label, type: :money, source: source) })
+                         .map { |label, source| Table::Column.money(label, source: source) })
     end
 
     private

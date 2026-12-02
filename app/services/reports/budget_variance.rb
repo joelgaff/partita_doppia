@@ -14,10 +14,6 @@ module Reports
 
     def title = "Budget variance"
 
-    def budget
-      return @budget if defined?(@budget)
-      @budget = organization.budgets.find_by(id: options.budget_id) || organization.budgets.ordered.first
-    end
 
     def heading = [ budget&.name, super ].compact.join(" · ")
 
@@ -31,14 +27,15 @@ module Reports
 
     protected
 
-    def cell(column, &amount)
+    # `costs:` is true for a row of costs, where coming in under budget is the good direction.
+    def cell(column, costs: false, &amount)
       case column.kind
-      when :variance then @costs ? -super : super
+      when :variance then costs ? -super : super
       when :variance_percent
         budgeted = amount.call(column.of.second.period)
         return nil if budgeted.zero?
         difference = amount.call(column.of.first.period) - budgeted
-        ((@costs ? -difference : difference) / budgeted.abs * 100).round(1)
+        ((costs ? -difference : difference) / budgeted.abs * 100).round(1)
       else super
       end
     end
@@ -63,12 +60,6 @@ module Reports
         Columns::Column.new(key: "#{key}_variance_pct", kind: :variance_percent, label: "#{prefix}Variance %", of: [ actual, budgeted ]) ]
     end
 
-    # In a section of costs, coming in under budget is the good direction.
-    def section_rows(section, accounts)
-      @costs = COSTS.include?(section.key)
-      super
-    ensure
-      @costs = false
-    end
+    def row_settings(section) = { costs: COSTS.include?(section.key) }
   end
 end

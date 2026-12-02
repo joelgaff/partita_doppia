@@ -126,7 +126,7 @@ class Reports::BankReportsTest < ActiveSupport::TestCase
                    [ "Statement balance (entered)", 4800 ], [ "Difference", -38 ] ], table.rows.map { |r| [ r.cells[1], r.cells.last.to_i ] }
     assert_equal :total, table.rows.last.kind
 
-    detail = reconciliation({ as_of: "2026-03-31" }, detail: true).to_table
+    detail = reconciliation({ as_of: "2026-03-31", detail: "1" }).to_table
     assert_equal [ "Outstanding payments", "Outstanding receipts", "Statement lines not yet reconciled", "Reconciled statement lines, Mar 2026", "Summary" ], detail.sections
     assert_equal [ Date.new(2026, 3, 28), "Expense · Hostco", nil, BigDecimal("75") ], detail.rows.find { |r| r.record == @cheque }.cells
     assert_equal [ Date.new(2026, 3, 20), "MONTHLY SERVICE FEE", nil, BigDecimal("-12") ], detail.rows.find { |r| r.record == @line_fee }.cells
@@ -173,8 +173,8 @@ class Reports::BankReportsTest < ActiveSupport::TestCase
   def options(params, defaults = {}) = Reports::Options.from_params(params, today: TODAY, defaults: defaults)
   def summary(**params)    = Reports::BankSummary.new(organization: @org, options: options(params))
   def duplicates(**params) = Reports::DuplicateStatementLines.new(organization: @org, options: options(params))
-  def reconciliation(params, statement_balance: nil, detail: false)
-    Reports::BankReconciliation.new(organization: @org, bank_account: @bank, options: options(params, preset: nil), statement_balance: statement_balance, detail: detail)
+  def reconciliation(params, statement_balance: nil)
+    Reports::BankReconciliation.new(organization: @org, bank_account: @bank, options: options(params, preset: nil), statement_balance: statement_balance)
   end
   def figures(table, label) = table.rows.find { |r| r.cells[1] == label }.cells.drop(2).map(&:to_i)
 
