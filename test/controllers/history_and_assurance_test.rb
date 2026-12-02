@@ -32,9 +32,17 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     assert_select "td", text: /email: a@acme\.example → b@acme\.example/
     assert_select "td", text: /tax number changed/
     assert_no_match(/3456789/, response.body)
-    assert_select "td", text: "Ana", minimum: 3
+    assert_select "td", text: "Ana (ana@example.test)", minimum: 3
     assert_select "td a[href=?]", invoice_path(@invoice)
     assert_select "td a[href=?]", contact_path(@acme)
+  end
+
+  test "a change nobody was signed in for is marked automatic" do
+    Current.organization = @org
+    @org.contacts.create!(name: "From a job", kind: "customer")     # no Current.user: a background job
+    Current.reset
+    get history_path(kind: "Contact")
+    assert_select "tbody tr", text: /Automatic.*From a job/m
   end
 
   test "History narrows by person, kind and dates, and exports" do
@@ -50,7 +58,7 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     rows = CSV.parse(response.body)
     assert_equal [ "When", "Who", "Kind", "What", "Action", "Changes" ], rows.first
     assert_equal 3, rows.size
-    assert_equal [ "Ana", "Contacts", "Acme", "created" ], rows.last.values_at(1, 2, 3, 4)
+    assert_equal [ "Ana (ana@example.test)", "Contacts", "Acme", "created" ], rows.last.values_at(1, 2, 3, 4)
   end
 
   test "another organisation's history is never shown" do
@@ -87,6 +95,13 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     Current.reset
     get assurance_path(tab: "documents")
     assert_select "table tbody tr", 1, "voiding an unpaid invoice is ordinary"
+  end
+
+  test "History and Assurance sit under Reports in the navigation" do
+    [ history_path, assurance_path ].each do |path|
+      get path
+      assert_select "nav.app-nav a[aria-current=page]", text: "Reports", count: 1
+    end
   end
 
   test "Reports links to History and Assurance" do

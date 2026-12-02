@@ -52,6 +52,24 @@ class LockDateTest < ActiveSupport::TestCase
     assert_equal [ Date.new(2026, 3, 10), nil ], [ @old.reload.date, @old.reference ]
   end
 
+  test "what only the kind of document holds is locked too: the bank it was paid from, a transfer's accounts, a journal's cash basis tick" do
+    spend = Current.set(importing: true) { create_expense(@org, vendor: "Hostco", amount: 40, category: @hosting, bank_account: @bank, date: Date.new(2026, 3, 25)) }
+    assert_raises(ActiveRecord::RecordInvalid) { spend.update_and_repost!(documentable_attributes: { bank_account_id: @savings.id }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @move.update_and_repost!(documentable_attributes: { from_bank_account_id: @savings.id, to_bank_account_id: @bank.id }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @journal.update_and_repost!(documentable_attributes: { cash_basis: false }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @old.update_and_repost!(documentable_attributes: { due_date: Date.new(2031, 5, 5) }) }
+
+    assert_equal @bank, spend.reload.expense.bank_account
+    assert_equal @bank, @move.reload.transfer.from_bank_account
+    assert @journal.reload.journal_entry.cash_basis
+    assert_equal BigDecimal("-40"), @bank.account.reload.balance - (100 - 10 - 50), "the ledger was not reposted"
+    assert_nothing_raised { @new.reload.update_and_repost!(documentable_attributes: { due_date: Date.new(2026, 6, 1) }) }
+  end
+
+  test "marking a locked invoice as sent is not a change to the books" do
+    assert_nothing_raised { @old.invoice.mark_sent! }
+  end
+
   test "a line of a locked document can't be changed, added or removed" do
     line = @old.line_items.first
     assert_not line.update(account: @other)
@@ -86,6 +104,23 @@ class LockDateTest < ActiveSupport::TestCase
       assert_nothing_raised { create_expense(@org, vendor: "Hostco", amount: 9, category: @hosting, bank_account: @bank, date: Date.new(2026, 3, 1)) }
       assert_nothing_raised { @old.update_and_repost!(reference: "from Xero") }
     end
+  end
+
+  test "a statement import brings in lines for a locked period, but a bank rule does not code them into it" do
+    cloud = @org.contacts.create!(name: "Cloudflare", kind: "vendor")
+    @org.bank_rules.create!(name: "CF", pattern: "cloudflare", action_kind: "Expense", account: @hosting, auto_apply: true, contact: cloud)
+    rows = [ { "date" => "2026-03-20", "amount" => "-20.00", "description" => "CLOUDFLARE MARCH" },
+             { "date" => "2026-04-20", "amount" => "-21.00", "description" => "CLOUDFLARE APRIL" } ]
+    AuditEvent.delete_all
+
+    result = Imports::BankStatementService.new(rows, bank_account: @bank, organization: @org).call
+
+    assert_equal [ 2, 1 ], [ result.imported, result.rules_applied ]
+    march, april = @org.bank_transactions.order(:posted_on).last(2)
+    assert_equal [ "unmatched", nil ], [ march.status, march.document ], "left for a person to deal with once the period is opened"
+    assert_equal "matched", april.status
+    assert_equal Date.new(2026, 4, 20), april.document.date
+    assert AuditEvent.exists?(subject_type: "Document", subject_id: april.document.id, action: "created"), "what a rule makes is in the history"
   end
 
   test "a bank line can't be matched to, or unmatched from, a locked document" do

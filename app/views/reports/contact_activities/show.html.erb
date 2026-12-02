@@ -1,5 +1,5 @@
 <% payable = @report.side == :payable %>
-<% contacts = Current.organization.contacts.order(Arel.sql("lower(name)")) %>
+<% contacts = Current.organization.contacts.ordered %>
 <% statements = capture do %>
   <% unless payable || @report.blocks.empty? %>
     <p class="report-note">Statement for:

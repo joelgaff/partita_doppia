@@ -36,9 +36,13 @@ module LockDate
   private
 
   def not_in_locked_period
-    return if persisted? && (changes.keys - UNLOCKED_COLUMNS).empty?
+    return if persisted? && !changes_the_books?
     errors.add(:base, locked_message) if locked? || (persisted? && locked?(lock_dated_on_was))
   end
+
+  # Whether this save changes anything the lock protects. A record made of
+  # more than its own row (a document and its type record) says so itself.
+  def changes_the_books? = (changes.keys - UNLOCKED_COLUMNS).any?
 
   def refuse_while_locked
     return unless locked?(lock_dated_on_was || lock_dated_on)

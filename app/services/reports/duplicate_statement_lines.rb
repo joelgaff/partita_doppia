@@ -26,7 +26,7 @@ module Reports
     def to_table
       rows = groups.flat_map do |group|
         heading = [ group.bank_account.name, group.date.strftime("%b %-d, %Y"), group.payee, number_to_currency(group.amount) ].join(" · ")
-        [ Table::Row.section(cells: [ heading, nil, nil, nil, nil ]),
+        [ Table::Row.section(heading, width: 5),
           *group.lines.sort_by(&:id).map { |l|
             Table::Row.line(record: l.document || l.payments.first, cells: [ l.posted_on, l.display_payee, l.external_id.presence || l.reference.presence, l.status.capitalize, l.amount ])
           } ]

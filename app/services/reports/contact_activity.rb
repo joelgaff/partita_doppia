@@ -27,7 +27,7 @@ module Reports
 
     def to_table
       rows = blocks.flat_map do |block|
-        [ Table::Row.section(cells: [ block.name ] + Array.new(5)),
+        [ Table::Row.section(block.name, width: 6),
           Table::Row.note(cells: [ nil, nil, "Opening balance", nil, nil, block.opening ]),
           *block.lines.map { |l| Table::Row.line(record: l.record, cells: [ l.date, l.kind, l.label, l.reference, l.amount, l.balance ]) },
           Table::Row.subtotal(cells: [ nil, nil, "Closing balance", nil, nil, block.closing ]) ]

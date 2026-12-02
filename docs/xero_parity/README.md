@@ -4,8 +4,9 @@ Plans for the Xero reports and features Partita Doppia doesn't have yet, written
 survey of a live Xero organisation (US edition, December 2026) shortly before Xero access ends.
 Each plan holds what the Xero screen showed, so the work can be done without Xero open.
 
-Nothing here is built yet. Each plan ends with a **Prompt** section to paste into Claude Code
-when it's time to build it.
+The status column in the table below says which plans are built. Each plan ends with a **Prompt**
+section to paste into Claude Code when it's time to build it, and the built ones with an **As built**
+section saying what was done and what was left out.
 
 ## Working agreement (how Joel wants these built)
 

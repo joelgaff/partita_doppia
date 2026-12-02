@@ -144,6 +144,22 @@ class BudgetsTest < ActionDispatch::IntegrationTest
     assert_equal 3, @budget.lines.count
   end
 
+  test "a file too big to be a budget is refused unread, and a long list of problems is cut short" do
+    big = Rack::Test::UploadedFile.new(StringIO.new("Account,Mar-26\n" + ("x" * 1_100_000)), "text/csv", original_filename: "big.csv")
+    post reports_budget_import_path(@budget), params: { file: big }
+    follow_redirect!
+    assert_select ".flash-alert", text: /too large/
+
+    rows = (1..40).map { |i| "Ghost #{i} (9#{i}),5" }.join("\n")
+    file = Rack::Test::UploadedFile.new(StringIO.new("Account,Mar-26\nSales (200),700\n#{rows}\n"), "text/csv", original_filename: "budget.csv")
+    post reports_budget_import_path(@budget), params: { file: file }
+    follow_redirect!
+    assert_select ".flash", text: /1 figure imported/
+    assert_select ".flash", text: /Ghost 5 \(95\)/
+    assert_select ".flash", text: /and 35 more/
+    assert_select ".flash", text: /Ghost 6 /, count: 0
+  end
+
   test "another organisation's budget is not found" do
     theirs = Organization.create!(name: "Elsewhere").budgets.create!(name: "Theirs")
     get edit_reports_budget_path(theirs)

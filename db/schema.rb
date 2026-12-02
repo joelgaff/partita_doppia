@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_043140) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_051617) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_043140) do
     t.json "changed_fields", default: {}, null: false
     t.boolean "settled", default: false, null: false
     t.datetime "created_at", null: false
+    t.string "actor_label"
     t.index ["organization_id", "created_at"], name: "index_audit_events_on_organization_id_and_created_at"
     t.index ["organization_id"], name: "index_audit_events_on_organization_id"
     t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject_type_and_subject_id"
