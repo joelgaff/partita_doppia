@@ -31,6 +31,11 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Cash figures don't link anywhere.** The general ledger is accrual, so a cash basis report's figures are plain text. Account Transactions on cash basis would give them somewhere to go (`docs/xero_parity/05_LEDGER_REPORTS.md`).
 - [ ] **Credit notes and overpayments on cash basis.** Neither exists yet; when they do, applying one must recognise its share of the lines the way a payment does (`Reports::CashBasisSource`).
 - [ ] **A journal on receivables or payables that shows on cash basis.** The cash balance sheet takes it off earnings while the cash profit and loss still counts its other side, so the two disagree by that amount until the journal is unticked. `documents:audit` lists them; the form could warn.
+- [ ] **Check the budget import against a real Xero export.** `Imports::XeroBudgetService` was written from the layout the plan describes ("Name (Code)", a column a month headed `Jan-26`), with a made-up fixture. Export the Overall Budget from Xero's Budget Manager, keep it in the ops repo, import it, and compare the Budget Summary with Xero's.
+- [ ] **Budget import takes CSV only.** Xero also exports a spreadsheet; it has to be saved as CSV first.
+- [ ] **Budgets cover profit and loss accounts only.** Xero lets balance sheet accounts be budgeted too.
+- [ ] **A total-budget column on a monthly profit and loss.** With a budget chosen each month gets a Budget column, but the Total column adds up the actuals only.
+- [ ] **Budget grid on a long chart.** Every income and expense account is a row; there is no filter to the accounts that hold figures.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

@@ -53,11 +53,11 @@
                       "aria-label": "#{account.name}, #{month.strftime('%b %Y')}", data: { m: i, action: "input->budget-grid#recalc focus->budget-grid#remember" } %></td>
               <% end %>
               <td class="num budget-total" data-budget-grid-target="rowTotal"><%= report_money(grid.row_total(account)) %></td>
-              <td class="budget-tools">
+              <td class="budget-tools"><div>
                 <button type="button" class="btn btn-secondary" data-action="budget-grid#fillRight" title="Copy the figure across the months to its right">→</button>
                 <input type="text" inputmode="decimal" size="3" placeholder="%" aria-label="Percent a month" data-budget-grid-target="percent">
                 <button type="button" class="btn btn-secondary" data-action="budget-grid#grow" title="Grow by this percent each month to the right">+%</button>
-              </td>
+              </div></td>
             </tr>
           <% end %>
           <tr class="subtotal">

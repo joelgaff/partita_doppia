@@ -41,7 +41,9 @@ that worked and own the rest.
   takes a named date range that follows your financial year, compares periods
   side by side or runs a column a month, exports to CSV and PDF, and can be
   saved under a name with its settings. The profit and loss and the balance
-  sheet run on accrual or cash basis.
+  sheet run on accrual or cash basis. Budgets: a figure for each account and
+  month, entered in a grid or imported from Xero, with budget summary and
+  budget variance reports.
 - **Invoicing:** invoices numbered from a prefix and counter you set, with a
   PDF, emailed to the customer with the PDF attached, recurring invoices, and
   a per-document activity log.

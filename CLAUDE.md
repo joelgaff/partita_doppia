@@ -164,6 +164,16 @@
   the ledger, removes what invoices, bills and accrual-only journals posted, adds
   `CashBasisSource#settlement_balances`, and zeroes the control accounts into earnings. `documents:audit`
   lists journals cash basis will misread.
+- Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
+  (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
+  sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid
+  laid out by `Budgets::Grid`, saved all or nothing by `Budgets::SaveGrid` (a blank cell deletes), with the
+  `budget-grid` Stimulus controller keeping totals live, filling a row to the right and showing one month at
+  a time on a phone. `Imports::XeroBudgetService` reads Xero's Budget Manager export; `Budgets::CsvExport`
+  writes the same layout. In a report a `Reports::BudgetPeriod` is a period read from the budget instead of
+  the books: the profit and loss takes `budget_id` and shows a Budget column beside each period, and
+  `Reports::BudgetSummary` and `Reports::BudgetVariance` are profit and loss subclasses. A report class says
+  what it opens on with `self.defaults` (`Options` applies them until the setting is sent, even blank).
 - A tracking filter value is an option id or `none:<category id>` (lines with no option of that category;
   the toolbar's "Not assigned").
 - `bin/rails 'reports:seed_saved[/path/file.yml]'` (`Reports::SeedSaved`) creates or updates saved reports

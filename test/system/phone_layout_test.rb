@@ -17,6 +17,8 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     @expense = create_expense(@org, vendor: "Blue Pixel Hosting", amount: 48, category: @hosting, bank_account: @bank)
     @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.current, amount: 5400, payee: "Northwind Trail Series", description: "ACH CREDIT")
     @klass = @org.tracking_categories.create!(name: "Class")
+    @budget = @org.budgets.create!(name: "Overall Budget")
+    @budget.lines.create!(account: @sales, month: Date.current.beginning_of_month, amount: 123_456)
     sign_in_as_launchpad_user(@org)
     on_phone
   end
@@ -60,6 +62,11 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     "general ledger"       => "/reports/general_ledger",
     "receivables aging"    => "/reports/accounts_receivable_aging",
     "payables aging"       => "/reports/accounts_payable_aging",
+    "budgets"              => "/reports/budgets",
+    "new budget"           => "/reports/budgets/new",
+    "budget grid"          => "/reports/budgets/%{budget}/edit",
+    "budget summary"       => "/reports/budget_summary",
+    "budget variance"      => "/reports/budget_variance",
     "settings"             => "/settings",
     "people"               => "/settings/people",
     "bank feed"            => "/settings/bank_feed",
@@ -70,7 +77,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
   }.freeze
 
   def resolve(path)
-    format(path, invoice: @invoice.id, bill: @bill.id, expense: @expense.id, contact: @contact.id, bank: @bank.id)
+    format(path, invoice: @invoice.id, bill: @bill.id, expense: @expense.id, contact: @contact.id, bank: @bank.id, budget: @budget.id)
   end
 
   PAGES.each do |label, path|
