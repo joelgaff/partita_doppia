@@ -53,6 +53,14 @@ class SettingsController < ApplicationController
                   plain: { "Billable income account" => "the account" })
   end
 
+  # The month the financial year ends in. Report presets follow it.
+  def financial_year
+    attrs = params.require(:organization_settings).permit(:financial_year_end_month)
+    save_settings(attrs, what: "Financial year",
+                  notice: ->(s) { "The financial year now starts on #{s.financial_year_start.strftime('%-d %B')}." },
+                  plain: { "Financial year end month" => "the month" })
+  end
+
   # ── The "You" panel (local mode; Launchpad owns name and email otherwise) ──
 
   def profile

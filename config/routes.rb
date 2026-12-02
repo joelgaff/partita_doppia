@@ -97,6 +97,7 @@ Rails.application.routes.draw do
   resource :settings, only: %i[show update] do
     patch :invoicing
     patch :billing
+    patch :financial_year
     patch :emailing
     patch :mailing
     patch :appearance

@@ -133,6 +133,14 @@
         </div>
         <div class="settings-row-action"><%= f.submit "Save numbering", class: "btn btn-primary" %></div>
       <% end %>
+      <%= form_with model: @settings, url: financial_year_settings_path, method: :patch, class: "app-form settings-row" do |f| %>
+        <div class="settings-row-label"><%= f.label :financial_year_end_month, "Financial year ends" %></div>
+        <div class="settings-row-main">
+          <%= f.select :financial_year_end_month, Date::MONTHNAMES.each_with_index.to_a.compact_blank.drop(1), {}, style: "max-width:200px;" %>
+          <p class="settings-row-help">The year ends on the last day of this month and the next starts on <strong><%= @settings.financial_year_start.strftime("%-d %B") %></strong>. Report ranges such as "This financial year" and "Year to date" follow it.</p>
+        </div>
+        <div class="settings-row-action"><%= f.submit "Save year end", class: "btn btn-primary" %></div>
+      <% end %>
       <%= form_with model: @settings, url: billing_settings_path, method: :patch, class: "app-form settings-row" do |f| %>
         <div class="settings-row-label"><%= f.label :billable_income_account_id, "Billable expenses income" %></div>
         <div class="settings-row-main">
