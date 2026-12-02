@@ -82,7 +82,7 @@ gem "plutus", "~> 0.18"
 gem "csv"
 
 # JWT validation for Launchpad SSO (shared secret, HS256).
-gem "jwt", "~> 3.2"
+gem "jwt", "~> 3.3"
 
 gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2.2"
