@@ -34,60 +34,17 @@ module Reports
       end
     end
 
-    # { account_id => { option | :unassigned => amount } } over live documents in the window.
+    # { account_id => { option | :unassigned => amount } } over posted documents in the window.
     def cells_by_option
       @cells ||= begin
-        cells = Hash.new { |h, k| h[k] = Hash.new(BigDecimal("0")) }
-        document_lines.each { |account_id, option, amount| cells[account_id][option] += amount }
-        journal_lines.each  { |account_id, option, amount| cells[account_id][option] += amount }
+        options = category.options.index_by(&:id)
+        cells   = Hash.new { |h, k| h[k] = Hash.new(BigDecimal("0")) }
+        LineSource.new(organization: organization, period: period).each do |line|
+          option = options.values_at(*line.tracking_option_ids).compact.first || UNASSIGNED
+          cells[line.account.id][option] += line.amount
+        end
         cells
       end
-    end
-
-    def documents_in_window
-      scope = organization.documents.posted.where(documentable_type: %w[Invoice Bill Expense Deposit])
-      scope = scope.where(date: from..) if from
-      scope = scope.where(date: ..to)   if to
-      scope
-    end
-
-    # Non-recoverable tax folds onto purchase lines the way Expense#ledger_legs
-    # posts it.
-    def document_lines
-      LineItem.where(lineable_type: "Document", lineable_id: documents_in_window.select(:id))
-              .includes(:account, :tax_rate, :lineable, tracking_selections: :tracking_option)
-              .filter_map do |li|
-        account = li.account
-        next unless account.is_a?(Plutus::Revenue) || account.is_a?(Plutus::Expense)
-        purchase = li.lineable.documentable_type.in?(%w[Bill Expense])
-        amount   = li.amount
-        amount  += li.tax_total if purchase && li.tax_rate && li.tax_rate.asset_account.nil?
-        # A sales line credits its account, a purchase line debits it; a
-        # refund deposited to an expense account therefore reduces the expense.
-        amount = -amount if purchase == account.is_a?(Plutus::Revenue)
-        [ account.id, option_of(li), amount ]
-      end
-    end
-
-    def journal_lines
-      docs = organization.documents.posted.journal_entries
-      docs = docs.where(date: from..) if from
-      docs = docs.where(date: ..to)   if to
-      JournalLine.where(journal_entry_id: docs.select(:documentable_id))
-                 .includes(:account, tracking_selections: :tracking_option)
-                 .filter_map do |line|
-        account = line.account
-        amount  = case account
-        when Plutus::Revenue then line.credit_amount - line.debit_amount
-        when Plutus::Expense then line.debit_amount - line.credit_amount
-        end
-        next unless amount
-        [ account.id, option_of(line), amount ]
-      end
-    end
-
-    def option_of(line)
-      line.tracking_selections.find { |s| s.tracking_category_id == category.id }&.tracking_option || UNASSIGNED
     end
   end
 end
