@@ -70,6 +70,12 @@ class Document < ApplicationRecord
   scope :without_customer, -> {
     where(documentable_type: "Invoice", contact_id: nil).or(where.not(documentable_type: "Invoice").where(billable_to_id: nil))
   }
+  # Where a posted document stands with its payments, in SQL so a list can be paged.
+  PAID_SQL = "COALESCE((SELECT SUM(payments.amount) FROM payments WHERE payments.document_id = documents.id), 0)".freeze
+  scope :unpaid,    -> { posted.where("documents.total > #{PAID_SQL}") }
+  scope :paid_up,   -> { posted.where("documents.total <= #{PAID_SQL}") }
+  scope :part_paid, -> { unpaid.where("#{PAID_SQL} > 0") }
+  scope :nothing_paid, -> { unpaid.where("#{PAID_SQL} = 0") }
   scope :unbilled, -> { where.not(id: LineItem.rebilling.select(:rebills_document_id)) }   # no live invoice carries them yet
   scope :outstanding_between, ->(low, high) {
     where("(documents.total - COALESCE((SELECT SUM(payments.amount) FROM payments WHERE payments.document_id = documents.id), 0)) BETWEEN ? AND ?", low, high)

@@ -265,6 +265,32 @@
   during an API request says "via API token <name>".
 - Anything but GET and HEAD needs a `write` token, by verb, so **nothing with an effect answers to GET**.
   Errors are `{ error: { code, message, fields } }`. One rate limit covers the whole API.
+- A list is `paginate(scope)` (50 a page, 200 at most; `X-Total-Count` and a `Link` header with `next` and
+  `prev`, filters kept), `updated_since(scope)`, `by_archived(scope)` and `choice(:name, allowed)` for a
+  filter with set values. A parameter that can't be read is a 400 (`InvalidParameter`), never ignored. Money
+  is `json_money(amount)`, a decimal string (`ApiHelper`). An index serves the partial; `show` may add what costs
+  a query a record (an account's balance). Tests subclass `ApiTestCase` (`api_get`, `json`).
+- Documents: `Api::V1::DocumentsController` is the parent of the six (`self.documentable_class`), with
+  `SettleableDocumentsController` (invoices, bills: `status`, `number`) and `BankDocumentsController`
+  (expenses, deposits: `bank_account_id`) between; all render `api/v1/documents/_document` by template
+  inheritance. A list carries lines; `show` adds payments, history and attachment names. `status` filters
+  in SQL (`Document.unpaid`, `paid_up`, `part_paid`, `nothing_paid`) and must agree with `Document#status`.
+  A list preloads everything it prints (a test counts queries).
+- Reports: `/api/v1/reports` is the catalogue (key, what it requires, the options it reads) and
+  `/api/v1/reports/<key>` any report in it as its `Reports::Table` (`title`, `subtitle`, the `options` it ran
+  with, `columns`, `rows` with `kind`, `cells`, `account_id` and `record`). `Reports::Builder` builds the
+  report from the key and parameters; unlike the pages it never picks a default subject (a missing
+  `account_id` is a 400), and dates or a preset that can't be read are refused. **A new catalogue report is
+  served with no API change**, unless it is about something: then it goes in `Builder::SUBJECTS`. A saved
+  report runs at `/api/v1/saved_reports/:id/report`. The cash projection has its own shape.
+- Banking and control: `/bank_transactions` (statement lines; `document` and `payment_ids` say what each
+  was matched to), `/reconciliation` (`Reconciliation::Summary#rows`), `/bank_rules`, `/recurring_invoices`,
+  `/history` (the audit log, the page's filters) and `/organization` (settings a caller needs).
+- The CLI builds its commands from one table (`RESOURCES` in `partita_doppia_cli`): **a new list endpoint
+  here needs an entry there**, and its `SKILL.md` row.
+- Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
+  `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
+  `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.
 - Never in a response: a token or its digest, the bank feed access URL, sign-in codes.
 
 ## Share links

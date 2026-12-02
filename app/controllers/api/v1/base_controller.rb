@@ -3,13 +3,22 @@
 class Api::V1::BaseController < ActionController::API
   include ActionController::HttpAuthentication::Token::ControllerMethods
 
+  # A parameter that was sent but can't be read. Refused, so a caller never
+  # mistakes an unfiltered list for a filtered one.
+  class InvalidParameter < StandardError; end
+
+  PER_PAGE, MAX_PER_PAGE, MAX_PAGE = 50, 200, 1_000_000
+  LIST_PARAMS = %w[tracking_option_ids account_ids bank_account_ids].freeze   # the only parameters that take several values
+  helper ApiHelper
+
   before_action { request.format = :json }
   rate_limit to: 300, within: 1.minute, scope: "api", with: -> { render_error :too_many_requests, "rate_limited", "Too many requests; wait a minute." }
-  before_action :authenticate, :require_write_scope
+  before_action :authenticate, :require_write_scope, :one_value_each
 
   rescue_from ActiveRecord::RecordNotFound do
     render_error :not_found, "not_found", "No such record."
   end
+  rescue_from(InvalidParameter) { |e| render_error :bad_request, "invalid_parameter", e.message }
 
   def not_found = render_error(:not_found, "not_found", "No such address.")
 
@@ -33,6 +42,71 @@ class Api::V1::BaseController < ActionController::API
   def require_write_scope
     return if request.get? || request.head? || Current.api_token.write?
     render_error :forbidden, "forbidden", "This token is read-only."
+  end
+
+  # `page[]=1` or `number[a]=1` where one value is meant would break whatever
+  # reads it; refuse it here, once, for every address.
+  def one_value_each
+    request.query_parameters.each do |name, value|
+      next if value.is_a?(String) || (LIST_PARAMS.include?(name) && value.is_a?(Array) && value.all?(String))
+      raise InvalidParameter, "#{name} takes #{LIST_PARAMS.include?(name) ? 'a list of values' : 'one value'}."
+    end
+  end
+
+  # One page of a list. The headers say how many records there are in all and
+  # where the pages either side are, filters kept.
+  def paginate(scope)
+    page     = [ params[:page].to_i, 1 ].max
+    raise InvalidParameter, "page must be no more than #{MAX_PAGE}." if page > MAX_PAGE
+    per_page = (params[:per_page].presence || PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+    total    = scope.count
+    links = { "prev" => (page - 1 if page > 1), "next" => (page + 1 if page * per_page < total) }.compact.map do |rel, number|
+      %(<#{url_for(request.query_parameters.merge(page: number, per_page: per_page, only_path: false))}>; rel="#{rel}")
+    end
+    response.headers["X-Total-Count"] = total.to_s
+    response.headers["Link"] = links.join(", ") if links.any?
+    scope.offset((page - 1) * per_page).limit(per_page)
+  end
+
+  # Narrowed to what changed at or after `updated_since` (ISO 8601), when sent.
+  def updated_since(scope)
+    return scope if params[:updated_since].blank?
+    scope.where(scope.klass.arel_table[:updated_at].gteq(Time.iso8601(params[:updated_since].to_s)))
+  rescue ArgumentError
+    raise InvalidParameter, "updated_since must be a time like 2026-05-01T00:00:00Z."
+  end
+
+  # `from` and `to` as dates (YYYY-MM-DD), each nil when not sent.
+  def date_params
+    %i[from to].map do |name|
+      next if params[name].blank?
+      Date.iso8601(params[name].to_s)
+    rescue Date::Error
+      raise InvalidParameter, "#{name} must be a date like 2026-05-01."
+    end
+  end
+
+  # Narrowed to a date column from `from` to `to`, either or both.
+  def between_dates(scope, column)
+    from, to = date_params
+    scope = scope.where(column => from..) if from
+    scope = scope.where(column => ..to)   if to
+    scope
+  end
+
+  # A parameter that takes one of a few values: the value, nil when not sent.
+  def choice(name, allowed)
+    value = params[name].presence or return nil
+    allowed.include?(value) ? value : raise(InvalidParameter, "#{name} must be one of: #{allowed.join(', ')}.")
+  end
+
+  # archived=true is only the archived, archived=false only the rest; unsent, both.
+  def by_archived(scope)
+    case choice(:archived, %w[true false])
+    when "true"  then scope.archived
+    when "false" then scope.active
+    else scope
+    end
   end
 
   def render_error(status, code, message, fields: nil)
