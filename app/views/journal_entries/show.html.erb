@@ -11,6 +11,9 @@
     <% if @document.reference.present? %>
       <dt class="muted">Reference</dt><dd style="margin:0;"><%= @document.reference %></dd>
     <% end %>
+    <% unless entry.cash_basis %>
+      <dt class="muted">Reports</dt>  <dd style="margin:0;">Accrual only: left off cash basis reports</dd>
+    <% end %>
   </div>
 </div>
 

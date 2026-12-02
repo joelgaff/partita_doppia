@@ -45,6 +45,66 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the P&L switches between accrual and cash basis, and says which it is on" do
+    @org.documents.invoices.find_by!(date: Date.new(2026, 2, 10)).payments.create!(organization: @org, amount: 150, paid_on: Date.new(2026, 3, 9), bank_account: @bank)
+
+    get reports_profit_and_loss_path(march)
+    assert_select "form.report-toolbar select[name=basis]" do
+      assert_select "option[value=accrual][selected]", text: "Accrual"
+      assert_select "option[value=cash]", text: "Cash"
+    end
+    assert_select "#{frame} .report-head", text: /Accrual basis/
+    assert_select "#{frame} tr.grand-total td", text: "$699.50"
+
+    get reports_profit_and_loss_path(march.merge(basis: "cash"))
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+    assert_select "#{frame} tr.grand-total td", text: "-$150.50"
+    assert_select "#{frame} a[href*='basis=cash']", text: "CSV"
+    assert_select "#{frame} a[href*=general_ledger]", false, "the ledger is accrual: a cash figure wouldn't add up to what it lists"
+
+    get reports_profit_and_loss_path(march.merge(basis: "cash", format: :csv))
+    assert_match(/profit-and-loss-mar-2026-cash-basis\.csv/, response.headers["Content-Disposition"])
+    assert_equal "-150.50", CSV.parse(response.body).last.last
+  end
+
+  test "the P&L by tracking and the balance sheet take the basis switch too" do
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id, basis: "cash"))
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+    assert_select "p", text: /Net income on cash basis for the same period/
+
+    get reports_balance_sheet_path(as_of: "2026-03-31", basis: "cash")
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+  end
+
+  test "a figure on a report filtered by tracking opens its transactions under the same filter" do
+    get reports_profit_and_loss_path(march.merge(tracking_option_ids: [ @north.id ]))
+    assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31", tracking_option_ids: [ @north.id ]), text: "$1,000.00"
+  end
+
+  test "tracking has a Compare link for each category, a filter by the other one, and a summary" do
+    year = @org.tracking_categories.create!(name: "Event Year", options_attributes: [ { name: "2026" } ])
+    get reports_path
+    assert_select "main a[href=?]", reports_profit_and_loss_by_tracking_path(tracking_category_id: @klass.id), text: "Compare Class"
+    assert_select "main a[href=?]", reports_profit_and_loss_by_tracking_path(tracking_category_id: year.id), text: "Compare Event Year"
+    assert_select "main a[href=?]", reports_tracking_summary_path
+
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id))
+    assert_select "form.report-toolbar select[name='tracking_option_ids[]'] option", text: "2026"
+    assert_select "#{frame} td", text: "Total income"
+
+    get reports_tracking_summary_path(march.merge(tracking_category_id: @klass.id))
+    assert_select "title", text: /\ATracking summary/
+    assert_select "#{frame} .report-head", text: /Tracking summary: Class/
+    assert_select "#{frame} td", text: "North"
+    assert_select "#{frame} tr.grand-total td.num", text: "$699.50"
+    get reports_tracking_summary_path(march.merge(tracking_category_id: @klass.id, format: :csv))
+    assert_equal [ "Class", "Income", "Expenses", "Net" ], CSV.parse(response.body).first
+    assert SavedReport::TYPES.key?("tracking_summary")
+  end
+
   test "the report body carries a header block and the table" do
     get reports_profit_and_loss_path(march)
     assert_select frame do
@@ -140,7 +200,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     get reports_profit_and_loss_path(march.merge(compare_count: "1", format: :csv))
     assert_response :success
     assert_equal "text/csv", response.media_type
-    assert_match(/attachment; filename="profit-and-loss-mar-2026\.csv"/, response.headers["Content-Disposition"])
+    assert_match(/attachment; filename="profit-and-loss-mar-2026-accrual-basis\.csv"/, response.headers["Content-Disposition"])
     rows = CSV.parse(response.body)
     assert_equal [ "Code", "Account", "Mar 2026", "Feb 2026", "Variance" ], rows.first
     assert_equal [ "200", "Sales", "1000.00", "400.00", "600.00" ], rows.find { |r| r[1] == "Sales" }
@@ -181,8 +241,14 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31")
 
     get reports_trial_balance_path(march.merge(format: :csv))
-    assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], CSV.parse(response.body).first
+    assert_equal [ "Code", "Account", "Type", "Opening", "Debit", "Credit", "Closing debit", "Closing credit" ], CSV.parse(response.body).first
     assert_match(/trial-balance-mar-2026\.csv/, response.headers["Content-Disposition"])
+
+    get reports_trial_balance_path(to: "2026-03-31", format: :csv)
+    assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], CSV.parse(response.body).first, "with no start date it is balances as at the date"
+    assert_match(/trial-balance-as-at-mar-31-2026\.csv/, response.headers["Content-Disposition"])
+    get reports_trial_balance_path
+    assert_select "form.report-toolbar input[type=date][name=from]:not([value])"
   end
 
   test "the general ledger keeps its account through the toolbar and the export" do
@@ -197,9 +263,17 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
 
     get reports_general_ledger_path(march.merge(account_id: @sales.id, format: :csv))
     rows = CSV.parse(response.body)
-    assert_equal [ "Date", "Description", "Debit", "Credit", "Balance" ], rows.first
-    assert_equal [ "2026-03-05", "1000.00", "1400.00" ], rows[2].values_at(0, 3, 4)   # February's 400 is the opening balance
-    assert_equal "Closing balance", rows.last[1]
+    assert_equal [ "Date", "Source", "Description", "Reference", "Contact", "Debit", "Credit", "Balance" ], rows.first
+    assert_equal [ "2026-03-05", "Invoice", "1000.00", "1400.00" ], rows[2].values_at(0, 1, 6, 7)   # February's 400 is the opening balance
+    assert_equal "Closing balance", rows.last[2]
+
+    get reports_general_ledger_path(march.merge(account_id: "all"))
+    assert_select "select[name=account_id] option[selected][value=all]"
+    assert_select "#{frame} tr.section td", text: "200 Sales"
+    assert_select "#{frame} tr.section td", text: "400 Hosting"
+    assert_select "#{frame} a[href=?]", reports_general_ledger_path(account_id: "all", from: "2026-03-01", to: "2026-03-31", format: :csv), text: "CSV"
+    get "/reports/account_transactions", params: march.merge(account_id: @sales.id)
+    assert_select "#{frame} .report-head", text: /200 Sales/
   end
 
   test "the agings are on the shared page and export" do
@@ -263,7 +337,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
 
   test "every report page has a title and takes a preset" do
     { reports_trial_balance_path => "Trial balance", reports_balance_sheet_path => "Balance sheet",
-      reports_general_ledger_path => "General ledger", reports_accounts_receivable_aging_path => "Receivables aging",
+      reports_general_ledger_path => "Account transactions", reports_accounts_receivable_aging_path => "Receivables aging",
       reports_accounts_payable_aging_path => "Payables aging",
       reports_profit_and_loss_by_tracking_path => "Profit and loss by tracking" }.each do |path, title|
       get path, params: { preset: "last_month" }

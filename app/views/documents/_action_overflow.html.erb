@@ -9,11 +9,11 @@
   <%= button_to "Mark as unsent", mark_unsent_invoice_path(document), class: "btn btn-secondary", form: { class: "inline-form" }, data: item.("Mark as unsent") if document.invoice.sent? %>
 <% end %>
 <%= link_to "Copy", copy_document_path_for(document), class: "btn btn-secondary", data: item.("Copy") if document.copyable? %>
-<% unless document.voided? || document.draft? %>
+<% unless document.voided? || document.draft? || document.locked? %>
   <%= button_to "Void", void_document_path_for(document), class: "btn btn-secondary", data: item.("Void", destructive: true),
         form: { class: "inline-form", data: { turbo_confirm: void_confirm_message(document) } } %>
 <% end %>
-<% if document.deletable? %>
+<% if document.deletable? && !document.locked? %>
   <%= button_to "Delete", delete_document_path_for(document), method: :delete, class: "btn btn-secondary btn-danger", data: item.("Delete", destructive: true),
         form: { class: "inline-form", data: { turbo_confirm: "Delete #{document.label} for good? Its lines, postings, history and attachments go with it. There is no undo." } } %>
 <% end %>

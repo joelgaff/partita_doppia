@@ -7,6 +7,7 @@
 <div class="app-form" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:none;">
   <div><div class="muted" style="font-size:12px;text-transform:uppercase;">Vendor</div><div><%= @document.counterparty %></div></div>
   <div><div class="muted" style="font-size:12px;text-transform:uppercase;">Date</div><div><%= @document.date.strftime("%b %-d, %Y") %></div></div>
+  <% if bill.due_date %><div><div class="muted" style="font-size:12px;text-transform:uppercase;">Due</div><div><%= bill.due_date.strftime("%b %-d, %Y") %></div></div><% end %>
   <div><div class="muted" style="font-size:12px;text-transform:uppercase;">Category</div><div><%= bill.category_display %></div></div>
   <div><div class="muted" style="font-size:12px;text-transform:uppercase;">Payable to</div><div><%= bill.payable_account.name %></div></div>
   <div><div class="muted" style="font-size:12px;text-transform:uppercase;">Amount</div><div><%= money(@document.total) %></div></div>

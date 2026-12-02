@@ -6,10 +6,26 @@ module Reports
     Row     = Struct.new(:account, :amount, keyword_init: true)
     Section = Struct.new(:key, :name, :accounts, keyword_init: true)
 
-    def self.offers   = %i[compare split tracking zero_rows show_codes decimals percent_of_income total ytd]
+    def self.offers   = %i[compare split tracking basis budget zero_rows show_codes decimals percent_of_income total ytd]
     def self.sections = AccountSections::SECTIONS.values
+    # Whether the report is nothing without a budget (the budget reports) or merely takes one.
+    def self.budget_required? = false
 
     def title = "Profit and loss"
+
+    # The budget shown beside the actual figures: the one chosen, and for a
+    # report that is nothing without one, else the organisation's first by name.
+    def budget
+      return @budget if defined?(@budget)
+      @budget   = organization.budgets.find_by(id: options.budget_id) if options.budget_id
+      @budget ||= organization.budgets.ordered.first if self.class.budget_required?
+      @budget
+    end
+
+    # With a budget chosen, each period is followed by what was budgeted for it.
+    def columns
+      @columns ||= budget ? super.flat_map { |c| c.period? ? [ c, budget_column(c) ] : [ c ] } : super
+    end
 
     # Every section, in statement order, with the accounts that belong to it.
     def sections
@@ -52,6 +68,16 @@ module Reports
 
     def percent_base(period) = sum(:income, period)
 
+    # A budget period reads the budget; any other reads the books.
+    def balances(period) = period.is_a?(BudgetPeriod) ? budget_balances(period) : super
+
+    def budget_balances(period) = (@budget_balances ||= {})[period] ||= budget.balances(period)
+
+    def budget_column(column, label: "Budget")
+      Columns::Column.new(key: "#{column.key}_budget", kind: :period, label: label,
+                          period: BudgetPeriod.new(from: column.period.from, to: column.period.to))
+    end
+
     private
 
     def accounts = @accounts ||= accounts_scope.where(type: %w[Plutus::Revenue Plutus::Expense]).order(:code, :name).to_a
@@ -59,9 +85,13 @@ module Reports
     def rows_of(type) = accounts.select { |a| a.type == type }.map { |a| Row.new(account: a, amount: balances(period)[a.id]) }
 
     def section_rows(section, accounts)
-      [ section_row(section.name), *accounts.map { |a| account_row(a) },
-        sum_row(:subtotal, "Total #{section.name.downcase}") { |p| sum(section.key, p) } ]
+      how = row_settings(section)
+      [ section_row(section.name), *accounts.map { |a| account_row(a, **how) },
+        sum_row(:subtotal, "Total #{section.name.downcase}", **how) { |p| sum(section.key, p) } ]
     end
+
+    # What a subclass wants its `cell` told about the rows of a section.
+    def row_settings(_section) = {}
 
     def sum(key, period)
       sections.find { |s| s.key == key }.accounts.sum(BigDecimal("0")) { |a| balances(period)[a.id] }

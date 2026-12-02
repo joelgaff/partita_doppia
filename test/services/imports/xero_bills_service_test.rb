@@ -38,6 +38,11 @@ class Imports::XeroBillsServiceTest < ActiveSupport::TestCase
     assert_equal BigDecimal("179"), @ap.balance  # 154 + 25
   end
 
+  test "Xero's due date comes in with the bill" do
+    Imports::XeroBillsService.new(file_fixture("xero/bills.csv").read, organization: @org).call
+    assert_equal Date.new(2026, 8, 10), bill_by_number("BILL-500").bill.due_date
+  end
+
   test "a paid bill settles AP against the bank" do
     @org.settings.update!(bank_account: @bank)
     csv = file_fixture("xero/bills_with_payments.csv").read

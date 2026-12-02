@@ -17,6 +17,11 @@
       <%= f.text_field :reference %>
     </div>
 
+    <div class="field">
+      <label class="report-check"><%= jf.check_box :cash_basis %> Show on cash basis reports</label>
+      <p class="muted" style="margin:4px 0 0;">Untick for an entry that moves no money, like an accrual.</p>
+    </div>
+
     <fieldset class="journal-lines"
               data-controller="journal-lines"
               data-journal-lines-index-value="<%= document.journal_entry.lines.size %>"

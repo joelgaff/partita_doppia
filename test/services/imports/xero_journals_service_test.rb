@@ -21,6 +21,24 @@ class Imports::XeroJournalsServiceTest < ActiveSupport::TestCase
     JournalEntry.joins(:document).where(documents: { organization_id: @org.id }).find_by!(xero_journal_number: n).document
   end
 
+  test "a journal Xero keeps off its cash basis reports is kept off ours" do
+    csv = <<~CSV
+      JournalDate,JournalNumber,SourceType,Description,AccountCode,NetAmount,ShowOnCashBasisReports
+      2026-01-31,MJ-a,MANJOURNAL,Accrue rent,400,100,false
+      2026-01-31,MJ-a,MANJOURNAL,Accrue rent,2000,-100,false
+      2026-01-31,MJ-b,MANJOURNAL,Bank fee,400,5,true
+      2026-01-31,MJ-b,MANJOURNAL,Bank fee,090,-5,true
+      2026-01-31,MJ-c,MANJOURNAL,Bank fee,400,6,
+      2026-01-31,MJ-c,MANJOURNAL,Bank fee,090,-6,
+    CSV
+    result = Imports::XeroJournalsService.new(csv, organization: @org).call
+
+    assert_equal 3, result.created, result.errors.inspect
+    assert_not journal_by_number("MJ-a").journal_entry.cash_basis
+    assert journal_by_number("MJ-b").journal_entry.cash_basis
+    assert journal_by_number("MJ-c").journal_entry.cash_basis, "nothing said: it shows, as a new journal in Xero does"
+  end
+
   test "posts the report-shaped export, skipping document journals by default" do
     result = import("xero/journals.csv")
 

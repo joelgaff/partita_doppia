@@ -50,6 +50,16 @@ class NativeAppTest < ActionDispatch::IntegrationTest
     assert_includes native["patterns"], "/app/settings$", "the app's own settings screen is native"
   end
 
+  test "a budget's grid is a page in the app, not a modal, though its address ends in edit" do
+    get "/configurations/ios_v1.json"
+    rules = response.parsed_body["rules"]
+    context_of = ->(path) { rules.select { |r| r["patterns"].any? { |pattern| path.match?(Regexp.new(pattern)) } }.last.dig("properties", "context") }
+    assert_equal "default", context_of.("/reports/budgets/12/edit")
+    assert_equal "modal",   context_of.("/reports/budgets/new")
+    assert_equal "modal",   context_of.("/reports/saved_reports/3/edit")
+    assert_equal "modal",   context_of.("/invoices/5/edit")
+  end
+
   test "the More page offers the app's own settings, in the app only" do
     get menu_path, headers: { "User-Agent" => NATIVE_UA }
     assert_select "a[href='/app/settings']", text: "App settings"
@@ -81,7 +91,7 @@ class NativeAppTest < ActionDispatch::IntegrationTest
     { invoices_path => "Invoices", invoice_path(inv) => inv.label, new_invoice_path => "New invoice",
       bank_transactions_path => "Reconcile", root_path => "Home", menu_path => "More", settings_path => "Settings",
       "/reports/profit_and_loss" => "Profit and loss", "/reports/balance_sheet" => "Balance sheet", "/reports/trial_balance" => "Trial balance",
-      "/reports/general_ledger" => "General ledger", "/reports/accounts_receivable_aging" => "Receivables aging",
+      "/reports/general_ledger" => "Account transactions", "/reports/accounts_receivable_aging" => "Receivables aging",
       "/reports/accounts_payable_aging" => "Payables aging", "/journal_entries/new" => "New journal entry",
       "/recurring_invoices/new" => "New recurring invoice", "/settings/bank_feed" => "Bank feed", "/settings/xero" => "Xero" }.each do |path, title|
       get path, headers: { "User-Agent" => NATIVE_UA }

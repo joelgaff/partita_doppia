@@ -21,8 +21,24 @@ module Imports
     # Every importer's #call runs with Current.importing set, which lets it post
     # history to accounts archived since (see RefusesArchivedAccount). Prepended
     # as each subclass is defined, so no importer has to remember.
+    #
+    # Nothing an import touches gets a history line of its own (there would be
+    # thousands); the run gets one, saying which importer, who and how much.
     module Importing
-      def call(...) = Current.set(importing: true) { super }
+      def call(...)
+        return super if Current.importing   # an import run by another import: the outer one answers for it
+        Current.set(importing: true) { super }.tap { |result| log_import(result) }
+      end
+
+      private
+
+      def log_import(result)
+        organization = @organization || @budget&.organization
+        counts = %i[created updated imported skipped].to_h { |key| [ key.to_s, result.try(key).to_i ] }.reject { |_, n| n.zero? }
+        return if organization.nil? || counts.except("skipped").empty?
+        AuditEvent.record!(organization: organization, subject_type: "Import", action: "imported", changed_fields: counts,
+                           subject_label: self.class.name.demodulize.delete_suffix("Service").underscore.humanize)
+      end
     end
 
     def self.inherited(subclass)

@@ -16,6 +16,8 @@ class Invoice < ApplicationRecord
 
   def party_name  = client_name
   def settleable? = true
+  def control_account    = receivable_account
+  def control_account_id = receivable_account_id
   def draftable?  = true
   def copyable?   = true
 

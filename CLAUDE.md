@@ -23,6 +23,10 @@
 - Root route → `home#index` (a trivial signed-in landing page).
 
 ## Conventions
+- **Content security policy** (`config/initializers/content_security_policy.rb`, enforced outside
+  development): scripts from this app only, by nonce. No inline `<script>` and no inline event handlers:
+  use a Stimulus action. The one exception is `onclick="window.print()"`, allowed by hash because the
+  public invoice page loads no scripts. A system test reads the browser console for violations.
 - **Hotwire-native by default.** Turbo Drive is on via importmap. Reach for `turbo_frame_tag`
   whenever a page updates one region rather than the whole page; use `turbo_stream` responses
   instead of `redirect_to` when appropriate; use Stimulus (`app/javascript/controllers/`) for
@@ -90,6 +94,9 @@
   expense, the invoice line is revenue.
 
 ## Chart of accounts
+- An account is written `account.label` ("200 Sales") in text and reports and `account.picker_label`
+  ("200 — Sales (Revenue)") in a select (`AccountLabels`). `MoneyText.parse` reads an amount as typed
+  ("1,300.50", "$40", "(25)"); `date_param(:from)` reads a date parameter in a controller.
 - Accounts are `Plutus::Account` rows scoped by `tenant`; the app's additions are mixed in from
   `config/initializers/plutus_bank_accounts.rb` (`AccountArchiving`, the `bank_account` link).
   `AccountsController` lists the chart, adds an account by hand (type, name, code, description) and
@@ -127,12 +134,21 @@
   account they name.
 
 ## Reports
-- Every report is a `Reports::BaseReport` subclass (`app/services/reports/`) served by its own controller
-  under `Reports::` and drawn by the shared partials: `reports/_toolbar` (the settings form, outside the
+- Every report is a `Reports::BaseReport` subclass (`app/services/reports/`) listed once in
+  `Reports::Catalog` (key, title, class, the line on the Reports page). The catalogue drives the Reports
+  index, `SavedReport::TYPES`, each page's heading and its address (`reports_<key>_path`). **A new report is
+  a catalogue entry, a route and its class**; add a controller only to name it.
+- `Reports::BaseController#show` builds the catalogue's class from the options, so a report that needs
+  nothing else has an empty controller and no view (`reports/base/show`, by template inheritance). One that
+  reports on something (an account, a contact, a category) defines `show` and calls `render_report`. Sibling
+  reports share a parent controller (the two registers, the two activity reports, the budget reports).
+- A page is `render "reports/page"` with what it adds (`lead`, `actions`, `notice`, `after`, `empty`,
+  `toolbar: false`); that partial draws the heading, `reports/_toolbar` (the settings form, outside the
   frame) and `reports/_body` (header block, table, export, Save as; inside `dom_id(Current.organization,
-  :report)`). A controller calls `render_report SomeReport.new(organization:, options: report_options)`.
+  :report)`). `reports/_narrow`, `_account_picker` and `_category_picker` are the toolbar's extra fields.
 - `Reports::Options` reads the query string (dates or a named `preset`, `compare_count`/`compare_unit`,
-  `split`, `basis`, the show/hide flags, `tracking_option_ids`, `account_ids`, `contact_id`) and writes back
+  `split`, `basis`, the show/hide flags, `tracking_option_ids`, `account_ids`, `contact_id`, and what some
+  reports narrow by: `detail`, `status`, `source`, `age_by`, `days`, `budget_id`) and writes back
   the shortest query that reproduces it (`to_query`); nonsense falls back to defaults. A preset is carried
   by name, so it moves with the calendar. A point-in-time report (`self.as_of? = true`) opens with
   `defaults: { preset: nil }` and reads `as_of` or `to`.
@@ -145,8 +161,8 @@
   and journal lines; control legs are not lines). `cell(column) { |period| amount }` works out any column.
   A report says which toolbar settings it understands with `self.offers` and which sections it has with
   `self.sections`.
-- `to_table` returns a `Reports::Table` (columns typed `:text`/`:money`/`:percent`, rows of kind
-  `:section`/`:row`/`:subtotal`/`:total`/`:note`). The page (`reports/_table`), `Reports::CsvExport` and
+- `to_table` returns a `Reports::Table`: columns from `Table::Column.text`/`.link`/`.money`/`.percent`, rows
+  from `Table::Row.section`/`.line`/`.subtotal`/`.total`/`.note`. The page (`reports/_table`), `Reports::CsvExport` and
   `Reports::PdfExport` (Prawn) all draw from it; every report answers `.csv` and `.pdf`. A money cell with
   an account and a period column links to the general ledger for those dates (`report_amount`).
 - The profit and loss runs in sections: Income, Cost of goods sold (then Gross profit), Expenses
@@ -154,6 +170,57 @@
   section is `Plutus::Account#report_section` (`AccountSections`): from `xero_type`, in either of Xero's
   spellings, else from its ledger type. The account edit form's "Profit and loss section" writes `xero_type`
   (`OTHER EXPENSE` is ours; Xero has no such type). `net_income` is still the check figure.
+- Cash basis is computed, never posted. `Reports::CashBasisSource` (a `LineSource`) yields the lines money moved
+  for: each payment's share of its invoice's or bill's lines (and their tax, on the tax account), dated the
+  day it was paid; expenses and deposits as they are; journals unless `JournalEntry#cash_basis` is false (the
+  tick on the journal form, Xero's `ShowOnCashBasisReports` on import). Shares are to the cent, the last
+  piece taking the remainder, and cumulative, so a document paid in full has given each line exactly its
+  amount. A report that offers `:basis` reads it when `options.cash?` (`cash_balances`); its heading says
+  which basis, and cash figures don't link to the (accrual) general ledger. The balance sheet on cash takes
+  the ledger, removes what invoices, bills and accrual-only journals posted, adds
+  `CashBasisSource#settlement_balances`, and zeroes the control accounts into earnings. `documents:audit`
+  lists journals cash basis will misread.
+- Ledger reports: `Reports::GeneralLedger` is Account transactions (the address is still
+  `/reports/general_ledger`): a block per account with opening balance, postings and closing balance; no
+  account named means all of them, and `account_id=all` asks for that on the page. A posting's source is
+  `Plutus::Entry#source_label` (`EntrySource`). A `Reports::Table::Row` may carry the `record` behind it, and
+  the text column whose `source` is `:record` links to it (`entry_path_for`). `BaseReport#sides(period)` is
+  debits and credits apart, `before(period)` everything earlier. On those sit `GeneralLedgerSummary`,
+  `AccountSummary` (one account by month), `TrialBalance` (as at a date, or opening/movement/closing given
+  a start), `EquitySummary`, `JournalReport` (entries with legs, `source:` narrows) and `LedgerExceptions`
+  (rules and thresholds listed at the top of the class).
+- Bank reports: `Reports::BankSummary` (opening, received, spent, closing per bank account),
+  `Reports::BankReconciliation` (one account as at a date: books, outstanding payments and receipts, lines
+  not yet reconciled, the statement balance expected and the difference; `detail` lists the lines) and
+  `Reports::DuplicateStatementLines`. All read in the statement's sign.
+  `Reconciliation::Summary.book_balance` and `.statement_balance(bank, as_of:)` are shared with the
+  reconcile page's strip. A posting is outstanding when no statement line is matched to it (a payment's
+  `bank_transaction`, a line's `document`) and it is dated on or after the account's first statement line.
+- Cash flow: `Reports::CashSummary` reads every ledger entry touching a cash account (bank accounts that
+  are not cards) and puts it on its other legs, a payment on the lines it paid
+  (`CashBasisSource#by_payment`); `balanced?` checks opening + net = closing. `Reports::CashFlowStatement`
+  rolls the same up by `activity_of(account)` (from `xero_type`). `Reports::CashProjection` (not a
+  `BaseReport`; its own page with an inline SVG chart from `projection_chart`) lands outstanding invoices
+  and bills on their due dates over 7, 30 or 60 days. A bill's `due_date` defaults to `Bill::TERMS` days
+  after its date.
+- Sales and purchases: both aging reports include `Reports::Aging` (entries as at the date, `detail`,
+  `age_by`, bucket `days`). `Reports::DocumentRegister` lists invoices or bills (`kind`, `status`,
+  `detail` for lines); `Reports::ContactActivity` (`side`) is opening, documents, payments and closing per
+  contact; `ContactTransactions`, `IncomeExpenseByContact` (basis-aware) and `BillableExpensesOutstanding`
+  complete the set. What a page is about (an account, a category, a bank account) travels as a plain id
+  (`REPORT_SUBJECTS`, `SavedReport::SUBJECTS`); everything else is an option. A `Statement` (activity or outstanding) is
+  built from those reports; `StatementPdf` draws it and `StatementMailer.send_statement(contact, ...)`
+  emails it (it takes the contact and dates so it can be queued).
+- Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
+  (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
+  sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid
+  laid out by `Budgets::Grid`, saved all or nothing by `Budgets::SaveGrid` (a blank cell deletes), with the
+  `budget-grid` Stimulus controller keeping totals live, filling a row to the right and showing one month at
+  a time on a phone. `Imports::XeroBudgetService` reads Xero's Budget Manager export; `Budgets::CsvExport`
+  writes the same layout. In a report a `Reports::BudgetPeriod` is a period read from the budget instead of
+  the books: the profit and loss takes `budget_id` and shows a Budget column beside each period, and
+  `Reports::BudgetSummary` and `Reports::BudgetVariance` are profit and loss subclasses. A report class says
+  what it opens on with `self.defaults` (`Options` applies them until the setting is sent, even blank).
 - A tracking filter value is an option id or `none:<category id>` (lines with no option of that category;
   the toolbar's "Not assigned").
 - `bin/rails 'reports:seed_saved[/path/file.yml]'` (`Reports::SeedSaved`) creates or updates saved reports
@@ -163,6 +230,24 @@
   `SavedReport::TYPES`, the options as cleaned by `SavedReport.clean_options`, a star, and a `layout` that
   hides sections. Running one redirects to its report with `saved=<id>`; the page then takes its name and
   layout (`report_table` in `Reports::BaseController`). A new report type goes in `TYPES`.
+
+## Books control
+- The lock date (`OrganizationSettings#lock_date`, Settings → Books) closes everything dated on or before
+  it. `LockDate` (on `Document` and `Payment`, each saying which date it goes by) refuses create, update and
+  destroy, and `ensure_unlocked!` guards the steps that skip validation (void, unwind). `LockedLine` holds a
+  document's `LineItem`s and `JournalLine`s. `Current.importing` is let through. `Recoding` skips locked
+  documents (`Result#locked`); `Reconciliation::MatchDocument` and `Unmatch` refuse them. A document's type
+  record is locked with it (`Document#changes_the_books?`). Bank rules set off by a statement import run
+  outside `Current.importing`, so they answer to the lock and the history.
+- `Auditable` writes the organisation's history as `AuditEvent` rows (who, subject, action, the fields that
+  changed; a `secret:` field only as "changed"; nothing during an import). A model opts in with
+  `audited organization:, label:, only:` (`also:` for changes kept on another row, a document's type record).
+  `AuditEvent.record!` is the one way a line is written: it keeps who did it as `actor_label`, as they were
+  named then. An import run writes one line for the run (`Imports::BaseService`), and emailing a statement
+  writes one on the contact. `/history` (`HistoryController`) lists, filters and exports it;
+  `/assurance` (`AssuranceController`) is the activity heatmap and the changes worth a second look. An event
+  on a document keeps `settled`: whether it had a payment or a matched bank line at the time.
+  `DocumentEvent` is still each document's own history.
 
 ## Share links
 - An approved invoice can carry one public link (`DocumentShare`, `has_one :share` through the
@@ -198,8 +283,10 @@
   `BankRule`) holds one `TrackingSelection` per category. At most two categories are active,
   like Xero. Forms and importers assign `tracking_option_ids`; the last option per category wins.
 - Xero exports carry `TrackingName1/TrackingOption1` (and 2) per line; `Imports::TrackingResolver`
-  creates categories and options on first sight. `Reports::ProfitAndLossByTracking` is line-based
-  (tracking lives on lines) and shows the ledger net income beside its own as a check figure.
+  creates categories and options on first sight. `Reports::ProfitAndLossByTracking` is the profit and loss
+  with a column an option (an `OptionPeriod` each; lines read once and dealt out), so it has sections,
+  basis and a filter by the other category, and shows the plain P&L's net income as a check figure.
+  `Reports::TrackingSummary` rolls it up to income, expenses and net per option.
 
 ## Xero API connection
 - Settings → Xero connects over OAuth 2.0 (`Xero::Client`, tokens encrypted on `XeroConnection`); app

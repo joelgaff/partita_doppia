@@ -4,12 +4,18 @@ module Reports
   # account are shown the way Xero shows them: years before the financial year
   # in progress as retained earnings, the year in progress as current year
   # earnings. Nothing is posted; this is presentation only.
+  #
+  # On cash basis the ledger is read as if invoices and bills posted when they
+  # were paid: what they accrued comes out, each payment's share of their lines
+  # goes in (CashBasisSource), and journals kept off cash basis reports come
+  # out. Receivables and payables read zero; anything else left on them comes
+  # off earnings, so the sheet still balances.
   class BalanceSheet < BaseReport
     Row     = Struct.new(:account, :amount, keyword_init: true)
     YearRow = Struct.new(:year, :amount, keyword_init: true)
 
     def self.as_of? = true
-    def self.offers = %i[compare zero_rows show_codes decimals]
+    def self.offers = %i[compare basis zero_rows show_codes decimals]
     def self.sections = %w[Assets Liabilities Equity]
 
     def initialize(organization:, as_of: Date.current, options: nil, **_)
@@ -86,7 +92,47 @@ module Reports
 
     def sum_of(type, period) = accounts_of(type).sum(BigDecimal("0")) { |a| balances(period)[a.id] }
 
-    def earned(period) = sum_of("Plutus::Revenue", period) - sum_of("Plutus::Expense", period)
+    def earned(period)
+      sum_of("Plutus::Revenue", period) - sum_of("Plutus::Expense", period) + (cash? ? unrecognised(period) : 0)
+    end
+
+    # ── Cash basis ──
+
+    def cash_balances(period)
+      totals = ledger_balances(period)
+      ledger_balances(period, documents: accrual_only).each { |id, amount| totals[id] -= amount }
+      CashBasisSource.new(organization: organization, period: period).settlement_balances.each { |id, amount| totals[id] += amount }
+      (@left_on_control ||= {})[period] = control_accounts.sum(BigDecimal("0")) do |account|
+        left = totals[account.id]
+        totals[account.id] = BigDecimal("0")
+        account.type == "Plutus::Asset" ? -left : left
+      end
+      totals
+    end
+
+    # What was on receivables and payables that no invoice, bill or payment
+    # explains (a journal, an opening balance): money not yet moved, so not earned.
+    def unrecognised(period)
+      balances(period)
+      @left_on_control[period]
+    end
+
+    # What posts on accrual only: every invoice and bill, and journals marked to stay off cash basis reports.
+    def accrual_only
+      organization.documents.where(documentable_type: %w[Invoice Bill])
+                  .or(organization.documents.where(documentable_type: "JournalEntry", documentable_id: JournalEntry.where(cash_basis: false).select(:id)))
+    end
+
+    # The receivable and payable accounts: the ones Settings names and any an invoice or bill was posted to.
+    def control_accounts
+      @control_accounts ||= begin
+        mine = organization.documents.select(:documentable_id)
+        ids  = [ organization.settings.receivable_account_id, organization.settings.payable_account_id ] +
+               Invoice.where(id: mine.where(documentable_type: "Invoice")).distinct.pluck(:receivable_account_id) +
+               Bill.where(id: mine.where(documentable_type: "Bill")).distinct.pluck(:payable_account_id)
+        Plutus::Account.where(tenant: organization, id: ids.compact.uniq).to_a
+      end
+    end
 
     # Earned in the financial year the date falls in, up to the date; and everything earned before that year.
     def current_year(period) = earned(Period.new(from: year_start(period.to), to: period.to))
@@ -98,8 +144,8 @@ module Reports
 
     # The breakdown under retained earnings; it only reads clearly beside one date.
     def year_notes
-      return [] unless columns.one?
-      prior_year_rows.map { |r| Table::Row.new(kind: :note, cells: (options.show_codes ? [ nil ] : []) + [ r.year.to_s, r.amount ]) }
+      return [] unless columns.one? && !cash?   # the breakdown is read from the ledger, which is accrual
+      prior_year_rows.map { |r| Table::Row.note(cells: (options.show_codes ? [ nil ] : []) + [ r.year.to_s, r.amount ]) }
     end
 
     def earnings_by_year

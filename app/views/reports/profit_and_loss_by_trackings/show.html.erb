@@ -1,23 +1,13 @@
-<% content_for :title, "Profit and loss by tracking" %>
-<header class="page-header">
-  <h1>Profit &amp; Loss by <%= @category&.name || "tracking" %></h1>
-</header>
-
-<% if @category.nil? %>
-  <p class="empty-state">No tracking categories yet. <%= link_to "Add one under Settings", tracking_categories_path %>.</p>
-<% else %>
-  <% picker = capture do %>
-    <div class="field">
-      <%= label_tag :tracking_category_id, "Category" %>
-      <%= select_tag :tracking_category_id, options_for_select(@categories.map { |c| [ c.name, c.id ] }, @category.id) %>
-    </div>
-  <% end %>
-  <%= render "reports/toolbar", url: reports_profit_and_loss_by_tracking_path, report: @report, options: @options, lead: picker %>
+<% if @report %>
+  <% picker = render("reports/category_picker", categories: @categories, chosen: @category) %>
   <% check = capture do %>
-    <p class="muted" style="font-size:12px;margin-top:8px;">
-      Built from document and journal lines, which is where tracking lives. Ledger net income for the same period:
+    <p class="report-note after">
+      Built from document and journal lines, which is where tracking lives.
+      <%= link_to "Summary", reports_tracking_summary_path(report_query(@options)), data: { turbo_frame: "_top" } %> ·
+      <%= @options.cash? ? "Net income on cash basis for the same period:" : "Ledger net income for the same period:" %>
       <%= money(@report.ledger_net_income) %>.
     </p>
   <% end %>
-  <%= render "reports/body", report: @report, options: @options, after: check %>
 <% end %>
+<% empty = capture do %>No tracking categories yet. <%= link_to "Add one under Settings", tracking_categories_path %>.<% end %>
+<%= render "reports/page", lead: picker, after: check, empty: empty %>

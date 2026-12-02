@@ -8,8 +8,9 @@
 #   party_name                  -> fallback when the document has no contact
 #   line_items?                 -> false for types that carry their own lines
 #   settleable?                 -> true for types that take payments; those also
-#                                  implement settlement_legs(bank_account) and
-#                                  settlement_direction (:received | :made)
+#                                  implement settlement_legs(bank_account),
+#                                  settlement_direction (:received | :made) and
+#                                  control_account (the receivable or payable)
 module Documentable
   extend ActiveSupport::Concern
 

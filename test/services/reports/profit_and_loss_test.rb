@@ -40,7 +40,7 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
   test "the table has a section each for revenue and expenses, their totals and net income" do
     table = report(preset: "last_month").to_table
     assert_equal "Profit and loss", table.title
-    assert_equal "Mar 2026", table.subtitle
+    assert_equal "Mar 2026 · Accrual basis", table.subtitle
     assert_equal [ "Code", "Account", "Mar 2026" ], table.columns.map(&:label)
     assert_equal [ [ :section, "Income" ], [ :row, "Sales" ], [ :subtotal, "Total income" ],
                    [ :section, "Expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total expenses" ],
@@ -143,8 +143,8 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
   end
 
   test "the subtitle is the whole range asked for, however it is cut into columns" do
-    assert_equal "Jan 1 – Mar 31, 2026", report(from: "2026-01-01", to: "2026-03-31", split: "month").to_table.subtitle
-    assert_equal "Mar 2026", report(preset: "last_month", compare_count: "3").to_table.subtitle
+    assert_equal "Jan 1 – Mar 31, 2026", report(from: "2026-01-01", to: "2026-03-31", split: "month").subtitle
+    assert_equal "Mar 2026", report(preset: "last_month", compare_count: "3").subtitle
   end
 
   test "percent of income is each figure over that period's revenue" do
@@ -191,6 +191,34 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
   test "however many columns, the ledger is read once for each" do
     r = report(from: "2026-01-01", to: "2026-03-31", split: "month", total: "1")
     assert_queries_count(4) { r.to_table }   # the accounts, then a query a month
+  end
+
+  # ── Cash basis ──
+
+  test "on cash basis an invoice is income when it is paid, in the column the payment falls in" do
+    january = @org.documents.invoices.find_by!(date: Date.new(2026, 1, 15))
+    january.payments.create!(organization: @org, amount: 40, paid_on: Date.new(2026, 2, 20), bank_account: @bank)
+    january.payments.create!(organization: @org, amount: 60, paid_on: Date.new(2026, 3, 20), bank_account: @bank)
+
+    table = report(from: "2026-01-01", to: "2026-03-31", split: "month", total: "1", basis: "cash").to_table
+    assert_equal [ 0, 40, 60, 100 ],     amounts(table, "Sales")
+    assert_equal [ 0, 50, 300, 350 ],    amounts(table, "Hosting"), "an expense is cash already"
+    assert_equal [ 0, -10, -240, -250 ], amounts(table, "Net income")
+    assert_equal [ 100, 400, 1500, 2000 ], amounts(report(from: "2026-01-01", to: "2026-03-31", split: "month", total: "1").to_table, "Sales")
+  end
+
+  test "cash basis keeps to a tracking filter" do
+    @org.documents.invoices.find_by!(date: Date.new(2026, 3, 5)).payments.create!(organization: @org, amount: 250, paid_on: Date.new(2026, 3, 30), bank_account: @bank)
+    @org.documents.invoices.find_by!(date: Date.new(2026, 3, 20)).payments.create!(organization: @org, amount: 500, paid_on: Date.new(2026, 3, 30), bank_account: @bank)
+
+    assert_equal BigDecimal("750"), report(preset: "last_month", basis: "cash").total_revenue
+    assert_equal BigDecimal("250"), report(preset: "last_month", basis: "cash", tracking_option_ids: [ @north.id.to_s ]).total_revenue
+  end
+
+  test "the report says which basis it is on, under the dates" do
+    assert Reports::ProfitAndLoss.offers?(:basis)
+    assert_equal "Mar 2026 · Cash basis",    report(preset: "last_month", basis: "cash").to_table.subtitle
+    assert_equal "Mar 2026 · Accrual basis", report(preset: "last_month").to_table.subtitle
   end
 
   private

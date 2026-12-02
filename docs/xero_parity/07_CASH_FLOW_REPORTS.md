@@ -105,6 +105,19 @@ A hand-made account falls back on its Plutus type, which makes it operating.
 5. Projection: an overdue invoice lands today, a bill in 10 days falls in week 2. A recurring
    invoice with its next run in the window is included. Drafts are excluded.
 
+## As built
+
+- `Reports::CashSummary`, `Reports::CashFlowStatement` (a subclass: the same movements rolled up)
+  and `Reports::CashProjection`, each under Reports. Bills carry `due_date`.
+- Cash is checking and savings accounts. A card is a debt: a charge on it is no cash flow, paying
+  it off is Other cash activity on the card's account.
+- A payment is spread over the lines it paid with plan 03's allocation; every other entry that
+  touches cash goes on its own non-cash legs, exactly, so opening plus net is always closing.
+- The average is a tick on the toolbar ("Monthly average (year to date)") adding an average and a
+  variance % column, not a "Compare with" choice. No arrows.
+- The projection is a page of its own (no CSV, PDF or saving). The dashboard's compact version
+  waits for plan 10.
+
 ## Prompt
 
 > Build plan 07 in `docs/xero_parity/07_CASH_FLOW_REPORTS.md`: the Cash Summary report

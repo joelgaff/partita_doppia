@@ -41,6 +41,17 @@ income as a check figure).
    included. The totals equal the ledger P&L.
 3. Cash basis on the split P&L (plan 03): a half-paid invoice splits half into its option's column.
 
+## As built
+
+- `Reports::ProfitAndLossByTracking` is now a `Reports::ProfitAndLoss` whose columns are the
+  category's options (an `OptionPeriod` each), Unassigned and Total: so it has the sections, gross
+  profit, cash basis, zero rows, and the toolbar's tracking filter for the other category. Lines
+  are read once and dealt into the columns. Same URL; Reports lists "Compare <category>" for each.
+- `Reports::TrackingSummary` (a subclass) rolls the same columns up to income, expenses and net.
+- Options run by position then name; an archived option shows only while it holds figures.
+- Not built: the summary split by period (one table for one range), and the P&L page itself has
+  no "split by tracking" choice: the two reports link to each other instead.
+
 ## Prompt
 
 > Build plan 11 in `docs/xero_parity/11_TRACKING_SUMMARY.md`: move P&L by tracking onto the

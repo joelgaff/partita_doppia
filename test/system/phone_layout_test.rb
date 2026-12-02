@@ -17,6 +17,8 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     @expense = create_expense(@org, vendor: "Blue Pixel Hosting", amount: 48, category: @hosting, bank_account: @bank)
     @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.current, amount: 5400, payee: "Northwind Trail Series", description: "ACH CREDIT")
     @klass = @org.tracking_categories.create!(name: "Class")
+    @budget = @org.budgets.create!(name: "Overall Budget")
+    @budget.lines.create!(account: @sales, month: Date.current.beginning_of_month, amount: 123_456)
     sign_in_as_launchpad_user(@org)
     on_phone
   end
@@ -60,6 +62,34 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     "general ledger"       => "/reports/general_ledger",
     "receivables aging"    => "/reports/accounts_receivable_aging",
     "payables aging"       => "/reports/accounts_payable_aging",
+    "ledger, all accounts" => "/reports/general_ledger?account_id=all",
+    "ledger summary"       => "/reports/general_ledger_summary",
+    "account summary"      => "/reports/account_summary",
+    "journal report"       => "/reports/journal_report",
+    "equity summary"       => "/reports/equity_summary",
+    "ledger exceptions"    => "/reports/ledger_exceptions",
+    "history"              => "/history",
+    "assurance"            => "/assurance",
+    "assurance documents"  => "/assurance?tab=documents",
+    "tracking summary"     => "/reports/tracking_summary",
+    "invoice register"     => "/reports/invoice_register?detail=1",
+    "customer activity"    => "/reports/customer_activity",
+    "contact transactions" => "/reports/contact_transactions",
+    "income by contact"    => "/reports/income_expense_by_contact",
+    "billable outstanding" => "/reports/billable_expenses_outstanding",
+    "aging detail"         => "/reports/accounts_receivable_aging?detail=1",
+    "statement"            => "/reports/statement?contact_id=%{contact}",
+    "cash summary"         => "/reports/cash_summary",
+    "cash flow statement"  => "/reports/cash_flow_statement",
+    "cash projection"      => "/reports/cash_projection",
+    "bank summary"         => "/reports/bank_summary",
+    "bank reconciliation"  => "/reports/bank_reconciliation?detail=1",
+    "duplicate lines"      => "/reports/duplicate_statement_lines",
+    "budgets"              => "/reports/budgets",
+    "new budget"           => "/reports/budgets/new",
+    "budget grid"          => "/reports/budgets/%{budget}/edit",
+    "budget summary"       => "/reports/budget_summary",
+    "budget variance"      => "/reports/budget_variance",
     "settings"             => "/settings",
     "people"               => "/settings/people",
     "bank feed"            => "/settings/bank_feed",
@@ -70,7 +100,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
   }.freeze
 
   def resolve(path)
-    format(path, invoice: @invoice.id, bill: @bill.id, expense: @expense.id, contact: @contact.id, bank: @bank.id)
+    format(path, invoice: @invoice.id, bill: @bill.id, expense: @expense.id, contact: @contact.id, bank: @bank.id, budget: @budget.id)
   end
 
   PAGES.each do |label, path|

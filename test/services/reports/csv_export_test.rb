@@ -54,4 +54,9 @@ class Reports::CsvExportTest < ActiveSupport::TestCase
   test "the file is named for the report and its dates" do
     assert_equal "profit-and-loss-mar-2026.csv", Reports::CsvExport.new(@table).filename
   end
+
+  test "a column heading that a spreadsheet would run as a formula is defused, as a cell is" do
+    table = T.new(title: "t", subtitle: "s", columns: [ T::Column.text("Account"), T::Column.money('=HYPERLINK("https://x.example","Open")') ], rows: [])
+    assert_equal [ "Account", %('=HYPERLINK("https://x.example","Open")) ], CSV.parse(Reports::CsvExport.new(table).to_csv).first
+  end
 end

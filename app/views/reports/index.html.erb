@@ -18,37 +18,22 @@
 <% end %>
 
 <div class="kpi-grid">
-  <article class="kpi-card">
-    <div class="kpi-label">Profit &amp; Loss</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Revenue minus expenses over a date range.</p>
-    <%= link_to "Open →", reports_profit_and_loss_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">P&amp;L by tracking</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Revenue and expenses split by event year, class, or any tracking category.</p>
-    <%= link_to "Open →", reports_profit_and_loss_by_tracking_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Balance Sheet</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Assets = Liabilities + Equity as of a date.</p>
-    <%= link_to "Open →", reports_balance_sheet_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">Trial Balance</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Every account's debit or credit position. Sanity check.</p>
-    <%= link_to "Open →", reports_trial_balance_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">AR Aging</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Outstanding invoices bucketed by days past due.</p>
-    <%= link_to "Open →", reports_accounts_receivable_aging_path %>
-  </article>
-  <article class="kpi-card">
-    <div class="kpi-label">AP Aging</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Outstanding bills bucketed by days past due.</p>
-    <%= link_to "Open →", reports_accounts_payable_aging_path %>
-  </article>
+  <% Reports::Catalog.listed.each do |entry| %>
+    <article class="kpi-card">
+      <div class="kpi-label"><%= entry.title %></div>
+      <p class="report-card-blurb"><%= entry.blurb %></p>
+      <% categories = entry.key == "profit_and_loss_by_tracking" ? tracking_categories : [] %>
+      <% categories.each do |category| %>
+        <%= link_to "Compare #{category.name}", reports_profit_and_loss_by_tracking_path(tracking_category_id: category.id), class: "report-card-link" %>
+      <% end %>
+      <%= link_to "Open →", public_send(entry.path_helper) if categories.empty? %>
+    </article>
+  <% end %>
 </div>
+
+<p class="muted" style="margin-top:22px;font-size:13px;">
+  Books control: <%= link_to "History", history_path %> (every change, by whom) · <%= link_to "Assurance", assurance_path %> (the changes worth a second look) · the lock date is under <%= link_to "Settings", settings_path %>.
+</p>
 
 <% if @saved_reports.any? %>
   <section class="account-group report-custom" style="margin-top:26px;">

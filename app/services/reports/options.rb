@@ -24,11 +24,20 @@ module Reports
     attribute :percent_of_income, :boolean, default: false
     attribute :total, :boolean, default: false
     attribute :ytd, :boolean, default: false
+    attribute :average, :boolean, default: false   # a monthly-average column for the financial year so far
     attribute :tracking_option_ids, default: -> { [] }
     attribute :account_ids, default: -> { [] }
     attribute :contact_id, :integer
+    # What some reports narrow or widen by. A report that takes one says which values it knows.
+    attribute :detail, :boolean, default: false   # every line behind the totals
+    attribute :status, :string                    # a document status (the registers)
+    attribute :source, :string                    # a kind of ledger entry (the journal report)
+    attribute :age_by, :string                    # "date" to age from the document's date rather than its due date
+    attribute :days, :integer                     # how wide an aging bucket is
+    attribute :budget_id, :integer
 
-    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd contact_id].freeze
+    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd average contact_id budget_id
+                  detail status source age_by days].freeze
     LISTS    = %w[tracking_option_ids account_ids].freeze
     KEYS     = (%w[from to as_of preset] + SETTINGS).freeze
 
@@ -50,6 +59,8 @@ module Reports
 
     def read(given)
       given = given.to_h.stringify_keys
+      # A report's own defaults (say, a column a month) stand until the setting is sent, even sent blank.
+      assign_attributes(defaults.stringify_keys.slice(*SETTINGS).except(*given.keys))
       assign_attributes(given.slice(*SETTINGS).compact_blank)
       self.account_ids         = Array(given["account_ids"]).compact_blank.map(&:to_i).uniq
       self.tracking_option_ids = Array(given["tracking_option_ids"]).filter_map { |id| tracking_filter(id) }.uniq
@@ -81,8 +92,8 @@ module Reports
       end
       SETTINGS.each do |key|
         value = public_send(key)
-        next if value == blank.public_send(key) || value.nil?
-        query[key] = value.in?([ true, false ]) ? (value ? "1" : "0") : value.to_s
+        next if value == blank.public_send(key)
+        query[key] = value.in?([ true, false ]) ? (value ? "1" : "0") : value.to_s   # nil, where the report's default isn't, goes as blank
       end
       LISTS.each { |list| query[list] = public_send(list).map(&:to_s) if public_send(list).any? }
       query

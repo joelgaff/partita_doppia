@@ -6,6 +6,9 @@
   <% if document.invoice? && document.invoice.sent? %>
     <span class="sent-mark">✓ Sent <%= document.invoice.sent_at.strftime("%b %-d, %Y") %></span>
   <% end %>
+  <% if document.locked? %>
+    <span class="lock-mark" title="Dated on or before the lock date (Settings → Books)">🔒 Locked</span>
+  <% end %>
   <div class="action-bar">
     <% if document.draft? %>
       <%= button_to "Approve", approve_document_path_for(document), class: "btn btn-primary",
@@ -16,7 +19,7 @@
     <% if document.invoice? && document.approved? && !document.voided? && !document.invoice.sent? %>
       <%= button_to "Mark as sent", mark_sent_invoice_path(document), class: "btn btn-secondary", form: { class: "inline-form" } %>
     <% end %>
-    <% unless document.voided? %>
+    <% unless document.voided? || document.locked? %>
       <%= link_to "Edit", edit_document_path_for(document), class: "btn btn-secondary" %>
     <% end %>
     <span class="bar-only"><%= render "documents/action_overflow", document: document %></span>

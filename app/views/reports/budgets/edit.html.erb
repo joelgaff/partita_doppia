@@ -1,0 +1,98 @@
+<% content_for :title, @budget.name %>
+<% grid, typed = @grid, (@typed || {}) %>
+<% start = grid.months.first %>
+<header class="page-header">
+  <h1><%= @budget.name_was.presence || @budget.name %></h1>
+  <div>
+    <%= link_to "Summary", reports_budget_summary_path(budget_id: @budget.id), class: "btn btn-secondary" %>
+    <%= link_to "Variance", reports_budget_variance_path(budget_id: @budget.id), class: "btn btn-secondary" %>
+  </div>
+</header>
+
+<%= form_with url: reports_budget_path(@budget), method: :patch, class: "budget-form", data: bridge_form_data("Save", controller: "budget-grid") do |f| %>
+  <%= hidden_field_tag :start, start.strftime("%Y-%m"), id: nil %>
+  <div class="app-form filter-bar budget-bar">
+    <div class="field">
+      <%= label_tag "budget_name", "Name" %>
+      <%= text_field_tag "budget[name]", @budget.name, id: "budget_name", required: true, maxlength: 80 %>
+    </div>
+    <div class="field budget-months">
+      <span class="muted"><%= start.strftime("%b %Y") %> to <%= grid.months.last.strftime("%b %Y") %><% if @budget.tracking_option %> · <%= @budget.tracking_option.label %><% end %></span>
+      <%= link_to "← Earlier", edit_reports_budget_path(@budget, start: (start << 12).strftime("%Y-%m")), class: "btn btn-secondary" %>
+      <%= link_to "Later →", edit_reports_budget_path(@budget, start: (start >> 12).strftime("%Y-%m")), class: "btn btn-secondary" %>
+    </div>
+    <div class="field budget-month-picker">
+      <%= label_tag "budget_month", "Month" %>
+      <%= select_tag "budget_month", options_for_select(grid.months.each_with_index.map { |m, i| [ m.strftime("%b %Y"), i ] }, grid.months.index(Date.current.beginning_of_month) || 0),
+            name: nil, data: { budget_grid_target: "monthPicker", action: "budget-grid#showMonth", no_combobox: true } %>
+    </div>
+    <%= f.submit "Save", class: "btn btn-primary" %>
+  </div>
+
+  <div class="sheet-scroll">
+    <table class="data-table sheet budget-grid">
+      <thead>
+        <tr>
+          <th data-frozen>Account</th>
+          <% grid.months.each_with_index do |month, i| %><th class="num" data-m="<%= i %>"><%= month.strftime("%b %Y") %></th><% end %>
+          <th class="num">Total</th>
+          <th class="budget-tools-head" title="Work along a row from the cell you last typed in">Fill</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% grid.sections.each do |section| %>
+          <% sign = section.key.in?(Budgets::Grid::EXPENSES) ? -1 : 1 %>
+          <tr class="section"><td data-frozen><%= section.name %></td><td colspan="<%= grid.months.size + 2 %>"></td></tr>
+          <% section.accounts.each do |account| %>
+            <tr data-budget-grid-target="row" data-section="<%= section.key %>" data-sign="<%= sign %>">
+              <td data-frozen class="budget-account"><span class="muted"><%= account.code %></span> <%= account.name %></td>
+              <% grid.months.each_with_index do |month, i| %>
+                <% key = month.strftime("%Y-%m") %>
+                <% value = typed.dig(account.id.to_s, key) || grid.amount(account, month)&.then { |a| format("%.2f", a) } %>
+                <td class="num" data-m="<%= i %>"><%= text_field_tag "cells[#{account.id}][#{key}]", value, id: nil, inputmode: "decimal", autocomplete: "off",
+                      "aria-label": "#{account.name}, #{month.strftime('%b %Y')}", data: { m: i, action: "input->budget-grid#recalc focus->budget-grid#remember" } %></td>
+              <% end %>
+              <td class="num budget-total" data-budget-grid-target="rowTotal"><%= report_money(grid.row_total(account)) %></td>
+              <td class="budget-tools"><div>
+                <button type="button" class="btn btn-secondary" data-action="budget-grid#fillRight" title="Copy the figure across the months to its right">→</button>
+                <input type="text" inputmode="decimal" size="3" placeholder="%" aria-label="Percent a month" data-budget-grid-target="percent">
+                <button type="button" class="btn btn-secondary" data-action="budget-grid#grow" title="Grow by this percent each month to the right">+%</button>
+              </div></td>
+            </tr>
+          <% end %>
+          <tr class="subtotal">
+            <td data-frozen>Total <%= section.name.downcase %></td>
+            <% grid.months.each_with_index do |month, i| %>
+              <td class="num budget-total" data-m="<%= i %>" data-budget-grid-target="sectionTotal" data-section="<%= section.key %>"><%= report_money(grid.section_total(section, month)) %></td>
+            <% end %>
+            <td class="num budget-total" data-budget-grid-target="sectionRowTotal" data-section="<%= section.key %>"><%= report_money(grid.section_row_total(section)) %></td>
+            <td></td>
+          </tr>
+        <% end %>
+        <tr class="grand-total">
+          <td data-frozen>Net income</td>
+          <% grid.months.each_with_index do |month, i| %>
+            <td class="num budget-total" data-m="<%= i %>" data-budget-grid-target="net"><%= report_money(grid.net(month)) %></td>
+          <% end %>
+          <td class="num budget-total" data-budget-grid-target="netTotal"><%= report_money(grid.net_total) %></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<div class="report-foot budget-foot">
+  <span class="muted">Export</span>
+  <% export = reports_budget_path(@budget, format: :csv, start: start.strftime("%Y-%m")) %>
+  <%= link_to "CSV", export, class: "btn btn-secondary", data: { turbo: false, controller: "bridge--share", action: "click->bridge--share#share", bridge_url: export } %>
+
+  <%= form_with url: reports_budget_import_path(@budget), multipart: true, class: "budget-import" do %>
+    <%= label_tag "budget_file", "Import Xero's Budget Manager export (CSV)", class: "muted" %>
+    <%= file_field_tag :file, id: "budget_file", accept: ".csv,text/csv", required: true %>
+    <%= submit_tag "Import", class: "btn btn-secondary", data: { turbo_confirm: "Importing replaces this budget's figures for the months in the file. Go ahead?" } %>
+  <% end %>
+
+  <%= button_to "Delete budget", reports_budget_path(@budget), method: :delete, class: "btn btn-secondary", form_class: "inline-form",
+        data: { turbo_confirm: "Delete #{@budget.name} and all its figures?" } %>
+</div>

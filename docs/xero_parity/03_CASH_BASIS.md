@@ -81,6 +81,20 @@ The golden cash-basis monthly income statement (ops repo) matches month by month
 year. Most differences will come from imported history (journals, conversion balances). List
 them and decide each one.
 
+## As built
+
+- `Reports::CashBasisSource`, the `basis` switch on the profit and loss, the profit and loss by tracking
+  and the balance sheet, `JournalEntry#cash_basis` on the form and the importers, and the
+  `documents:audit` listing. `CLAUDE.md` has the working notes.
+- Shares are cumulative as well as rounded: after each payment a line has had its amount times the
+  fraction paid so far, so several part payments can't drift from the accrual figures.
+- Xero's ManualJournals API carries `ShowOnCashBasisReports`; the Journal report file has no such
+  column, so a journal from the file shows on cash basis until someone unticks it.
+- The balance sheet doesn't only drop the control accounts: it reads the ledger as if invoices and
+  bills posted when paid, so tax accounts hold the tax in what was paid. Whatever else sits on a
+  control account (a journal, an opening balance) comes off earnings in the year it was posted.
+- Not done: the month-by-month check against Xero (`BACKLOG.md`).
+
 ## Prompt
 
 > Build plan 03 in `docs/xero_parity/03_CASH_BASIS.md`: a computed cash-basis source

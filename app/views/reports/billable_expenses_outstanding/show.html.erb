@@ -1,0 +1,10 @@
+<% invoice = capture do %>
+  <% if @report.customers.any? %>
+    <p class="report-actions">
+      <% @report.customers.each do |customer| %>
+        <%= link_to "Invoice #{customer.contact.name} (#{report_money(customer.total)})", new_invoice_path(contact_id: customer.contact.id), class: "btn btn-secondary", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>
+<%= render "reports/page", notice: invoice, toolbar: false %>

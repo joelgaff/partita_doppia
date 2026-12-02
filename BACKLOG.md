@@ -10,14 +10,15 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Full history from Xero (2019 →).** Re-export invoices, bills and contacts with the date range opened, export the Journal report for the whole period, bundle them and run `bin/xero-prod import`. The importers are ready; the current prod bundle is the 2025 slice.
 - [ ] **Credit notes, prepayments, overpayments.** No model yet; they import from the Journal report as plain journal entries. Add them as document types when one is needed (`Documentable` interface in CLAUDE.md).
 - [ ] **Fee-net payments on the reconcile page.** A bank line that is an invoice payment net of a processor fee (Stripe, RunSignUp) can't be split into "payment + fee" because the fee is not a bank movement. Xero handles it with an adjustment on the match screen. Workaround today: match the invoice for the net amount and record the fee as an expense, or edit the invoice.
-- [ ] **Bills have no due date.** AP aging assumes 30 days from the bill date. Add `due_date` to bills when payment terms matter.
 - [ ] **Tax rates are hand-entered.** The importer exists (`tax_rates.csv` in a bundle) but nothing seeds them from Xero automatically.
 
-- [ ] **Who archived an account, and when.** `archived_at` records the time only; there is no history line for an account the way there is for a document.
 
 ## Reports
 - [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
-- [ ] **Figures link to the general ledger.** They should open Account Transactions, filtered by the report's tracking, once that report exists (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Account transactions: grouping and columns.** One block an account only: no grouping by contact or tracking, and source, reference and contact always show. No contact filter on the toolbar.
+- [ ] **The all-accounts ledger is one page.** `account_id=all` draws every posting in the range at once; a long range on full books wants paging, or a streamed CSV.
+- [ ] **Owner's equity summary has no comparison columns.**
+- [ ] **Journal report's source isn't kept by a saved report.**
 - [ ] **Common formats and an average column.** Xero's one-click column presets ("Current and previous 3 months") and "Monthly average" are not built; the toolbar's settings reach the same columns by hand.
 - [ ] **Contact and account filters have no toolbar field.** `Reports::Options` and `Reports::LineSource` take `contact_id` and `account_ids`; no report offers them yet.
 - [ ] **Tax that can't be reclaimed, on a document with several accounts.** The ledger adds it to the first line's account; a tracking-filtered report adds it to each line's own. Totals agree, single accounts can differ.
@@ -25,12 +26,35 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Excel and Google Sheets export.** CSV and PDF only.
 - [ ] **Check the profit and loss against Xero.** For a closed year, every section total and net profit should match Xero's accrual Income Statement to the cent, on books holding the full import. Not done yet: needs the golden exports (`docs/xero_parity/README.md`) and the full history imported.
 - [ ] **A new account's section.** The "Profit and loss section" select is on the edit form only; an account made by hand starts in Income or Expenses.
-- [ ] **Seed the saved reports.** Write the YAML of the Xero custom reports in the ops repo and run `reports:seed_saved`; the cash-basis ones wait for cash basis (`docs/xero_parity/03_CASH_BASIS.md`).
+- [ ] **Seed the saved reports.** Write the YAML of the Xero custom reports in the ops repo and run `reports:seed_saved` (a cash-basis one carries `basis: cash` in its options).
+- [ ] **Check cash basis against Xero.** The cash-basis monthly income statement for a closed year should match Xero's month by month, on books holding the full import. Run `documents:audit` first: it lists the journals cash basis will misread. List what differs and decide each one.
+- [ ] **Journals imported before the cash basis flag.** Manual journals pulled from Xero before `cash_basis` existed all show on cash basis; pulling again from Settings → Xero sets each from Xero's own flag. Xero's Journal report file doesn't carry the flag at all.
+- [ ] **Cash figures don't link anywhere.** The general ledger is accrual, so a cash basis report's figures are plain text. Account Transactions on cash basis would give them somewhere to go (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Credit notes and overpayments on cash basis.** Neither exists yet; when they do, applying one must recognise its share of the lines the way a payment does (`Reports::CashBasisSource`).
+- [ ] **A journal on receivables or payables that shows on cash basis.** The cash balance sheet takes it off earnings while the cash profit and loss still counts its other side, so the two disagree by that amount until the journal is unticked. `documents:audit` lists them; the form could warn.
+- [ ] **Check the budget import against a real Xero export.** `Imports::XeroBudgetService` was written from the layout the plan describes ("Name (Code)", a column a month headed `Jan-26`), with a made-up fixture. Export the Overall Budget from Xero's Budget Manager, keep it in the ops repo, import it, and compare the Budget Summary with Xero's.
+- [ ] **Budget import takes CSV only.** Xero also exports a spreadsheet; it has to be saved as CSV first.
+- [ ] **Budgets cover profit and loss accounts only.** Xero lets balance sheet accounts be budgeted too.
+- [ ] **A total-budget column on a monthly profit and loss.** With a budget chosen each month gets a Budget column, but the Total column adds up the actuals only.
+- [ ] **Budget grid on a long chart.** Every income and expense account is a row; there is no filter to the accounts that hold figures.
+- [ ] **Cash projection extras.** No export or saved version, no compact tile on the dashboard (`docs/xero_parity/10_DASHBOARD.md`), and recurring bills are not in it because there are none yet.
+- [ ] **Cash summary's average is a tick, not a comparison.** Xero offers it under "Compare with"; here it is "Monthly average (year to date)" under More, with no up or down arrows on the variance.
+- [ ] **Statements go one at a time.** No batch of statements for every customer who owes, and a statement email takes no message of its own.
+- [ ] **Aging buckets by calendar month.** Buckets are 7, 14, 30 or 60 days wide; Xero also ages by month.
+- [ ] **Register detail has no item column.** It waits for items (`docs/xero_parity/08_ITEMS.md`).
+- [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
+- [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
+- [ ] **The audit log misses some things.** Bank feed and Xero connection changes, bank rules, tracking categories, budgets and tax rates write no history line. Notes on documents are still only on the document.
+- [ ] **Should an import answer to the lock date?** Today every importer is let through it (the plan's rule, so a Xero migration can load closed years). That also lets an uploaded invoices or bills CSV rewrite an invoice in a locked period; the run is in the history, the invoice's changes are not. A flag for "this is a migration" set only by the `xero:` tasks and the Xero pull would close it.
+- [ ] **The history keeps contact details by value.** A contact's old and new email, phone and address are copied into `audit_events` and stay after the contact is deleted. Useful for spotting a redirected payment; decide whether they should expire.
+- [ ] **The content security policy allows inline styles.** The views carry `style` attributes throughout; moving them to classes would let `style-src` drop `unsafe-inline`. Not checked in the iOS app, which loads the same pages in a web view.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).
 - [ ] SimpleFIN pending transactions are skipped; consider showing them greyed out.
-- [ ] Reconciliation report per period (statement balance vs ledger with the outstanding lines listed), on top of the summary strip.
+- [ ] **Uncoded statement lines, shareable.** A public page listing unreconciled lines with a comment each (`docs/xero_parity/06_BANK_REPORTS.md`); left for a separate ask.
+- [ ] **Bank reconciliation: money from before the first statement line.** It is taken as cleared. Imported history that never met a statement line is therefore never listed as outstanding; the difference line is where it would show.
+- [ ] **Duplicate statement lines link to the document, not the line.** The reconcile page can't be filtered to a group of lines, so the report only points at Reconcile.
 
 ## Documents
 - [ ] Recurring bills (recurring invoices exist).

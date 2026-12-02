@@ -8,7 +8,7 @@ module Imports
   #
   #   API shape (Journals endpoint, one row per journal line):
   #     JournalDate, JournalNumber, SourceType, Reference, Description,
-  #     AccountCode, AccountName, NetAmount [, TaxAmount, TaxType]
+  #     AccountCode, AccountName, NetAmount [, TaxAmount, TaxType, ShowOnCashBasisReports]
   #     NetAmount is signed: positive = debit, negative = credit.
   #
   #   Report shape (Accounting → Reports → Journal report → Export):
@@ -34,7 +34,8 @@ module Imports
       name:        %w[accountname account],
       net:         %w[netamount amount],
       debit:       %w[debit],
-      credit:      %w[credit]
+      credit:      %w[credit],
+      cash_basis:  %w[showoncashbasisreports]
     }.freeze
 
     # Source types the invoice and bill importers already cover.
@@ -127,6 +128,7 @@ module Imports
                 narrative:           narrative_for(first, cols, source, raw_source, number),
                 xero_journal_number: number,
                 xero_source_type:    source.presence,
+                cash_basis:          shown_on_cash_basis?(first, cols),
                 lines_attributes:    lines
               )
             )
@@ -201,14 +203,17 @@ module Imports
       end
     end
 
+    # Blank is nothing; anything unreadable stops the journal.
     def money(value, signed: false)
-      s = value.to_s.strip.delete(",$ ")
-      return BigDecimal("0") if s.blank?
-      s = "-#{s[1..-2]}" if s.start_with?("(") && s.end_with?(")")
-      d = BigDecimal(s)
-      signed ? d : d.abs
-    rescue ArgumentError
-      raise Halt, "unreadable amount #{value.inspect}"
+      return BigDecimal("0") if value.to_s.strip.empty?
+      amount = MoneyText.parse(value, round: nil) or raise Halt, "unreadable amount #{value.inspect}"
+      signed ? amount : amount.abs
+    end
+
+    # Xero's own flag where the source carries it (the ManualJournals API does,
+    # the Journal report doesn't); a journal that says nothing shows.
+    def shown_on_cash_basis?(row, cols)
+      !(cols[:cash_basis] && row[cols[:cash_basis]].to_s.strip.casecmp?("false"))
     end
 
     def narrative_for(row, cols, source, raw_source, number)

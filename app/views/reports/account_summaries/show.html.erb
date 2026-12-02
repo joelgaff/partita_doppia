@@ -1,0 +1,2 @@
+<% picker = render("reports/account_picker", accounts: @accounts, chosen: @account) if @report %>
+<%= render "reports/page", lead: picker, empty: "No accounts yet — import a Chart of Accounts to get started." %>
