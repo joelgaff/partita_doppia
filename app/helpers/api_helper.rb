@@ -1,6 +1,6 @@
 # How the API writes values: money and rates as decimal strings, never floats.
 module ApiHelper
-  def json_money(amount) = amount && format("%.2f", amount)
+  def json_money(amount) = amount && format("%.2f", amount.zero? ? 0 : amount)   # never "-0.00"
   def json_rate(amount) = amount && format("%.4f", amount)
 
   # A report cell: money and percentages as decimal strings, a date as ISO, text as it is.

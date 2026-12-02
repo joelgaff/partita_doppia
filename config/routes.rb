@@ -129,6 +129,9 @@ Rails.application.routes.draw do
       resource :organization, only: :show
       resources :accounts, :contacts, :tax_rates, :tracking_categories, :bank_accounts, only: %i[index show]
       resources :invoices, :bills, :expenses, :deposits, :transfers, :journal_entries, :payments, only: %i[index show]
+      resources :bank_transactions, :bank_rules, :recurring_invoices, only: %i[index show]
+      get "reconciliation", to: "reconciliations#show"
+      get "history",        to: "history#index"
       resources :budgets, only: %i[index show]
       resources :saved_reports, only: %i[index show] do
         get :report, on: :member, to: "reports#show"

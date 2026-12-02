@@ -65,14 +65,19 @@ class Api::V1::BaseController < ActionController::API
     raise InvalidParameter, "updated_since must be a time like 2026-05-01T00:00:00Z."
   end
 
-  # Narrowed to a column's dates from `from` to `to` (YYYY-MM-DD), either or both.
-  def between_dates(scope, column)
-    from, to = %i[from to].map do |name|
+  # `from` and `to` as dates (YYYY-MM-DD), each nil when not sent.
+  def date_params
+    %i[from to].map do |name|
       next if params[name].blank?
       Date.iso8601(params[name].to_s)
     rescue Date::Error
       raise InvalidParameter, "#{name} must be a date like 2026-05-01."
     end
+  end
+
+  # Narrowed to a date column from `from` to `to`, either or both.
+  def between_dates(scope, column)
+    from, to = date_params
     scope = scope.where(column => from..) if from
     scope = scope.where(column => ..to)   if to
     scope
