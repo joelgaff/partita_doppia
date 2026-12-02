@@ -1,0 +1,32 @@
+<% content_for :title, "Edit #{@saved_report.name}" %>
+<header class="page-header">
+  <h1>Edit saved report</h1>
+  <%= link_to "Open it", reports_saved_report_path(@saved_report), class: "btn btn-secondary" %>
+</header>
+
+<%= form_with model: @saved_report, url: reports_saved_report_path(@saved_report), method: :patch, class: "app-form", data: bridge_form_data("Save") do |f| %>
+  <% if @saved_report.errors.any? %>
+    <div class="flash flash-alert"><%= @saved_report.errors.full_messages.to_sentence %>.</div>
+  <% end %>
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true, maxlength: 80 %>
+  </div>
+  <p class="muted" style="font-size:13px;margin:0 0 15px;">A saved <%= @saved_report.kind.downcase %>. To change its dates or columns, open it, change them and choose Save changes.</p>
+  <label class="report-check" style="margin-bottom:15px;"><%= f.check_box :favorite %> Favourite: show it at the top of Reports</label>
+  <% if @saved_report.sections.any? %>
+    <fieldset class="field" style="border:0;padding:0;">
+      <legend class="muted" style="font-size:12px;margin-bottom:6px;">Sections shown</legend>
+      <%= hidden_field_tag "saved_report[shown_sections][]", "", id: nil %>
+      <% @saved_report.sections.each do |section| %>
+        <label class="report-check" style="margin-bottom:6px;">
+          <%= check_box_tag "saved_report[shown_sections][]", section, @saved_report.hidden_sections.exclude?(section), id: nil %> <%= section %>
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
+  <%= f.submit "Save", class: "btn btn-primary" %>
+<% end %>
+
+<%= button_to "Delete this saved report", reports_saved_report_path(@saved_report), method: :delete, class: "btn btn-secondary", form_class: "inline-form",
+      data: { turbo_confirm: "Delete #{@saved_report.name}? The report itself stays; only this saved copy goes." } %>

@@ -25,9 +25,17 @@ module ReportsHelper
   # What a report page is about besides its options, kept through every link.
   REPORT_SUBJECTS = %w[account_id tracking_category_id].freeze
 
-  # This report's address with these options, for the export and save links.
-  def report_path_with(options, **extra)
-    url_for(request.query_parameters.slice(*REPORT_SUBJECTS).merge(options.to_query).merge(extra).merge(only_path: true))
+  # This report's address with these options, for the export links.
+  def report_path_with(options, **extra) = url_for(report_query(options).merge(extra).merge(only_path: true))
+
+  # Everything that makes this page this report: its options, what it is about, and the saved report it came from.
+  def report_query(options) = request.query_parameters.slice(*REPORT_SUBJECTS, "saved").merge(options.to_query)
+
+  # Hidden fields carrying a report's settings into a save form, as options[...].
+  def report_option_fields(options)
+    safe_join(request.query_parameters.slice(*REPORT_SUBJECTS).merge(options.to_query).flat_map do |key, value|
+      value.is_a?(Array) ? value.map { |v| hidden_field_tag("options[#{key}][]", v, id: nil) } : [ hidden_field_tag("options[#{key}]", value, id: nil) ]
+    end)
   end
 
   def report_preset_choices(report)

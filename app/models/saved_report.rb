@@ -47,15 +47,20 @@ class SavedReport < ApplicationRecord
     Reports::Options.from_params(params, defaults: as_of ? { preset: nil } : {}, **context)
   end
 
+  # Settings as they arrive from a query string or a form, reduced to what the
+  # report reads, in its plain form: known settings, plus the ids of what the
+  # page is about.
+  def self.clean_options(report_type, given)
+    given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A\d+\z/) }
+    report_options(report_type, given).to_query.merge(subjects)
+  end
+
   private
 
-  # Stored settings come from a query string: pass them through the options
-  # reader so only known settings, in their plain form, are kept.
   def keep_only_what_the_report_reads
     return unless TYPES.key?(report_type)
-    given    = (options || {}).to_h.stringify_keys
-    subjects = given.slice(*SUBJECTS).transform_values(&:to_s).select { |_, id| id.match?(/\A\d+\z/) }
-    self.options = self.class.report_options(report_type, given.except(*SUBJECTS)).to_query.merge(subjects)
+    self.options = self.class.clean_options(report_type, options || {})
     self.layout  = { "hidden_sections" => hidden_sections & sections }
   end
 end

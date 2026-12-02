@@ -1,10 +1,10 @@
-<%# The part of a report page that redraws: header block, table, export. A page may hand in a `notice` above the
-    table, its own `content` in place of the table, and something to go `after` it. %>
-<% table = report.to_table %>
+<%# The part of a report page that redraws: header block, table, export, save. A page may hand in a `notice` above
+    the table, its own `content` in place of the table, and something to go `after` it. %>
+<% table = report_table %>
 <%= turbo_frame_tag dom_id(Current.organization, :report) do %>
   <div class="report-head">
     <h2><%= table.title %></h2>
-    <div class="muted"><%= Current.organization.name %></div>
+    <div class="muted"><%= Current.organization.name %><% if saved_report %> · <%= saved_report.kind %><% end %></div>
     <div class="muted"><%= table.subtitle %><% if report.class.offers?(:basis) %> · <%= options.basis.capitalize %> basis<% end %></div>
   </div>
 
@@ -16,5 +16,21 @@
     <span class="muted">Export</span>
     <%= link_to "CSV", report_path_with(options, format: :csv), class: "btn btn-secondary", data: { turbo: false } %>
     <%= link_to "PDF", report_path_with(options, format: :pdf), class: "btn btn-secondary", data: { turbo: false }, target: "_blank", rel: "noopener" %>
+
+    <div class="report-save">
+      <% if saved_report %>
+        <%= form_with url: reports_saved_report_path(saved_report), method: :patch, data: { turbo_frame: "_top" } do %>
+          <%= report_option_fields(options) %>
+          <%= submit_tag "Save changes", class: "btn btn-secondary", title: "Keep these settings as #{saved_report.name}" %>
+        <% end %>
+        <%= link_to "Edit", edit_reports_saved_report_path(saved_report), class: "btn btn-secondary", data: { turbo_frame: "_top" } %>
+      <% end %>
+      <%= form_with url: reports_saved_reports_path, scope: :saved_report, class: "report-save-as", data: { turbo_frame: "_top" } do |f| %>
+        <%= f.hidden_field :report_type, value: report_type, id: nil %>
+        <%= report_option_fields(options) %>
+        <%= f.text_field :name, required: true, maxlength: 80, placeholder: "Name this report", "aria-label": "Name for the saved report", id: nil %>
+        <%= f.submit "Save as", class: "btn btn-secondary" %>
+      <% end %>
+    </div>
   </div>
 <% end %>

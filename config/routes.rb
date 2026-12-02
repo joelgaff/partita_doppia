@@ -129,6 +129,7 @@ Rails.application.routes.draw do
     resource :general_ledger,              only: :show
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
+    resources :saved_reports, only: %i[create show edit update destroy]   # Save as: a report kept with its settings
   end
 
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
