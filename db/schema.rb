@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_031310) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_033317) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -147,6 +147,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_031310) do
     t.string "number"
     t.index ["payable_account_id"], name: "index_bills_on_payable_account_id"
     t.index ["xero_invoice_number"], name: "index_bills_on_xero_invoice_number", unique: true, where: "xero_invoice_number IS NOT NULL"
+  end
+
+  create_table "budget_lines", force: :cascade do |t|
+    t.integer "budget_id", null: false
+    t.integer "account_id", null: false
+    t.date "month", null: false
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_budget_lines_on_account_id"
+    t.index ["budget_id", "account_id", "month"], name: "index_budget_lines_on_budget_id_and_account_id_and_month", unique: true
+    t.index ["budget_id"], name: "index_budget_lines_on_budget_id"
+  end
+
+  create_table "budgets", force: :cascade do |t|
+    t.integer "organization_id", null: false
+    t.integer "tracking_option_id"
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "organization_id, lower(name)", name: "index_budgets_on_organization_and_name", unique: true
+    t.index ["organization_id"], name: "index_budgets_on_organization_id"
+    t.index ["tracking_option_id"], name: "index_budgets_on_tracking_option_id"
   end
 
   create_table "contacts", force: :cascade do |t|
@@ -536,6 +559,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_031310) do
   add_foreign_key "bank_transactions", "documents"
   add_foreign_key "bank_transactions", "organizations"
   add_foreign_key "bills", "plutus_accounts", column: "payable_account_id"
+  add_foreign_key "budget_lines", "budgets"
+  add_foreign_key "budget_lines", "plutus_accounts", column: "account_id"
+  add_foreign_key "budgets", "organizations"
+  add_foreign_key "budgets", "tracking_options"
   add_foreign_key "contacts", "organizations"
   add_foreign_key "deposits", "bank_accounts"
   add_foreign_key "document_events", "documents"

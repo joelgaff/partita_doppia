@@ -11,6 +11,7 @@ class Organization < ApplicationRecord
   has_one  :xero_connection,    dependent: :destroy
   has_many :recurring_invoices, dependent: :destroy
   has_many :saved_reports,      dependent: :destroy
+  has_many :budgets,            dependent: :destroy
   has_one  :settings, class_name: "OrganizationSettings", dependent: :destroy
   validates :name, presence: true
 
