@@ -38,6 +38,17 @@ module AccountSections
     side.include?(section) ? section : side.first
   end
 
+  # The type to write for a section chosen on the form: nil when it is not one
+  # of this account's, and the type it already has when that already says so
+  # (an imported "OVERHEADS" is not flattened to "EXPENSE").
+  def xero_type_for_section(chosen)
+    section = report_section_choices.key(chosen) && XERO_TYPES[chosen.to_s.upcase.gsub(/[^A-Z0-9]/, "")] or return nil
+    section == report_section && xero_type.present? ? xero_type : chosen
+  end
+
+  # The form value standing for the section it is in now.
+  def report_section_type = TYPE_FOR[report_section]
+
   # { heading => xero_type } for the account form, in statement order.
   def report_section_choices
     side = SIDES[type] or return {}

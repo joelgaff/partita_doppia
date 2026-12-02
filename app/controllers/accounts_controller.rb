@@ -30,6 +30,9 @@ class AccountsController < ApplicationController
   def update
     attrs = params.require(:account).permit(:name, :code, :description, :billing_income_account_id)
     attrs = attrs.to_h.transform_values { |v| v.to_s.strip.presence }
+    # The section of the profit and loss it prints under: one of its own side's, or left alone.
+    section_type = @account.xero_type_for_section(params.dig(:account, :xero_type))
+    attrs[:xero_type] = section_type if section_type
     if @account.update(attrs)
       redirect_to accounts_path, notice: "#{@account.name} saved."
     else

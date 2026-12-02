@@ -38,6 +38,14 @@
     <%= f.text_area :description, value: account.description, rows: 2 %>
   </div>
 
+  <% if account.persisted? && account.report_section %>
+    <div class="field">
+      <%= f.label :xero_type, "Profit and loss section" %>
+      <%= f.select :xero_type, options_for_select(account.report_section_choices, account.report_section_type) %>
+      <p class="muted" style="margin:6px 0 0;font-size:12px;">Where this account prints on the profit and loss. Cost of goods sold comes off income to give gross profit.</p>
+    </div>
+  <% end %>
+
   <% if account.persisted? && account.billable_cost_account? %>
     <% fallback = Current.organization.settings.billable_income_account %>
     <div class="field">
