@@ -106,6 +106,23 @@ class LockDateTest < ActiveSupport::TestCase
     end
   end
 
+  test "a statement import brings in lines for a locked period, but a bank rule does not code them into it" do
+    cloud = @org.contacts.create!(name: "Cloudflare", kind: "vendor")
+    @org.bank_rules.create!(name: "CF", pattern: "cloudflare", action_kind: "Expense", account: @hosting, auto_apply: true, contact: cloud)
+    rows = [ { "date" => "2026-03-20", "amount" => "-20.00", "description" => "CLOUDFLARE MARCH" },
+             { "date" => "2026-04-20", "amount" => "-21.00", "description" => "CLOUDFLARE APRIL" } ]
+    AuditEvent.delete_all
+
+    result = Imports::BankStatementService.new(rows, bank_account: @bank, organization: @org).call
+
+    assert_equal [ 2, 1 ], [ result.imported, result.rules_applied ]
+    march, april = @org.bank_transactions.order(:posted_on).last(2)
+    assert_equal [ "unmatched", nil ], [ march.status, march.document ], "left for a person to deal with once the period is opened"
+    assert_equal "matched", april.status
+    assert_equal Date.new(2026, 4, 20), april.document.date
+    assert AuditEvent.exists?(subject_type: "Document", subject_id: april.document.id, action: "created"), "what a rule makes is in the history"
+  end
+
   test "a bank line can't be matched to, or unmatched from, a locked document" do
     spend = Current.set(importing: true) { create_expense(@org, vendor: "Hostco", amount: 40, category: @hosting, bank_account: @bank, date: Date.new(2026, 3, 25)) }
     line  = @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.new(2026, 3, 25), amount: -40, description: "HOSTCO")

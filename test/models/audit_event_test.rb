@@ -84,6 +84,24 @@ class AuditEventTest < ActiveSupport::TestCase
     end
   end
 
+  test "an import writes one line for the run: which importer, who ran it and how much it brought in" do
+    Plutus::Expense.create!(tenant: @org, name: "Rent", code: "400")
+    Plutus::Liability.create!(tenant: @org, name: "Accruals", code: "2100")
+    csv = "JournalDate,JournalNumber,SourceType,Description,AccountCode,NetAmount\n2026-01-31,MJ-a,MANJOURNAL,Accrue rent,400,100\n2026-01-31,MJ-a,MANJOURNAL,Accrue rent,2100,-100\n"
+    assert_difference -> { AuditEvent.count }, 1 do
+      Imports::XeroJournalsService.new(csv, organization: @org).call
+    end
+    event = last_event
+    assert_equal [ "Import", "imported", "Xero journals", @user ], [ event.subject_type, event.action, event.subject_label, event.user ]
+    assert_equal 1, event.changed_fields["created"]
+    assert_equal "1 created", event.summary
+    assert_equal "Imports", event.kind
+
+    assert_no_difference -> { AuditEvent.count } do
+      Imports::XeroJournalsService.new("JournalDate,JournalNumber,AccountCode,NetAmount\n", organization: @org).call   # nothing in it: nothing to say
+    end
+  end
+
   test "an event belongs to its organisation and is never changed afterwards" do
     @org.contacts.create!(name: "Acme", kind: "customer")
     event = last_event
