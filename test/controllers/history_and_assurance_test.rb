@@ -32,7 +32,7 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     assert_select "td", text: /email: a@acme\.example → b@acme\.example/
     assert_select "td", text: /tax number changed/
     assert_no_match(/3456789/, response.body)
-    assert_select "td", text: "Ana", minimum: 3
+    assert_select "td", text: "Ana (ana@example.test)", minimum: 3
     assert_select "td a[href=?]", invoice_path(@invoice)
     assert_select "td a[href=?]", contact_path(@acme)
   end
@@ -58,7 +58,7 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     rows = CSV.parse(response.body)
     assert_equal [ "When", "Who", "Kind", "What", "Action", "Changes" ], rows.first
     assert_equal 3, rows.size
-    assert_equal [ "Ana", "Contacts", "Acme", "created" ], rows.last.values_at(1, 2, 3, 4)
+    assert_equal [ "Ana (ana@example.test)", "Contacts", "Acme", "created" ], rows.last.values_at(1, 2, 3, 4)
   end
 
   test "another organisation's history is never shown" do

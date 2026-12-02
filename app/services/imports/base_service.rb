@@ -36,9 +36,8 @@ module Imports
         organization = @organization || @budget&.organization
         counts = %i[created updated imported skipped].to_h { |key| [ key.to_s, result.try(key).to_i ] }.reject { |_, n| n.zero? }
         return if organization.nil? || counts.except("skipped").empty?
-        AuditEvent.create!(organization: organization, user: (Current.user if Current.user&.organization_id == organization.id),
-                           subject_type: "Import", subject_label: self.class.name.demodulize.delete_suffix("Service").underscore.humanize,
-                           action: "imported", changed_fields: counts)
+        AuditEvent.record!(organization: organization, subject_type: "Import", action: "imported", changed_fields: counts,
+                           subject_label: self.class.name.demodulize.delete_suffix("Service").underscore.humanize)
       end
     end
 

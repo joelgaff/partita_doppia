@@ -33,8 +33,7 @@ module Auditable
       [ field, config[:secret].include?(field) ? "changed" : [ from.as_json, to.as_json ] ]
     end
     return if action == "updated" && fields.empty?
-    AuditEvent.create!(organization: organization, user: (Current.user if Current.user&.organization_id == organization.id),
-                       subject_type: self.class.base_class.name, subject_id: id, subject_label: config[:label].call(self).to_s.truncate(120),
+    AuditEvent.record!(organization: organization, subject_type: self.class.base_class.name, subject_id: id, subject_label: config[:label].call(self),
                        action: action, changed_fields: fields, settled: settled.nil? ? (config[:settled] ? !!config[:settled].call(self) : false) : settled)
   end
 end

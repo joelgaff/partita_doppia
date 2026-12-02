@@ -102,6 +102,16 @@ class AuditEventTest < ActiveSupport::TestCase
     end
   end
 
+  test "who did it is kept on the line, so removing or renaming the person later doesn't rewrite history" do
+    @org.contacts.create!(name: "Acme", kind: "customer")
+    event = last_event
+    assert_equal "Ana (ana@example.test)", event.actor
+    @user.update!(name: "Somebody Else")
+    assert_equal "Ana (ana@example.test)", event.reload.actor
+    Current.set(importing: true) { @user.destroy! }
+    assert_equal "Ana (ana@example.test)", AuditEvent.find(event.id).actor
+  end
+
   test "an event belongs to its organisation and is never changed afterwards" do
     @org.contacts.create!(name: "Acme", kind: "customer")
     event = last_event
