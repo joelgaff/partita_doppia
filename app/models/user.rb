@@ -8,6 +8,7 @@ class User < ApplicationRecord
   SENDS_PER_WINDOW = 3
 
   belongs_to :organization
+  has_many :api_tokens, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.to_s.strip.downcase }
 
@@ -23,6 +24,9 @@ class User < ApplicationRecord
   scope :local, -> { where(launchpad_public_id: nil) }
 
   def local? = launchpad_public_id.nil?
+
+  # Whether the way sign-in works now (Auth.mode) is a way this person has.
+  def may_sign_in? = Auth.launchpad? ? !local? : local?
 
   # The reconcile page's summary cards this person has tucked away.
   def hide_reconcile_card!(bank_account_id) = update!(hidden_reconcile_card_ids: (hidden_reconcile_card_ids + [ bank_account_id ]).uniq)

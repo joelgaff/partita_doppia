@@ -109,6 +109,7 @@ Rails.application.routes.draw do
     patch :cancel_email
   end
   resources :people, only: %i[index create destroy], path: "settings/people"
+  resources :api_tokens, only: %i[index create destroy], path: "settings/api_tokens"
   resources :tracking_categories, except: :show, path: "settings/tracking_categories"
   resource  :bank_feed, only: %i[show create update destroy], path: "settings/bank_feed" do
     post :sync
@@ -120,6 +121,27 @@ Rails.application.routes.draw do
     get  :progress
   end
   resources :tax_rates, path: "settings/tax_rates"
+
+  # The JSON API (docs/API_PLAN.md): a bearer token, one organization per token.
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      resource :me, only: :show, controller: "me"
+      resource :organization, only: :show
+      resources :accounts, :contacts, :tax_rates, :tracking_categories, :bank_accounts, only: %i[index show]
+      resources :invoices, :bills, :expenses, :deposits, :transfers, :journal_entries, :payments, only: %i[index show]
+      resources :bank_transactions, :bank_rules, :recurring_invoices, only: %i[index show]
+      get "reconciliation", to: "reconciliations#show"
+      get "history",        to: "history#index"
+      resources :budgets, only: %i[index show]
+      resources :saved_reports, only: %i[index show] do
+        get :report, on: :member, to: "reports#show"
+      end
+      get "reports",                 to: "reports#index"
+      get "reports/cash_projection", to: "cash_projections#show"
+      get "reports/:key",            to: "reports#show"
+      match "*path", to: "base#not_found", via: :all   # keep last: anything below it is never reached
+    end
+  end
 
   get "history"   => "history#index",  as: :history     # the organisation's audit log
   get "assurance" => "assurance#show", as: :assurance   # what the log says is worth a second look

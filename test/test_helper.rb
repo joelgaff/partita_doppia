@@ -81,3 +81,4 @@ end
 class ActionDispatch::IntegrationTest
   include LaunchpadSession
 end
+require_relative "support/api_test_case"

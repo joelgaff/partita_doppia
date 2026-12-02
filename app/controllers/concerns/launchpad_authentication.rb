@@ -11,7 +11,7 @@ module LaunchpadAuthentication
   def require_launchpad_authentication
     claims = Ee::Jwt.decode(cookies[Ee::Jwt::COOKIE_NAME])
     return redirect_to_launchpad if claims.nil?
-    return render_no_access unless claims["apps"].to_a.intersect?(APP_KEYS)
+    return render_no_access(claims) unless claims["apps"].to_a.intersect?(APP_KEYS)
 
     Current.user = sync_user(claims)
   end
@@ -34,7 +34,10 @@ module LaunchpadAuthentication
     redirect_to "#{launchpad_base_url}/token?return_to=#{return_to}", allow_other_host: true
   end
 
-  def render_no_access
+  # The hub says this person no longer has this app: their API tokens end here
+  # too, since the hub has no other way to tell us.
+  def render_no_access(claims = {})
+    User.find_by(launchpad_public_id: claims["sub"])&.api_tokens&.live&.each(&:revoke!) if claims["sub"].present?
     render "shared/no_access", status: :forbidden
   end
 

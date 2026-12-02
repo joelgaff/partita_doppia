@@ -6,7 +6,7 @@ class AuditEvent < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true   # nil once the record is gone; subject_label still names it
 
   KINDS = { "Document" => "Documents", "Payment" => "Payments", "Contact" => "Contacts", "BankAccount" => "Bank accounts",
-            "Plutus::Account" => "Accounts", "OrganizationSettings" => "Settings", "User" => "People", "Import" => "Imports" }.freeze
+            "Plutus::Account" => "Accounts", "OrganizationSettings" => "Settings", "User" => "People", "Import" => "Imports", "ApiToken" => "API tokens" }.freeze
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
 
@@ -16,6 +16,7 @@ class AuditEvent < ApplicationRecord
   def self.record!(organization:, action:, subject: nil, subject_type: nil, subject_id: nil, subject_label: nil, changed_fields: {}, settled: false)
     user = Current.user if Current.user&.organization_id == organization.id
     label = user && (user.name.present? ? "#{user.name} (#{user.email_address})" : user.email_address)
+    label = "#{label} via API token #{Current.api_token.name}" if label && Current.api_token
     create!(organization: organization, user: user, actor_label: label,
             subject_type: subject_type || subject.class.base_class.name, subject_id: subject_id || subject&.id,
             subject_label: (subject_label || subject.try(:name)).to_s.truncate(120), action: action, changed_fields: changed_fields, settled: settled)

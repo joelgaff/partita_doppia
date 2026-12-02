@@ -2,6 +2,9 @@
 # (each pointing back here) and by at most one document created or chosen for
 # it. Status flips to matched when the allocations cover the amount.
 class BankTransaction < ApplicationRecord
+  include Searchable
+  searchable_by :payee, :description, :reference
+
   STATUSES = %w[unmatched matched ignored].freeze
 
   belongs_to :organization
