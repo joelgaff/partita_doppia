@@ -133,7 +133,7 @@ module Reports
     end
 
     def lead_columns
-      [ (Table::Column.new(label: "Code", type: :text) if options.show_codes), Table::Column.new(label: "Account", type: :text) ].compact
+      [ (Table::Column.text("Code") if options.show_codes), Table::Column.text("Account") ].compact
     end
 
     def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })

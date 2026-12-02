@@ -23,7 +23,7 @@ module Reports
       totals = sides(period).values.transpose.map(&:sum).presence || [ BigDecimal("0"), BigDecimal("0") ]
       Table.new(title: title, subtitle: heading, rows: rows + [ Table::Row.new(kind: :total, cells: lead(nil, "Totals") + [ nil, *totals, nil, nil ]) ],
                 columns: lead_columns + [ [ "Opening", nil ], [ "Debit", columns.first ], [ "Credit", columns.first ], [ "Net movement", columns.first ], [ "Closing", nil ] ]
-                         .map { |label, source| Table::Column.new(label: label, type: :money, source: source) })
+                         .map { |label, source| Table::Column.money(label, source: source) })
     end
 
     private

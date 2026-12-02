@@ -24,8 +24,8 @@ module Reports
       end
       rows = [ Table::Row.new(kind: :note, cells: [ nil, "Nothing with #{contact.name} in these dates.", nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Transaction", type: :text, source: :record),
-                           Table::Column.new(label: "Reference", type: :text), Table::Column.new(label: "Amount", type: :money) ])
+                columns: [ Table::Column.text("Date"), Table::Column.link("Transaction"),
+                           Table::Column.text("Reference"), Table::Column.money("Amount") ])
     end
 
     private

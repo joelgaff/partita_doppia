@@ -53,10 +53,10 @@ module Reports
 
     def to_table
       Table.new(title: title, subtitle: subtitle,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Source", type: :text),
-                           Table::Column.new(label: "Description", type: :text, source: :record), Table::Column.new(label: "Reference", type: :text),
-                           Table::Column.new(label: "Contact", type: :text), Table::Column.new(label: "Debit", type: :money),
-                           Table::Column.new(label: "Credit", type: :money), Table::Column.new(label: "Balance", type: :money) ],
+                columns: [ Table::Column.text("Date"), Table::Column.text("Source"),
+                           Table::Column.link("Description"), Table::Column.text("Reference"),
+                           Table::Column.text("Contact"), Table::Column.money("Debit"),
+                           Table::Column.money("Credit"), Table::Column.money("Balance") ],
                 rows: blocks.flat_map { |block| block_rows(block, heading: blocks.many? || !@asked.one?) })
     end
 

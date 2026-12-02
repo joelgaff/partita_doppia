@@ -22,7 +22,7 @@ module Reports
       totals = (1..3).map { |i| rows.sum(BigDecimal("0")) { |r| r[i] } }
       Table.new(title: title, subtitle: heading,
                 rows: rows.map { |cells| Table::Row.new(kind: :row, cells: cells) } + [ Table::Row.new(kind: :total, cells: [ "Totals", *totals ]) ],
-                columns: [ Table::Column.new(label: "Contact", type: :text) ] + %w[Income Expenses Net].map { |l| Table::Column.new(label: l, type: :money) })
+                columns: [ Table::Column.text("Contact") ] + %w[Income Expenses Net].map { |l| Table::Column.money(l) })
     end
   end
 end

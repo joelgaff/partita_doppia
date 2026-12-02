@@ -52,9 +52,9 @@ module Reports
       end
       sums = [ counted.sum(BigDecimal("0"), &:total), counted.sum(BigDecimal("0"), &:paid_amount) ]
       Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.new(kind: :total, cells: [ "Totals", nil, nil, nil, nil, nil, *sums, sums.first - sums.last ]) ],
-                columns: [ Table::Column.new(label: KINDS[kind], type: :text, source: :record) ] +
-                         %w[Contact Date Due Reference Status].map { |l| Table::Column.new(label: l, type: :text) } +
-                         %w[Total Paid Outstanding].map { |l| Table::Column.new(label: l, type: :money) })
+                columns: [ Table::Column.link(KINDS[kind]) ] +
+                         %w[Contact Date Due Reference Status].map { |l| Table::Column.text(l) } +
+                         %w[Total Paid Outstanding].map { |l| Table::Column.money(l) })
     end
 
     def detail_table
@@ -69,10 +69,10 @@ module Reports
       lines = counted.flat_map(&:line_items)
       Table.new(title: title, subtitle: subtitle,
                 rows: rows + [ Table::Row.new(kind: :total, cells: [ "Totals" ] + Array.new(8) + [ lines.sum(BigDecimal("0"), &:tax_total), lines.sum(BigDecimal("0"), &:gross) ]) ],
-                columns: [ Table::Column.new(label: KINDS[kind], type: :text, source: :record) ] +
-                         %w[Contact Date Description Quantity].map { |l| Table::Column.new(label: l, type: :text) } + [ Table::Column.new(label: "Unit price", type: :money) ] +
-                         [ "Account", "Tax rate", "Tracking" ].map { |l| Table::Column.new(label: l, type: :text) } +
-                         %w[Tax Amount].map { |l| Table::Column.new(label: l, type: :money) })
+                columns: [ Table::Column.link(KINDS[kind]) ] +
+                         %w[Contact Date Description Quantity].map { |l| Table::Column.text(l) } + [ Table::Column.money("Unit price") ] +
+                         [ "Account", "Tax rate", "Tracking" ].map { |l| Table::Column.text(l) } +
+                         %w[Tax Amount].map { |l| Table::Column.money(l) })
     end
   end
 end

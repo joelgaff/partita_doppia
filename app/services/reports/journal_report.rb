@@ -30,9 +30,9 @@ module Reports
       legs = entries.flat_map(&:legs)
       Table.new(title: title, subtitle: subtitle,
                 rows: rows + [ Table::Row.new(kind: :total, cells: [ nil, nil, nil, "Totals", legs.sum(BigDecimal("0"), &:debit), legs.sum(BigDecimal("0"), &:credit) ]) ],
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Source", type: :text),
-                           Table::Column.new(label: "Description", type: :text, source: :record), Table::Column.new(label: "Account", type: :text),
-                           Table::Column.new(label: "Debit", type: :money), Table::Column.new(label: "Credit", type: :money) ])
+                columns: [ Table::Column.text("Date"), Table::Column.text("Source"),
+                           Table::Column.link("Description"), Table::Column.text("Account"),
+                           Table::Column.money("Debit"), Table::Column.money("Credit") ])
     end
 
     private

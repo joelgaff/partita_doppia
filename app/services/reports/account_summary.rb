@@ -24,8 +24,8 @@ module Reports
       end
       sums = [ 2, 3, 4 ].map { |i| rows.sum(BigDecimal("0")) { |r| r.cells[i] } }
       Table.new(title: title, subtitle: subtitle, rows: rows + [ Table::Row.new(kind: :total, cells: [ "Total", nil, *sums, nil ]) ],
-                columns: [ Table::Column.new(label: "Month", type: :text) ] +
-                         [ "Opening", "Debit", "Credit", "Net movement", "Closing" ].map { |label| Table::Column.new(label: label, type: :money) })
+                columns: [ Table::Column.text("Month") ] +
+                         [ "Opening", "Debit", "Credit", "Net movement", "Closing" ].map { |label| Table::Column.money(label) })
     end
 
     private

@@ -72,8 +72,8 @@ module Reports
 
     def summary_table
       Table.new(title: title, subtitle: subtitle,
-                columns: [ Table::Column.new(label: party_label, type: :text), *buckets.map { |b| Table::Column.new(label: b, type: :money) },
-                           Table::Column.new(label: "Total", type: :money) ],
+                columns: [ Table::Column.text(party_label), *buckets.map { |b| Table::Column.money(b) },
+                           Table::Column.money("Total") ],
                 rows: rows.map { |r| Table::Row.new(kind: :row, cells: [ r.contact_name, *buckets.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
                       [ Table::Row.new(kind: :total, cells: [ "Totals", *buckets.map { |b| totals_by_bucket[b] }, grand_total ]) ])
     end
@@ -87,10 +87,10 @@ module Reports
           Table::Row.new(kind: :subtotal, cells: [ "Total #{row.contact_name}", nil, nil, nil, row.entries.sum(&:total), row.entries.sum(&:paid), row.total, nil ]) ]
       end
       Table.new(title: "#{title}, detail", subtitle: subtitle,
-                columns: [ Table::Column.new(label: document_label, type: :text, source: :record), Table::Column.new(label: "Date", type: :text),
-                           Table::Column.new(label: "Due", type: :text), Table::Column.new(label: "Reference", type: :text),
-                           Table::Column.new(label: "Total", type: :money), Table::Column.new(label: "Paid", type: :money),
-                           Table::Column.new(label: "Outstanding", type: :money), Table::Column.new(label: "Age", type: :text) ],
+                columns: [ Table::Column.link(document_label), Table::Column.text("Date"),
+                           Table::Column.text("Due"), Table::Column.text("Reference"),
+                           Table::Column.money("Total"), Table::Column.money("Paid"),
+                           Table::Column.money("Outstanding"), Table::Column.text("Age") ],
                 rows: body + [ Table::Row.new(kind: :total, cells: [ "Totals", nil, nil, nil, entries.sum(BigDecimal("0"), &:total), entries.sum(BigDecimal("0"), &:paid), grand_total, nil ]) ])
     end
   end

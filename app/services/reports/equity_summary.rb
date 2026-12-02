@@ -21,7 +21,7 @@ module Reports
       total  = (0..2).map { |i| all.sum(BigDecimal("0")) { |r| r.cells[-3 + i] } }
       Table.new(title: title, subtitle: heading, rows: all + [ Table::Row.new(kind: :total, cells: lead(nil, "Total equity") + total) ],
                 columns: lead_columns + [ [ "Opening", nil ], [ "Movement", columns.first ], [ "Closing", nil ] ]
-                         .map { |label, source| Table::Column.new(label: label, type: :money, source: source) })
+                         .map { |label, source| Table::Column.money(label, source: source) })
     end
 
     private

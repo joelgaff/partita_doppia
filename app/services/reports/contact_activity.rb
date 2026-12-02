@@ -34,9 +34,9 @@ module Reports
       end
       Table.new(title: title, subtitle: subtitle,
                 rows: rows + [ Table::Row.new(kind: :total, cells: [ nil, nil, "Total owing", nil, nil, blocks.sum(BigDecimal("0"), &:closing) ]) ],
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Type", type: :text),
-                           Table::Column.new(label: "Transaction", type: :text, source: :record), Table::Column.new(label: "Reference", type: :text),
-                           Table::Column.new(label: "Amount", type: :money), Table::Column.new(label: "Balance", type: :money) ])
+                columns: [ Table::Column.text("Date"), Table::Column.text("Type"),
+                           Table::Column.link("Transaction"), Table::Column.text("Reference"),
+                           Table::Column.money("Amount"), Table::Column.money("Balance") ])
     end
 
     private

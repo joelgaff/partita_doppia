@@ -39,9 +39,9 @@ module Reports
       end
       rows = [ Table::Row.new(kind: :note, cells: [ nil, nil, "Nothing unusual in these twelve months.", nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Account", type: :text),
-                           Table::Column.new(label: "Description", type: :text, source: :record),
-                           Table::Column.new(label: "Amount", type: :money), Table::Column.new(label: "Why", type: :text) ])
+                columns: [ Table::Column.text("Date"), Table::Column.text("Account"),
+                           Table::Column.link("Description"),
+                           Table::Column.money("Amount"), Table::Column.text("Why") ])
     end
 
     private

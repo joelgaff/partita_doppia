@@ -28,7 +28,12 @@ module Reports
     # `type` says how a cell reads (:text, :money, :percent); `source` is the
     # report column behind a money column, for the link to its transactions,
     # or :record on the text column that links to the row's record.
-    Column = Struct.new(:label, :type, :source, keyword_init: true)
+    Column = Struct.new(:label, :type, :source, keyword_init: true) do
+      def self.text(label)                 = new(label: label, type: :text)
+      def self.link(label)                 = new(label: label, type: :text, source: :record)   # opens the row's record
+      def self.money(label, source: nil)   = new(label: label, type: :money, source: source)
+      def self.percent(label, source: nil) = new(label: label, type: :percent, source: source)
+    end
 
     # `kind` is :section (a heading), :row, :subtotal, :total or :note.
     # `account` is the account a row is about, when there is one; `record` is
