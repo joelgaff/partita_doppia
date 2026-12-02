@@ -190,6 +190,21 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ "Code", "Account", "North", "South", "Unassigned", "Total" ], CSV.parse(response.body).first
   end
 
+  test "every report answers PDF, linked from the page with its settings" do
+    get reports_profit_and_loss_path(march.merge(compare_count: "1"))
+    assert_select "a[href=?][data-turbo=false]", reports_profit_and_loss_path("compare_count" => "1", "from" => "2026-03-01", "to" => "2026-03-31", format: :pdf), text: "PDF"
+
+    [ reports_profit_and_loss_path(format: :pdf), reports_balance_sheet_path(format: :pdf), reports_trial_balance_path(format: :pdf),
+      reports_general_ledger_path(format: :pdf, account_id: @sales.id), reports_accounts_receivable_aging_path(format: :pdf),
+      reports_accounts_payable_aging_path(format: :pdf), reports_profit_and_loss_by_tracking_path(format: :pdf) ].each do |path|
+      get path
+      assert_response :success, path
+      assert_equal "application/pdf", response.media_type, path
+      assert response.body.start_with?("%PDF-"), path
+      assert_match(/\Ainline; filename=".+\.pdf"/, response.headers["Content-Disposition"])
+    end
+  end
+
   test "every report page has a title and takes a preset" do
     { reports_trial_balance_path => "Trial balance", reports_balance_sheet_path => "Balance sheet",
       reports_general_ledger_path => "General ledger", reports_accounts_receivable_aging_path => "Receivables aging",

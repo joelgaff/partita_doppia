@@ -18,6 +18,10 @@ class Reports::BaseController < ApplicationController
         export = Reports::CsvExport.new(report.to_table)
         send_data export.to_csv, filename: export.filename, type: "text/csv", disposition: "attachment"
       end
+      format.pdf do
+        export = Reports::PdfExport.new(report.to_table, organization_name: Current.organization.name, decimals: @options.decimals)
+        send_data export.render, filename: export.filename, type: "application/pdf", disposition: "inline"
+      end
     end
   end
 end

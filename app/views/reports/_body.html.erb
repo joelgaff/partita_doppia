@@ -15,5 +15,6 @@
   <div class="report-foot">
     <span class="muted">Export</span>
     <%= link_to "CSV", report_path_with(options, format: :csv), class: "btn btn-secondary", data: { turbo: false } %>
+    <%= link_to "PDF", report_path_with(options, format: :pdf), class: "btn btn-secondary", data: { turbo: false }, target: "_blank", rel: "noopener" %>
   </div>
 <% end %>
