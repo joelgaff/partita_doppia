@@ -13,7 +13,7 @@ class Payment < ApplicationRecord
   def lock_dated_on     = paid_on
   def lock_dated_on_was = paid_on_in_database
 
-  validates :amount, numericality: { greater_than: 0 }
+  validates :amount, numericality: { greater_than: 0, less_than: MoneyText::CEILING }
   validates :paid_on, presence: true
   validate  :document_takes_payments
   validate  :document_belongs_to_org
@@ -45,6 +45,7 @@ class Payment < ApplicationRecord
   def document_takes_payments
     return if document.nil?
     errors.add(:document, "is a draft; approve it first") if document.draft?
+    errors.add(:document, "is voided") if document.voided?
     return if document.settleable?
     errors.add(:document, "cannot take payments")
   end

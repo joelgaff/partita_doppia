@@ -3,6 +3,9 @@
 class TrackingCategory < ApplicationRecord
   MAX_ACTIVE = 2
 
+  include Auditable
+  audited organization: ->(c) { c.organization }, label: ->(c) { c.name }, only: %w[name active]
+
   belongs_to :organization
   has_many :options, -> { order(:position, :name) }, class_name: "TrackingOption", inverse_of: :tracking_category, dependent: :destroy
   has_many :selections, class_name: "TrackingSelection", dependent: :destroy

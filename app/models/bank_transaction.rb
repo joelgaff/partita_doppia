@@ -5,6 +5,12 @@ class BankTransaction < ApplicationRecord
   include Searchable
   searchable_by :payee, :description, :reference
 
+  # A line set aside or brought back is in the history; matching one is in the history of what it was matched to.
+  after_update do
+    next unless saved_change_to_status? && "ignored".in?(saved_change_to_status)
+    AuditEvent.record!(organization: organization, subject: self, subject_label: "#{posted_on} #{display_payee}".strip, action: "updated", changed_fields: saved_changes.slice("status"))
+  end
+
   STATUSES = %w[unmatched matched ignored].freeze
 
   belongs_to :organization

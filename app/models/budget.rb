@@ -2,6 +2,9 @@
 # Budget Manager). An organisation may keep several; one may be for a single
 # tracking option, a budget for one event.
 class Budget < ApplicationRecord
+  include Auditable
+  audited organization: ->(b) { b.organization }, label: ->(b) { b.name }, only: %w[name tracking_option_id]
+
   belongs_to :organization
   belongs_to :tracking_option, optional: true
   has_many :lines, class_name: "BudgetLine", dependent: :delete_all, inverse_of: :budget

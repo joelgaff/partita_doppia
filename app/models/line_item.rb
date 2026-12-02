@@ -11,8 +11,8 @@ class LineItem < ApplicationRecord
   belongs_to :rebills, class_name: "Document", foreign_key: :rebills_document_id, optional: true, inverse_of: :rebilling_lines   # the billable cost this invoice line picks up
 
   validates :description, presence: true, allow_blank: true   # empty OK, just no nil
-  validates :quantity,    numericality: { greater_than: 0 }
-  validates :unit_amount, numericality: true
+  validates :quantity,    numericality: { greater_than: 0, less_than: MoneyText::CEILING }
+  validates :unit_amount, numericality: { greater_than: -MoneyText::CEILING, less_than: MoneyText::CEILING }
 
   validate :rebills_a_billable_cost, if: :rebills
 

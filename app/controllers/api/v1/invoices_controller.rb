@@ -8,7 +8,7 @@ class Api::V1::InvoicesController < Api::V1::SettleableDocumentsController
   # Email it to the customer with the PDF attached, as the invoice page does.
   def send_email
     @document = documents.find(params[:id])
-    given = fields(:email, :to, :subject, :body, :copy_to)   # `to` is read as sent: one address, several, or a list
+    given = fields(:email, :subject, :body, :copy_to, either: %i[to])   # `to` is one address, several with commas, or a list
     refuse "is a draft; approve it before emailing" if @document.draft?
     to = addresses(request.request_parameters["to"] || request.request_parameters.dig("email", "to"), :to) or return
     copy_to = given[:copy_to].to_s.strip.presence

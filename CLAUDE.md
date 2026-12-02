@@ -315,6 +315,13 @@
   /invoices/:id/send_email|mark_sent|mark_unsent`, `POST /statements` (emails one), and find and recode
   (`GET /recodings` finds lines and their keys, `POST /recodings` applies to the `line_keys` named).
   Anything that sends email is `slows_sending` (30 an hour a token). Share links are not in the API.
+- What the review of the writes changed, and must stay: a voided document takes no payment and no
+  statement line (`Payment`, `MatchDocument`); every amount is under `MoneyText::CEILING`; `fields` checks
+  shape as well as names (`well_formed!`: one value a field, lists only where declared, a real date in
+  anything named like one, at most `MAX_ROWS` nested records); an `Idempotency-Key` is claimed before the
+  work and freed if it fails; email is capped by person and at `MAX_RECIPIENTS`; bank rules, tax rates,
+  tracking categories, budgets, recurring invoices and a statement line set aside are `audited`.
+  `test/controllers/api/v1/write_hardening_test.rb`.
 - Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
   `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
   `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.

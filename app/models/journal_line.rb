@@ -9,8 +9,8 @@ class JournalLine < ApplicationRecord
   belongs_to :account, class_name: "Plutus::Account"
   scoped_to_organization :account, organization: ->(l) { l.journal_entry&.document&.organization }
 
-  validates :debit_amount,  numericality: { greater_than_or_equal_to: 0 }
-  validates :credit_amount, numericality: { greater_than_or_equal_to: 0 }
+  validates :debit_amount,  numericality: { greater_than_or_equal_to: 0, less_than: MoneyText::CEILING }
+  validates :credit_amount, numericality: { greater_than_or_equal_to: 0, less_than: MoneyText::CEILING }
   validate  :one_side_only
 
   scope :ordered, -> { order(:position, :id) }

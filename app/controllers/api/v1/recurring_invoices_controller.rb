@@ -1,5 +1,7 @@
 class Api::V1::RecurringInvoicesController < Api::V1::BaseController
   FIELDS = %i[contact_id client_name net_days frequency interval next_run_on end_on active email_on_generate approve_on_generate].freeze
+  slows_sending only: :run   # a recurring invoice may email what it makes
+
   LINES  = [ :id, :description, :quantity, :unit_amount, :account_id, :tax_rate_id, { tracking_option_ids: [] } ].freeze
 
   def index
