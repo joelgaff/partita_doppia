@@ -105,7 +105,7 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 | 02 | [Profit and loss, full](02_PROFIT_AND_LOSS.md) | Income Statement: sections, gross profit, monthly columns, % of income, custom reports | M | ☑ built (Xero acceptance check outstanding, see `BACKLOG.md`) |
 | 03 | [Cash basis](03_CASH_BASIS.md) | "Accounting basis: Cash" on every P&L-type report | L | ☑ built (Xero acceptance check outstanding, see `BACKLOG.md`) |
 | 04 | [Budgets](04_BUDGETS.md) | Budget Manager, Budget Summary, Budget Variance | M | ☑ built (import layout unchecked against a real export, see `BACKLOG.md`) |
-| 05 | [Ledger reports](05_LEDGER_REPORTS.md) | Account Transactions, Account Summary, GL Summary, GL Detail, Journal Report, Trial Balance by date range, Owner's Equity Summary, GL Exceptions | M | ☐ |
+| 05 | [Ledger reports](05_LEDGER_REPORTS.md) | Account Transactions, Account Summary, GL Summary, GL Detail, Journal Report, Trial Balance by date range, Owner's Equity Summary, GL Exceptions | M | ☑ built |
 | 06 | [Bank reports](06_BANK_REPORTS.md) | Bank Summary, Bank Reconciliation (summary/detail), Duplicate Statement Lines, Uncoded Statement Lines | M | ☐ |
 | 07 | [Cash flow reports](07_CASH_FLOW_REPORTS.md) | Cash Summary, Business Cash Flow Summary, Short-term cash flow projection | M | ☐ |
 | 08 | [Products and services](08_PRODUCTS_AND_SERVICES.md) | Item catalogue on invoice lines, Sales by Item | M | set aside |

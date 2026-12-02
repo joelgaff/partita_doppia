@@ -1,0 +1,7 @@
+<% content_for :title, "Owner's equity summary" %>
+<header class="page-header">
+  <h1>Owner's Equity Summary</h1>
+</header>
+
+<%= render "reports/toolbar", url: reports_equity_summary_path, report: @report, options: @options %>
+<%= render "reports/body", report: @report, options: @options %>

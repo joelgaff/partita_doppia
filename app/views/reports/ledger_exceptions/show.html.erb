@@ -1,0 +1,10 @@
+<% content_for :title, "General ledger exceptions" %>
+<header class="page-header">
+  <h1>General Ledger Exceptions</h1>
+</header>
+
+<%= render "reports/toolbar", url: reports_ledger_exceptions_path, report: @report, options: @options %>
+<% intro = capture do %>
+  <p class="muted" style="margin:0 0 12px;font-size:13px;">Lines on income and expense accounts that look unlike the rest of their account over the twelve months up to the date: an amount far above the usual, or a tax rate the account rarely carries. Something to look at, not something wrong.</p>
+<% end %>
+<%= render "reports/body", report: @report, options: @options, notice: intro %>

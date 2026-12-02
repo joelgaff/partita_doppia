@@ -95,7 +95,11 @@ module ApplicationHelper
                      "bank_feeds" => "Bank feed", "xero_connections" => "Xero",
                      "profit_and_losses" => "Profit and loss", "balance_sheets" => "Balance sheet", "trial_balances" => "Trial balance",
                      "general_ledgers" => "Account transactions", "accounts_receivable_agings" => "Receivables aging",
-                     "accounts_payable_agings" => "Payables aging", "profit_and_loss_by_trackings" => "Profit and loss by tracking" }.freeze
+                     "accounts_payable_agings" => "Payables aging", "profit_and_loss_by_trackings" => "Profit and loss by tracking",
+                     "general_ledger_summaries" => "General ledger summary", "account_summaries" => "Account summary",
+                     "journal_reports" => "Journal report", "equity_summaries" => "Owner's equity summary",
+                     "ledger_exceptions" => "General ledger exceptions", "budget_summaries" => "Budget summary",
+                     "budget_variances" => "Budget variance" }.freeze
   # What one of a section is called, where the plural's singular would mislead ("New journal").
   SECTION_NOUNS  = { "journal_entries" => "journal entry", "bank_transactions" => "bank line", "bank_accounts" => "bank account" }.freeze
 

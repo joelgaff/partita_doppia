@@ -12,6 +12,11 @@ class SavedReport < ApplicationRecord
     "general_ledger"              => { title: "Account transactions",        report: "Reports::GeneralLedger" },
     "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
     "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" },
+    "general_ledger_summary"      => { title: "General ledger summary",      report: "Reports::GeneralLedgerSummary" },
+    "account_summary"             => { title: "Account summary",             report: "Reports::AccountSummary" },
+    "journal_report"              => { title: "Journal report",              report: "Reports::JournalReport" },
+    "equity_summary"              => { title: "Owner's equity summary",      report: "Reports::EquitySummary" },
+    "ledger_exceptions"           => { title: "General ledger exceptions",   report: "Reports::LedgerExceptions" },
     "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
     "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
   }.freeze

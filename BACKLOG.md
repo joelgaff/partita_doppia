@@ -17,7 +17,10 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 
 ## Reports
 - [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
-- [ ] **Figures link to the general ledger.** They should open Account Transactions, filtered by the report's tracking, once that report exists (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Account transactions: grouping and columns.** One block an account only: no grouping by contact or tracking, and source, reference and contact always show. No contact filter on the toolbar.
+- [ ] **The all-accounts ledger is one page.** `account_id=all` draws every posting in the range at once; a long range on full books wants paging, or a streamed CSV.
+- [ ] **Owner's equity summary has no comparison columns.**
+- [ ] **Journal report's source isn't kept by a saved report.**
 - [ ] **Common formats and an average column.** Xero's one-click column presets ("Current and previous 3 months") and "Monthly average" are not built; the toolbar's settings reach the same columns by hand.
 - [ ] **Contact and account filters have no toolbar field.** `Reports::Options` and `Reports::LineSource` take `contact_id` and `account_ids`; no report offers them yet.
 - [ ] **Tax that can't be reclaimed, on a document with several accounts.** The ledger adds it to the first line's account; a tracking-filtered report adds it to each line's own. Totals agree, single accounts can differ.

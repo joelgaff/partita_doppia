@@ -1,0 +1,13 @@
+<% content_for :title, "Journal report" %>
+<header class="page-header">
+  <h1>Journal Report</h1>
+</header>
+
+<% picker = capture do %>
+  <div class="field">
+    <%= label_tag :source, "Source" %>
+    <%= select_tag :source, options_for_select([ [ "Every kind", "" ] ] + (@report.sources | [ @report.source ].compact), @report.source.to_s), data: { no_combobox: true } %>
+  </div>
+<% end %>
+<%= render "reports/toolbar", url: reports_journal_report_path, report: @report, options: @options, lead: picker %>
+<%= render "reports/body", report: @report, options: @options %>

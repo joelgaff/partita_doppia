@@ -36,8 +36,10 @@ that worked and own the rest.
 - **Tracking categories** the way Xero does them: up to two active categories,
   one option per category on any line, and a profit and loss broken out by
   option.
-- **Reports:** profit and loss, balance sheet, trial balance, general ledger,
-  receivables and payables aging, profit and loss by tracking category. Each
+- **Reports:** profit and loss, balance sheet, trial balance, account
+  transactions, general ledger summary, account summary, journal report,
+  owner's equity, ledger exceptions, receivables and payables aging, profit
+  and loss by tracking category. Each
   takes a named date range that follows your financial year, compares periods
   side by side or runs a column a month, exports to CSV and PDF, and can be
   saved under a name with its settings. The profit and loss and the balance

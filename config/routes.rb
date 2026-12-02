@@ -128,6 +128,11 @@ Rails.application.routes.draw do
     resource :trial_balance,               only: :show
     resource :general_ledger,              only: :show                    # Account transactions; the address is the old name
     get "account_transactions", to: "general_ledgers#show"
+    resource :general_ledger_summary,      only: :show
+    resource :account_summary,             only: :show
+    resource :journal_report,              only: :show
+    resource :equity_summary,              only: :show
+    resource :ledger_exceptions,           only: :show, controller: "ledger_exceptions"
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
     resource :budget_summary,              only: :show

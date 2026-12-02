@@ -1,0 +1,7 @@
+<% content_for :title, "General ledger summary" %>
+<header class="page-header">
+  <h1>General Ledger Summary</h1>
+</header>
+
+<%= render "reports/toolbar", url: reports_general_ledger_summary_path, report: @report, options: @options %>
+<%= render "reports/body", report: @report, options: @options %>

@@ -164,6 +164,15 @@
   the ledger, removes what invoices, bills and accrual-only journals posted, adds
   `CashBasisSource#settlement_balances`, and zeroes the control accounts into earnings. `documents:audit`
   lists journals cash basis will misread.
+- Ledger reports: `Reports::GeneralLedger` is Account transactions (the address is still
+  `/reports/general_ledger`): a block per account with opening balance, postings and closing balance; no
+  account named means all of them, and `account_id=all` asks for that on the page. A posting's source is
+  `Plutus::Entry#source_label` (`EntrySource`). A `Reports::Table::Row` may carry the `record` behind it, and
+  the text column whose `source` is `:record` links to it (`entry_path_for`). `BaseReport#sides(period)` is
+  debits and credits apart, `before(period)` everything earlier. On those sit `GeneralLedgerSummary`,
+  `AccountSummary` (one account by month), `TrialBalance` (as at a date, or opening/movement/closing given
+  a start), `EquitySummary`, `JournalReport` (entries with legs, `source:` narrows) and `LedgerExceptions`
+  (rules and thresholds listed at the top of the class).
 - Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
   (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
   sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid

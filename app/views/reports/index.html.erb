@@ -49,6 +49,31 @@
     <%= link_to "Open →", reports_accounts_payable_aging_path %>
   </article>
   <article class="kpi-card">
+    <div class="kpi-label">General Ledger Summary</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Each account's opening balance, debits, credits and closing balance.</p>
+    <%= link_to "Open →", reports_general_ledger_summary_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Account Summary</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">One account month by month.</p>
+    <%= link_to "Open →", reports_account_summary_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Journal Report</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Every ledger entry with what it debited and credited.</p>
+    <%= link_to "Open →", reports_journal_report_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Owner&#39;s Equity</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Equity accounts and earnings: opening, movement, closing.</p>
+    <%= link_to "Open →", reports_equity_summary_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Ledger Exceptions</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Lines that look unlike the rest of their account. A review aid.</p>
+    <%= link_to "Open →", reports_ledger_exceptions_path %>
+  </article>
+  <article class="kpi-card">
     <div class="kpi-label">Budgets</div>
     <p class="muted" style="margin:8px 0 12px;font-size:13px;">A figure for each account and month: enter them, import them from Xero, export them.</p>
     <%= link_to "Open →", reports_budgets_path %>
