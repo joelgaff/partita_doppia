@@ -48,7 +48,7 @@ module Reports
         found.map do |entry|
           legs = entry.debit_amounts.map { |a| Leg.new(account: a.account, debit: a.amount, credit: BigDecimal("0")) } +
                  entry.credit_amounts.map { |a| Leg.new(account: a.account, debit: BigDecimal("0"), credit: a.amount) }
-          Entry.new(number: entry.id, date: entry.date, source: entry.source_label, description: entry.description,
+          Entry.new(number: entry.id, date: entry.date, source: EntrySource.label_for(entry.commercial_document), description: entry.description,
                     record: entry.commercial_document, legs: legs)
         end
       end
