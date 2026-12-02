@@ -231,9 +231,17 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
 
     get reports_general_ledger_path(march.merge(account_id: @sales.id, format: :csv))
     rows = CSV.parse(response.body)
-    assert_equal [ "Date", "Description", "Debit", "Credit", "Balance" ], rows.first
-    assert_equal [ "2026-03-05", "1000.00", "1400.00" ], rows[2].values_at(0, 3, 4)   # February's 400 is the opening balance
-    assert_equal "Closing balance", rows.last[1]
+    assert_equal [ "Date", "Source", "Description", "Reference", "Contact", "Debit", "Credit", "Balance" ], rows.first
+    assert_equal [ "2026-03-05", "Invoice", "1000.00", "1400.00" ], rows[2].values_at(0, 1, 6, 7)   # February's 400 is the opening balance
+    assert_equal "Closing balance", rows.last[2]
+
+    get reports_general_ledger_path(march.merge(account_id: "all"))
+    assert_select "select[name=account_id] option[selected][value=all]"
+    assert_select "#{frame} tr.section td", text: "200 Sales"
+    assert_select "#{frame} tr.section td", text: "400 Hosting"
+    assert_select "#{frame} a[href=?]", reports_general_ledger_path(account_id: "all", from: "2026-03-01", to: "2026-03-31", format: :csv), text: "CSV"
+    get "/reports/account_transactions", params: march.merge(account_id: @sales.id)
+    assert_select "#{frame} .report-head", text: /200 Sales/
   end
 
   test "the agings are on the shared page and export" do
@@ -297,7 +305,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
 
   test "every report page has a title and takes a preset" do
     { reports_trial_balance_path => "Trial balance", reports_balance_sheet_path => "Balance sheet",
-      reports_general_ledger_path => "General ledger", reports_accounts_receivable_aging_path => "Receivables aging",
+      reports_general_ledger_path => "Account transactions", reports_accounts_receivable_aging_path => "Receivables aging",
       reports_accounts_payable_aging_path => "Payables aging",
       reports_profit_and_loss_by_tracking_path => "Profit and loss by tracking" }.each do |path, title|
       get path, params: { preset: "last_month" }

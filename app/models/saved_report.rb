@@ -9,7 +9,7 @@ class SavedReport < ApplicationRecord
     "profit_and_loss_by_tracking" => { title: "Profit and loss by tracking", report: "Reports::ProfitAndLossByTracking" },
     "balance_sheet"               => { title: "Balance sheet",               report: "Reports::BalanceSheet" },
     "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
-    "general_ledger"              => { title: "General ledger",              report: "Reports::GeneralLedger" },
+    "general_ledger"              => { title: "Account transactions",        report: "Reports::GeneralLedger" },
     "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
     "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" },
     "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
@@ -54,7 +54,7 @@ class SavedReport < ApplicationRecord
   # page is about.
   def self.clean_options(report_type, given)
     given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
-    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A\d+\z/) }
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A(\d+|all)\z/) }
     report_options(report_type, given).to_query.merge(subjects)
   end
 

@@ -126,7 +126,8 @@ Rails.application.routes.draw do
     resource :profit_and_loss_by_tracking, only: :show
     resource :balance_sheet,               only: :show
     resource :trial_balance,               only: :show
-    resource :general_ledger,              only: :show
+    resource :general_ledger,              only: :show                    # Account transactions; the address is the old name
+    get "account_transactions", to: "general_ledgers#show"
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
     resource :budget_summary,              only: :show

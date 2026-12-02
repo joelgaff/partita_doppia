@@ -16,7 +16,10 @@ module ReportsHelper
     case column.type
     when :money   then report_amount(cell, account: row.account, column: column.source, options: options)
     when :percent then cell.nil? ? "" : "#{number_with_precision(cell, precision: 1)}%"
-    else cell.is_a?(Date) ? cell.strftime("%b %-d, %Y") : cell
+    else
+      text = cell.is_a?(Date) ? cell.strftime("%b %-d, %Y") : cell
+      path = column.source == :record && row.record && entry_path_for(row.record)
+      path ? link_to(text, path, data: { turbo_frame: "_top" }) : text
     end
   end
 

@@ -43,12 +43,11 @@ class Reports::TablesTest < ActiveSupport::TestCase
 
   test "general ledger: opening balance, a row per posting, closing balance" do
     table = Reports::GeneralLedger.new(organization: @org, account: @ar, options: options(from: "2026-03-10", to: "2026-03-31")).to_table
-    assert_equal "General ledger", table.title
+    assert_equal "Account transactions", table.title
     assert_equal "120 AR · Mar 10 – Mar 31, 2026", table.subtitle
-    assert_equal [ "Date", "Description", "Debit", "Credit", "Balance" ], table.columns.map(&:label)
     assert_equal [ [ :note, "Opening balance", 1000 ], [ :row, nil, 600 ], [ :row, nil, 850 ], [ :total, "Closing balance", 850 ] ],
-                 table.rows.map { |r| [ r.kind, (r.cells[1] unless r.kind == :row), r.cells.last.to_i ] }
-    assert_equal [ Date.new(2026, 3, 15), nil, BigDecimal("400") ], table.rows[1].cells.values_at(0, 2, 3)
+                 table.rows.map { |r| [ r.kind, (r.cells[2] unless r.kind == :row), r.cells.last.to_i ] }
+    assert_equal [ Date.new(2026, 3, 15), "Payment", nil, BigDecimal("400") ], table.rows[1].cells.values_at(0, 1, 5, 6)
   end
 
   test "agings: a row per contact, a column per bucket, totals" do

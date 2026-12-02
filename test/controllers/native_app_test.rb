@@ -81,7 +81,7 @@ class NativeAppTest < ActionDispatch::IntegrationTest
     { invoices_path => "Invoices", invoice_path(inv) => inv.label, new_invoice_path => "New invoice",
       bank_transactions_path => "Reconcile", root_path => "Home", menu_path => "More", settings_path => "Settings",
       "/reports/profit_and_loss" => "Profit and loss", "/reports/balance_sheet" => "Balance sheet", "/reports/trial_balance" => "Trial balance",
-      "/reports/general_ledger" => "General ledger", "/reports/accounts_receivable_aging" => "Receivables aging",
+      "/reports/general_ledger" => "Account transactions", "/reports/accounts_receivable_aging" => "Receivables aging",
       "/reports/accounts_payable_aging" => "Payables aging", "/journal_entries/new" => "New journal entry",
       "/recurring_invoices/new" => "New recurring invoice", "/settings/bank_feed" => "Bank feed", "/settings/xero" => "Xero" }.each do |path, title|
       get path, headers: { "User-Agent" => NATIVE_UA }

@@ -30,11 +30,11 @@ class AccountLedgerLinksTest < ActionDispatch::IntegrationTest
     invoice.payments.create!(organization: @org, amount: 100, paid_on: Date.current, bank_account: @bank)
 
     get reports_general_ledger_path(account_id: @rent.id)
-    assert_select "table.data-table tbody tr", 1
+    assert_select "table.data-table tbody tr:not(.detail):not(.grand-total)", 1
     assert_select "table.data-table tbody a[href=?]", expense_path(expense)
 
     get reports_general_ledger_path(account_id: @ar.id)
-    assert_select "table.data-table tbody tr", 2
+    assert_select "table.data-table tbody tr:not(.detail):not(.grand-total)", 2
     assert_select "table.data-table tbody a[href=?]", invoice_path(invoice), count: 2
   end
 

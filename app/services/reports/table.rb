@@ -26,11 +26,13 @@ module Reports
 
   class Table
     # `type` says how a cell reads (:text, :money, :percent); `source` is the
-    # report column behind a money column, for the link to its transactions.
+    # report column behind a money column, for the link to its transactions,
+    # or :record on the text column that links to the row's record.
     Column = Struct.new(:label, :type, :source, keyword_init: true)
 
     # `kind` is :section (a heading), :row, :subtotal, :total or :note.
-    # `account` is the account a row is about, when there is one.
-    Row = Struct.new(:kind, :cells, :account, keyword_init: true)
+    # `account` is the account a row is about, when there is one; `record` is
+    # the document or payment behind a row that is one transaction.
+    Row = Struct.new(:kind, :cells, :account, :record, keyword_init: true)
   end
 end

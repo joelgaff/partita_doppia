@@ -94,7 +94,7 @@ module ApplicationHelper
                      "menu" => "More", "bank_accounts" => "Banking", "sessions" => "Sign in", "setups" => "Set up",
                      "bank_feeds" => "Bank feed", "xero_connections" => "Xero",
                      "profit_and_losses" => "Profit and loss", "balance_sheets" => "Balance sheet", "trial_balances" => "Trial balance",
-                     "general_ledgers" => "General ledger", "accounts_receivable_agings" => "Receivables aging",
+                     "general_ledgers" => "Account transactions", "accounts_receivable_agings" => "Receivables aging",
                      "accounts_payable_agings" => "Payables aging", "profit_and_loss_by_trackings" => "Profit and loss by tracking" }.freeze
   # What one of a section is called, where the plural's singular would mislead ("New journal").
   SECTION_NOUNS  = { "journal_entries" => "journal entry", "bank_transactions" => "bank line", "bank_accounts" => "bank account" }.freeze
