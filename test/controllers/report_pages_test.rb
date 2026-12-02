@@ -45,6 +45,29 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the P&L switches between accrual and cash basis, and says which it is on" do
+    @org.documents.invoices.find_by!(date: Date.new(2026, 2, 10)).payments.create!(organization: @org, amount: 150, paid_on: Date.new(2026, 3, 9), bank_account: @bank)
+
+    get reports_profit_and_loss_path(march)
+    assert_select "form.report-toolbar select[name=basis]" do
+      assert_select "option[value=accrual][selected]", text: "Accrual"
+      assert_select "option[value=cash]", text: "Cash"
+    end
+    assert_select "#{frame} .report-head", text: /Accrual basis/
+    assert_select "#{frame} tr.grand-total td", text: "$699.50"
+
+    get reports_profit_and_loss_path(march.merge(basis: "cash"))
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+    assert_select "#{frame} tr.grand-total td", text: "-$150.50"
+    assert_select "#{frame} a[href*='basis=cash']", text: "CSV"
+    assert_select "#{frame} a[href*=general_ledger]", false, "the ledger is accrual: a cash figure wouldn't add up to what it lists"
+
+    get reports_profit_and_loss_path(march.merge(basis: "cash", format: :csv))
+    assert_match(/profit-and-loss-mar-2026-cash-basis\.csv/, response.headers["Content-Disposition"])
+    assert_equal "-150.50", CSV.parse(response.body).last.last
+  end
+
   test "the report body carries a header block and the table" do
     get reports_profit_and_loss_path(march)
     assert_select frame do
@@ -140,7 +163,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     get reports_profit_and_loss_path(march.merge(compare_count: "1", format: :csv))
     assert_response :success
     assert_equal "text/csv", response.media_type
-    assert_match(/attachment; filename="profit-and-loss-mar-2026\.csv"/, response.headers["Content-Disposition"])
+    assert_match(/attachment; filename="profit-and-loss-mar-2026-accrual-basis\.csv"/, response.headers["Content-Disposition"])
     rows = CSV.parse(response.body)
     assert_equal [ "Code", "Account", "Mar 2026", "Feb 2026", "Variance" ], rows.first
     assert_equal [ "200", "Sales", "1000.00", "400.00", "600.00" ], rows.find { |r| r[1] == "Sales" }

@@ -5,7 +5,7 @@
   <div class="report-head" data-from="<%= options.from&.iso8601 %>" data-to="<%= options.to&.iso8601 %>">
     <h2><%= table.title %></h2>
     <div class="muted"><%= Current.organization.name %><% if saved_report %> · <%= saved_report.kind %><% end %></div>
-    <div class="muted"><%= table.subtitle %><% if report.class.offers?(:basis) %> · <%= options.basis.capitalize %> basis<% end %></div>
+    <div class="muted"><%= table.subtitle %></div>
   </div>
 
   <%= local_assigns[:notice] %>

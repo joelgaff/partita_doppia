@@ -44,18 +44,29 @@ module Reports
     # The dates asked for: the whole range, however it is cut into columns.
     def subtitle = @given && !self.class.as_of? ? @given.period.label : period.label
 
+    # "Cash basis" or "Accrual basis", for a report that can be either.
+    def basis_label = self.class.offers?(:basis) ? "#{options.basis.capitalize} basis" : nil
+    # What goes under the title: the dates, then the basis.
+    def heading     = [ subtitle, basis_label ].compact.join(" · ")
+
     protected
 
     # { account_id => balance } for everything posted within the period, signed
     # the way the account reads (an expense grows with debits, revenue with
     # credits, a contra account the other way). One grouped query per period,
     # kept for the life of the report; accounts with nothing posted read zero.
-    # With a tracking or contact filter on, the figures come from the lines.
+    # With a tracking or contact filter on, the figures come from the lines;
+    # on cash basis they come from the lines as money moved (CashBasisSource).
     def balances(period)
-      (@balances ||= {})[period] ||= line_filtered? ? line_balances(period) : ledger_balances(period)
+      (@balances ||= {})[period] ||= if cash? then cash_balances(period)
+      elsif line_filtered? then line_balances(period)
+      else ledger_balances(period)
+      end
     end
 
     def line_filtered? = options.filtered_by_tracking? || options.contact_id.present?
+    def cash?          = self.class.offers?(:basis) && options.cash?
+    def cash_balances(period) = line_balances(period, CashBasisSource)
 
     # A column's figure, given a block that answers the amount for any period.
     # Period columns ask it once; the others are worked out from the columns
@@ -85,7 +96,7 @@ module Reports
     # ── Laying a statement out as a table ──
 
     def statement_table(rows)
-      Table.new(title: title, subtitle: subtitle, rows: rows, columns: lead_columns + columns.map { |c|
+      Table.new(title: title, subtitle: heading, rows: rows, columns: lead_columns + columns.map { |c|
         Table::Column.new(label: c.label, type: c.kind == :percent ? :percent : :money, source: c)
       })
     end
@@ -97,7 +108,8 @@ module Reports
     def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })
 
     def account_row(account)
-      Table::Row.new(kind: :row, account: account,
+      # The row's account is what links a figure to the ledger, and the ledger is accrual.
+      Table::Row.new(kind: :row, account: (account unless cash?),
                      cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| balances(p)[account.id] } })
     end
 
@@ -128,8 +140,8 @@ module Reports
       end
     end
 
-    def line_balances(period)
-      LineSource.new(organization: organization, period: period, tracking_option_ids: options.tracking_option_ids,
+    def line_balances(period, source = LineSource)
+      source.new(organization: organization, period: period, tracking_option_ids: options.tracking_option_ids,
                      contact_id: options.contact_id).balances
     end
   end

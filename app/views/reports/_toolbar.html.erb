@@ -34,6 +34,12 @@
       <%= f.select :split, options_for_select([ [ "One for the range", "" ] ] + Reports::Options::UNITS.map { |u| [ "One a #{u}", u ] }, options.split.to_s) %>
     </div>
   <% end %>
+  <% if offers.(:basis) %>
+    <div class="field">
+      <%= f.label :basis, "Basis" %>
+      <%= f.select :basis, options_for_select(Reports::Options::BASES.map { |b| [ b.capitalize, b ] }, options.basis), {}, data: { no_combobox: true } %>
+    </div>
+  <% end %>
   <% if offers.(:tracking) %>
     <% tracking_categories.each do |category| %>
       <div class="field">

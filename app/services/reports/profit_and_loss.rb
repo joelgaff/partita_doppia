@@ -6,7 +6,7 @@ module Reports
     Row     = Struct.new(:account, :amount, keyword_init: true)
     Section = Struct.new(:key, :name, :accounts, keyword_init: true)
 
-    def self.offers   = %i[compare split tracking zero_rows show_codes decimals percent_of_income total ytd]
+    def self.offers   = %i[compare split tracking basis zero_rows show_codes decimals percent_of_income total ytd]
     def self.sections = AccountSections::SECTIONS.values
 
     def title = "Profit and loss"

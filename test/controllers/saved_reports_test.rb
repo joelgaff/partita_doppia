@@ -119,7 +119,7 @@ class SavedReportsTest < ActionDispatch::IntegrationTest
   test "the exports of a saved report carry its name and layout" do
     report = saved(hidden_sections: [ "Expenses" ])
     get reports_profit_and_loss_path(report.run_params.merge(format: :csv))
-    assert_match(/march-review-mar-2026\.csv/, response.headers["Content-Disposition"])
+    assert_match(/march-review-mar-2026-accrual-basis\.csv/, response.headers["Content-Disposition"])
     assert_not_includes CSV.parse(response.body).map { |r| r[1] }, "Hosting"
   end
 
