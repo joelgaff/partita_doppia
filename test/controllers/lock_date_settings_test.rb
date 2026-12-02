@@ -50,4 +50,30 @@ class LockDateSettingsTest < ActionDispatch::IntegrationTest
     post document_payments_path(@old), params: { payment: { amount: 50, paid_on: "2026-03-20", bank_account_id: @bank.id } }
     assert_equal 0, @old.payments.count
   end
+
+  test "coding, matching, transferring or unmatching a bank line in the locked period is refused and says why" do
+    Current.organization = @org
+    hosting = Plutus::Expense.create!(tenant: @org, name: "Hosting")
+    savings = create_bank_account(@org, name: "Savings", kind: "savings")
+    locked  = @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.new(2026, 3, 20), amount: -40, description: "HOSTCO")
+    income  = @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.new(2026, 3, 21), amount: 500, description: "ACME")
+    matched = @org.bank_transactions.create!(bank_account: @bank, posted_on: Date.new(2026, 3, 22), amount: -15, description: "FEE")
+    Reconciliation::Categorize.new(matched, account: hosting, contact_name: "Bank").call
+    @org.settings.update!(lock_date: Date.new(2026, 3, 31))
+    Current.reset
+
+    post categorize_bank_transaction_path(locked), params: { account_id: hosting.id, contact_name: "Hostco" }
+    assert_redirected_to bank_transactions_path
+    assert_match(/locked up to Mar 31, 2026/, flash[:alert])
+    post match_bank_transaction_path(income), params: { document_id: @old.id }
+    assert_match(/locked up to Mar 31, 2026/, flash[:alert])
+    post transfer_bank_transaction_path(locked), params: { other_bank_account_id: savings.id }
+    assert_match(/locked up to Mar 31, 2026/, flash[:alert])
+    post unmatch_bank_transaction_path(matched)
+    assert_match(/locked up to Mar 31, 2026/, flash[:alert])
+
+    assert_equal %w[unmatched unmatched matched], [ locked, income, matched ].map { |t| t.reload.status }
+    assert_equal 0, @old.payments.count
+    assert_equal 1, @org.documents.expenses.count, "only the one coded before the lock"
+  end
 end
