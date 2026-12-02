@@ -16,7 +16,11 @@ module Imports
 
     def initialize(source, budget:)
       @source, @budget = source, budget
+      @months = []
     end
+
+    # The months the file had columns for, once it has been read.
+    attr_reader :months
 
     def call
       rows   = CSV.parse(@source.respond_to?(:read) ? @source.read : @source.to_s)
@@ -25,9 +29,10 @@ module Imports
       months = rows[at].each_with_index.filter_map { |cell, i| (month = month_for(cell)) && [ i, month ] }
       return Result.new(errors: [ "This budget export has no month columns (expected headings like Jan-26)" ]) if months.empty?
 
-      result = Result.new
+      @months = months.map(&:last).sort
+      result  = Result.new
       Budget.transaction do
-        @budget.lines.where(month: months.map(&:last)).delete_all
+        @budget.lines.where(month: @months).delete_all
         rows.drop(at + 1).each do |row|
           label   = row.first.to_s.strip
           figures = months.filter_map { |i, month| (amount = money(row[i])) && !amount.zero? && [ month, amount ] }

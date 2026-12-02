@@ -48,6 +48,21 @@
     <p class="muted" style="margin:8px 0 12px;font-size:13px;">Outstanding bills bucketed by days past due.</p>
     <%= link_to "Open →", reports_accounts_payable_aging_path %>
   </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Budgets</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">A figure for each account and month: enter them, import them from Xero, export them.</p>
+    <%= link_to "Open →", reports_budgets_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Budget Summary</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">A budget laid out as a profit and loss, month by month.</p>
+    <%= link_to "Open →", reports_budget_summary_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Budget Variance</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Actual against budget for a period, and for the year so far.</p>
+    <%= link_to "Open →", reports_budget_variance_path %>
+  </article>
 </div>
 
 <% if @saved_reports.any? %>

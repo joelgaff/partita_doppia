@@ -10,6 +10,7 @@ module Reports
 
     def self.offers = %i[tracking basis budget zero_rows show_codes decimals ytd]
     def self.budget_required? = true
+    def self.defaults = DEFAULTS
 
     def title = "Budget variance"
 

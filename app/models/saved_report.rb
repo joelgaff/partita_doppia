@@ -11,7 +11,9 @@ class SavedReport < ApplicationRecord
     "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
     "general_ledger"              => { title: "General ledger",              report: "Reports::GeneralLedger" },
     "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
-    "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" }
+    "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" },
+    "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
+    "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
   }.freeze
 
   # What a report page is about besides its options (an account, a category).
@@ -43,8 +45,8 @@ class SavedReport < ApplicationRecord
 
   # Options as a report would read them for this kind of report.
   def self.report_options(report_type, params, **context)
-    as_of = TYPES.dig(report_type, :report)&.constantize&.as_of?
-    Reports::Options.from_params(params, defaults: as_of ? { preset: nil } : {}, **context)
+    defaults = TYPES.dig(report_type, :report)&.constantize&.defaults || {}
+    Reports::Options.from_params(params, defaults: defaults, **context)
   end
 
   # Settings as they arrive from a query string or a form, reduced to what the

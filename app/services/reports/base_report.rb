@@ -11,8 +11,12 @@ module Reports
     # A point-in-time report (a balance sheet) reads everything up to a date.
     def self.as_of? = false
 
+    # What it opens on when nothing is asked for (see Options): today for a
+    # point-in-time report, otherwise the usual range unless the report says.
+    def self.defaults = as_of? ? { preset: nil } : {}
+
     # The toolbar settings a report understands (see Options): :compare, :split,
-    # :tracking, :basis, :zero_rows, :show_codes, :decimals, :percent_of_income,
+    # :tracking, :basis, :budget, :zero_rows, :show_codes, :decimals, :percent_of_income,
     # :total, :ytd. Every report takes dates.
     def self.offers = %i[decimals]
     def self.offers?(feature) = offers.include?(feature)

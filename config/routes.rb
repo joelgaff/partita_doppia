@@ -129,7 +129,13 @@ Rails.application.routes.draw do
     resource :general_ledger,              only: :show
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
+    resource :budget_summary,              only: :show
+    resource :budget_variance,             only: :show
     resources :saved_reports, only: %i[create show edit update destroy]   # Save as: a report kept with its settings
+    resources :budgets, except: :show do                                  # the Budget Manager; show answers the export (.csv)
+      resource :import, only: :create, module: :budgets                   # a Xero Budget Manager export, uploaded
+    end
+    get "budgets/:id", to: "budgets#show", as: nil, constraints: { format: "csv" }, defaults: { format: "csv" }
   end
 
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

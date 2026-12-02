@@ -7,6 +7,7 @@ module Reports
 
     def self.offers = %i[compare split budget zero_rows show_codes decimals total]
     def self.budget_required? = true
+    def self.defaults = DEFAULTS
 
     def title = "Budget summary"
 

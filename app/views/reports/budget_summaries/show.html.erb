@@ -1,0 +1,12 @@
+<% content_for :title, "Budget summary" %>
+<header class="page-header">
+  <h1>Budget Summary</h1>
+  <%= link_to "Budgets", reports_budgets_path, class: "btn btn-secondary" %>
+</header>
+
+<% if @report.nil? %>
+  <p class="empty-state">No budgets yet. <%= link_to "Add one", new_reports_budget_path %>.</p>
+<% else %>
+  <%= render "reports/toolbar", url: reports_budget_summary_path, report: @report, options: @options %>
+  <%= render "reports/body", report: @report, options: @options %>
+<% end %>

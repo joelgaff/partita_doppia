@@ -1416,3 +1416,28 @@ body.native .app-tabs-wrap { display: none; }
 
 /* The chart of accounts on a phone: the description gives way so the balance and Archive stay in reach. */
 @media (max-width: 700px) { .chart-table .chart-description { display: none; } }
+
+/* ── Budget Manager ─────────────────────────────────────────── */
+.budget-bar { align-items: flex-end; margin-bottom: 14px; }
+.budget-months { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.budget-month-picker { display: none; }
+.budget-grid { white-space: nowrap; }
+.budget-grid [data-frozen] { position: sticky; left: 0; z-index: 1; background: var(--panel); min-width: 200px; padding: 8px 12px; white-space: normal; }
+.budget-grid td.num > input[type="text"] { min-width: 92px; }
+.budget-grid td.budget-total { padding: 8px 12px; }
+.budget-grid tr.section td { padding: 16px 12px 6px; font-weight: 600; color: var(--ink-bright); border-top: 0; }
+.budget-grid .budget-tools { padding: 0 8px; }
+.budget-grid .budget-tools input { width: 48px; min-width: 0; padding: 2px 6px; text-align: right; }
+.budget-grid .budget-tools .btn { padding: 2px 8px; margin: 0 2px; }
+.budget-foot { flex-wrap: wrap; }
+.budget-import { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+@media (max-width: 700px) {
+  /* One month at a time: the picker chooses which column shows. */
+  .budget-month-picker { display: block; }
+  .budget-months .btn { display: none; }
+  .budget-grid [data-m] { display: none; }
+  .budget-grid [data-m].shown { display: table-cell; }
+  .budget-grid .budget-tools, .budget-grid .budget-tools-head { display: none; }
+  .budget-grid [data-frozen] { min-width: 0; max-width: 46vw; }
+  .budget-import { margin-left: 0; }
+}

@@ -8,6 +8,8 @@ module Reports
 
     def self.offers   = %i[compare split tracking basis budget zero_rows show_codes decimals percent_of_income total ytd]
     def self.sections = AccountSections::SECTIONS.values
+    # Whether the report is nothing without a budget (the budget reports) or merely takes one.
+    def self.budget_required? = false
 
     def title = "Profit and loss"
 
