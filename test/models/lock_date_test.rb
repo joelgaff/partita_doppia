@@ -52,6 +52,24 @@ class LockDateTest < ActiveSupport::TestCase
     assert_equal [ Date.new(2026, 3, 10), nil ], [ @old.reload.date, @old.reference ]
   end
 
+  test "what only the kind of document holds is locked too: the bank it was paid from, a transfer's accounts, a journal's cash basis tick" do
+    spend = Current.set(importing: true) { create_expense(@org, vendor: "Hostco", amount: 40, category: @hosting, bank_account: @bank, date: Date.new(2026, 3, 25)) }
+    assert_raises(ActiveRecord::RecordInvalid) { spend.update_and_repost!(documentable_attributes: { bank_account_id: @savings.id }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @move.update_and_repost!(documentable_attributes: { from_bank_account_id: @savings.id, to_bank_account_id: @bank.id }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @journal.update_and_repost!(documentable_attributes: { cash_basis: false }) }
+    assert_raises(ActiveRecord::RecordInvalid) { @old.update_and_repost!(documentable_attributes: { due_date: Date.new(2031, 5, 5) }) }
+
+    assert_equal @bank, spend.reload.expense.bank_account
+    assert_equal @bank, @move.reload.transfer.from_bank_account
+    assert @journal.reload.journal_entry.cash_basis
+    assert_equal BigDecimal("-40"), @bank.account.reload.balance - (100 - 10 - 50), "the ledger was not reposted"
+    assert_nothing_raised { @new.reload.update_and_repost!(documentable_attributes: { due_date: Date.new(2026, 6, 1) }) }
+  end
+
+  test "marking a locked invoice as sent is not a change to the books" do
+    assert_nothing_raised { @old.invoice.mark_sent! }
+  end
+
   test "a line of a locked document can't be changed, added or removed" do
     line = @old.line_items.first
     assert_not line.update(account: @other)

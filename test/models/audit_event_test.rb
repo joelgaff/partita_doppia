@@ -69,6 +69,14 @@ class AuditEventTest < ActiveSupport::TestCase
     assert_equal [ "User", "created", "new@example.test" ], [ last_event.subject_type, last_event.action, last_event.subject_label ]
   end
 
+  test "a change to what only the kind of document holds is on the document's line" do
+    savings = create_bank_account(@org, name: "Savings", kind: "savings")
+    hosting = Plutus::Expense.create!(tenant: @org, name: "Hosting")
+    spend   = create_expense(@org, vendor: "Hostco", amount: 40, category: hosting, bank_account: @bank)
+    spend.update_and_repost!(documentable_attributes: { bank_account_id: savings.id })
+    assert_equal [ "Document", "updated", { "bank_account_id" => [ @bank.id, savings.id ] } ], [ last_event.subject_type, last_event.action, last_event.changed_fields ]
+  end
+
   test "sign-in codes and the like are not edits, and an import logs nothing" do
     assert_no_difference -> { AuditEvent.count } do
       @user.update!(login_code_attempts: 2, theme: "light")

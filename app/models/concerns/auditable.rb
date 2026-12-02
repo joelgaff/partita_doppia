@@ -4,7 +4,8 @@
 #   audited organization: ->(c) { c.organization }, label: ->(c) { c.name },
 #           only: %w[name email tax_number], secret: %w[tax_number]
 #
-# Only the fields named are looked at, so housekeeping (timestamps, sign-in
+# `also:` adds changes kept on another row saved with it (a document's type
+# record). Only the fields named are looked at, so housekeeping (timestamps, sign-in
 # codes, counters) never makes a line. A secret field is recorded as
 # "changed", never by value. Imports (Current.importing) write nothing: they
 # would bury everything else. The line is written inside the same transaction
@@ -13,11 +14,11 @@ module Auditable
   extend ActiveSupport::Concern
 
   class_methods do
-    def audited(organization:, label:, only:, secret: [], settled: nil)
+    def audited(organization:, label:, only:, secret: [], settled: nil, also: nil)
       class_attribute :audit_config, instance_writer: false
-      self.audit_config = { organization: organization, label: label, only: only.map(&:to_s), secret: secret.map(&:to_s), settled: settled }
+      self.audit_config = { organization: organization, label: label, only: only.map(&:to_s), secret: secret.map(&:to_s), settled: settled, also: also }
       after_create  { record_audit!("created", saved_changes) }
-      after_update  { record_audit!("updated", saved_changes) }
+      after_update  { record_audit!("updated", saved_changes.slice(*audit_config[:only]).merge(audit_config[:also]&.call(self).to_h)) }
       after_destroy { record_audit!("destroyed", {}) }
     end
   end
@@ -28,7 +29,7 @@ module Auditable
     config = audit_config
     organization = config[:organization].call(self)
     return unless organization.is_a?(Organization) && organization.persisted?
-    fields = changes.slice(*config[:only]).to_h do |field, (from, to)|
+    fields = (action == "updated" ? changes : changes.slice(*config[:only])).to_h do |field, (from, to)|
       [ field, config[:secret].include?(field) ? "changed" : [ from.as_json, to.as_json ] ]
     end
     return if action == "updated" && fields.empty?
