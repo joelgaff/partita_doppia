@@ -3,7 +3,8 @@
   <h1>AP Aging</h1>
 </header>
 
-<%= render "reports/toolbar", url: reports_accounts_payable_aging_path, report: @report, options: @options %>
+<% lead = render("reports/narrow", aging: @report, detail: @report.detail, detail_label: "List every bill") %>
+<%= render "reports/toolbar", url: reports_accounts_payable_aging_path, report: @report, options: @options, lead: lead %>
 <% empty = capture do %>
   <p class="empty-state">No outstanding vendor bills 🎉</p>
 <% end %>

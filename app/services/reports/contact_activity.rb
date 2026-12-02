@@ -10,6 +10,8 @@ module Reports
     Line  = Struct.new(:date, :kind, :label, :reference, :amount, :balance, :record, keyword_init: true)
     Block = Struct.new(:name, :contact, :opening, :lines, :closing, keyword_init: true)
 
+    def self.offers = %i[decimals]
+
     def initialize(organization:, side:, options:)
       super(organization: organization, options: options)
       @side = SIDES.key?(side.to_sym) ? side.to_sym : :receivable

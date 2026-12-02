@@ -3,7 +3,8 @@
   <h1>AR Aging</h1>
 </header>
 
-<%= render "reports/toolbar", url: reports_accounts_receivable_aging_path, report: @report, options: @options %>
+<% lead = render("reports/narrow", aging: @report, detail: @report.detail, detail_label: "List every invoice") %>
+<%= render "reports/toolbar", url: reports_accounts_receivable_aging_path, report: @report, options: @options, lead: lead %>
 <% empty = capture do %>
   <p class="empty-state">No outstanding customer balances 🎉</p>
 <% end %>

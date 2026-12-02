@@ -135,6 +135,16 @@ Rails.application.routes.draw do
     resource :ledger_exceptions,           only: :show, controller: "ledger_exceptions"
     resource :accounts_receivable_aging,   only: :show
     resource :accounts_payable_aging,      only: :show
+    resource :invoice_register,            only: :show, controller: "document_registers", defaults: { kind: "invoice" }
+    resource :bill_register,               only: :show, controller: "document_registers", defaults: { kind: "bill" }
+    resource :customer_activity,           only: :show, controller: "contact_activities", defaults: { side: "receivable" }
+    resource :supplier_activity,           only: :show, controller: "contact_activities", defaults: { side: "payable" }
+    resource :contact_transactions,        only: :show, controller: "contact_transactions"
+    resource :income_expense_by_contact,   only: :show, controller: "income_expense_by_contacts"
+    resource :billable_expenses_outstanding, only: :show, controller: "billable_expenses_outstanding"
+    resource :statement,                   only: :show do                 # a customer's statement: page, PDF, and emailing it
+      post :deliver
+    end
     resource :cash_summary,                only: :show
     resource :cash_flow_statement,         only: :show
     resource :cash_projection,             only: :show

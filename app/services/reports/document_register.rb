@@ -8,6 +8,8 @@ module Reports
     STATUSES = { "draft" => "Draft", "awaiting" => "Awaiting payment", "paid" => "Paid", "voided" => "Voided" }.freeze
     KINDS    = { invoice: "Invoice", bill: "Bill" }.freeze
 
+    def self.offers = %i[decimals]
+
     def initialize(organization:, kind:, options:, detail: false, status: nil)
       super(organization: organization, options: options)
       @kind   = KINDS.key?(kind.to_sym) ? kind.to_sym : :invoice

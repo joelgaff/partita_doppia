@@ -74,6 +74,41 @@
     <%= link_to "Open →", reports_ledger_exceptions_path %>
   </article>
   <article class="kpi-card">
+    <div class="kpi-label">Invoice Register</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Invoices in a period with status, total, paid and outstanding; or line by line.</p>
+    <%= link_to "Open →", reports_invoice_register_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Bill Register</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Bills in a period, the same way.</p>
+    <%= link_to "Open →", reports_bill_register_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Customer Activity</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Per customer: opening balance, invoices, payments, closing balance. Statements start here.</p>
+    <%= link_to "Open →", reports_customer_activity_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Supplier Activity</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Per vendor: opening balance, bills, payments, closing balance.</p>
+    <%= link_to "Open →", reports_supplier_activity_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Contact Transactions</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Everything with one contact in a period.</p>
+    <%= link_to "Open →", reports_contact_transactions_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Income by Contact</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Income, expenses and the net for each contact.</p>
+    <%= link_to "Open →", reports_income_expense_by_contact_path %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Billable Expenses</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Costs flagged for a customer and not yet invoiced.</p>
+    <%= link_to "Open →", reports_billable_expenses_outstanding_path %>
+  </article>
+  <article class="kpi-card">
     <div class="kpi-label">Cash Summary</div>
     <p class="muted" style="margin:8px 0 12px;font-size:13px;">How cash moved, by the account each movement was for.</p>
     <%= link_to "Open →", reports_cash_summary_path %>

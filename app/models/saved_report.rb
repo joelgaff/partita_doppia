@@ -17,6 +17,13 @@ class SavedReport < ApplicationRecord
     "journal_report"              => { title: "Journal report",              report: "Reports::JournalReport" },
     "equity_summary"              => { title: "Owner's equity summary",      report: "Reports::EquitySummary" },
     "ledger_exceptions"           => { title: "General ledger exceptions",   report: "Reports::LedgerExceptions" },
+    "invoice_register"            => { title: "Invoice register",            report: "Reports::DocumentRegister" },
+    "bill_register"               => { title: "Bill register",               report: "Reports::DocumentRegister" },
+    "customer_activity"           => { title: "Customer invoice activity",   report: "Reports::ContactActivity" },
+    "supplier_activity"           => { title: "Supplier bill activity",      report: "Reports::ContactActivity" },
+    "contact_transactions"        => { title: "Contact transactions",        report: "Reports::ContactTransactions" },
+    "income_expense_by_contact"   => { title: "Income and expenses by contact", report: "Reports::IncomeExpenseByContact" },
+    "billable_expenses_outstanding" => { title: "Billable expenses outstanding", report: "Reports::BillableExpensesOutstanding" },
     "cash_summary"                => { title: "Cash summary",                report: "Reports::CashSummary" },
     "cash_flow_statement"         => { title: "Cash flow statement",         report: "Reports::CashFlowStatement" },
     "bank_summary"                => { title: "Bank summary",                report: "Reports::BankSummary" },
@@ -27,7 +34,7 @@ class SavedReport < ApplicationRecord
   }.freeze
 
   # What a report page is about besides its options (an account, a category, a bank account, whether to list every line).
-  SUBJECTS = %w[account_id tracking_category_id bank_account_id detail].freeze
+  SUBJECTS = %w[account_id tracking_category_id bank_account_id detail status age_by days].freeze
 
   belongs_to :organization
 
@@ -64,7 +71,7 @@ class SavedReport < ApplicationRecord
   # page is about.
   def self.clean_options(report_type, given)
     given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
-    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A(\d+|all)\z/) }
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, value| value.match?(/\A[a-z0-9_]{1,20}\z/) }   # an id or a short word; each page checks what it is given
     report_options(report_type, given).to_query.merge(subjects)
   end
 

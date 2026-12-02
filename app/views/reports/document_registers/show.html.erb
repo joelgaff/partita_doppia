@@ -1,0 +1,10 @@
+<% kind = @report.kind == :bill ? "Bill" : "Invoice" %>
+<% content_for :title, "#{kind} register" %>
+<header class="page-header">
+  <h1><%= kind %> Register</h1>
+</header>
+
+<% contacts = Current.organization.contacts.order(Arel.sql("lower(name)")) %>
+<% lead = render("reports/narrow", statuses: Reports::DocumentRegister::STATUSES, contacts: contacts, detail: @report.detail) %>
+<%= render "reports/toolbar", url: (@report.kind == :bill ? reports_bill_register_path : reports_invoice_register_path), report: @report, options: @options, lead: lead %>
+<%= render "reports/body", report: @report, options: @options %>

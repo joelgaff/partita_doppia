@@ -1,0 +1,15 @@
+<% content_for :title, "Billable expenses outstanding" %>
+<header class="page-header">
+  <h1>Billable Expenses Outstanding</h1>
+</header>
+
+<% invoice = capture do %>
+  <% if @report.customers.any? %>
+    <p style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <% @report.customers.each do |customer| %>
+        <%= link_to "Invoice #{customer.contact.name} (#{report_money(customer.total)})", new_invoice_path(contact_id: customer.contact.id), class: "btn btn-secondary", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </p>
+  <% end %>
+<% end %>
+<%= render "reports/body", report: @report, options: @options, notice: invoice %>
