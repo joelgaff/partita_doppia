@@ -9,7 +9,7 @@ module Reports
     attr_reader :account
 
     def title    = "Account summary"
-    def subtitle = "#{[ account.code, account.name ].compact_blank.join(' ')} · #{options.period.label}"
+    def subtitle = "#{account.label} · #{options.period.label}"
 
     def to_table
       whole   = @given ? options.period : Period.new(from: from, to: to)

@@ -22,7 +22,7 @@ module Reports
     def title = "Account transactions"
 
     def subtitle
-      one = @asked.one? ? [ @asked.first.code, @asked.first.name ].compact_blank.join(" ") : nil
+      one = @asked.one? ? @asked.first.label : nil
       [ one, period.label ].compact.join(" · ")
     end
 
@@ -65,7 +65,7 @@ module Reports
     def block_rows(block, heading:)
       money = ->(amount) { amount.zero? ? nil : amount }
       edge  = ->(kind, label, amount) { Table::Row.new(kind: kind, account: block.account, cells: [ nil, nil, label, nil, nil, nil, nil, amount ]) }
-      [ (Table::Row.new(kind: :section, cells: [ [ block.account.code, block.account.name ].compact_blank.join(" ") ] + Array.new(7)) if heading),
+      [ (Table::Row.new(kind: :section, cells: [ block.account.label ] + Array.new(7)) if heading),
         edge.(:note, "Opening balance", block.opening),
         *block.lines.map { |l|
           Table::Row.new(kind: :row, record: l.document,

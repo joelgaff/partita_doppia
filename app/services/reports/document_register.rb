@@ -62,7 +62,7 @@ module Reports
         doc.line_items.map do |item|
           quantity = item.quantity.to_d
           Table::Row.new(kind: :row, record: doc, cells: [ doc.label, doc.counterparty, doc.date, item.description, (quantity.frac.zero? ? quantity.to_i : quantity.to_f).to_s, item.unit_amount,
-                                                           [ item.account.code, item.account.name ].compact_blank.join(" "), item.tax_rate&.name,
+                                                           item.account.label, item.tax_rate&.name,
                                                            item.tracking_selections.map { |s| s.tracking_option.name }.join(", ").presence, item.tax_total, item.gross ])
         end
       end

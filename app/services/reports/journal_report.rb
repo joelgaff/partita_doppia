@@ -24,7 +24,7 @@ module Reports
       money = ->(amount) { amount.zero? ? nil : amount }
       rows  = entries.flat_map do |entry|
         [ Table::Row.new(kind: :section, record: entry.record, cells: [ entry.date, entry.source, entry.description, nil, nil, nil ]),
-          *entry.legs.map { |leg| Table::Row.new(kind: :row, cells: [ nil, nil, nil, [ leg.account.code, leg.account.name ].compact_blank.join(" "), money.(leg.debit), money.(leg.credit) ]) },
+          *entry.legs.map { |leg| Table::Row.new(kind: :row, cells: [ nil, nil, nil, leg.account.label, money.(leg.debit), money.(leg.credit) ]) },
           Table::Row.new(kind: :subtotal, cells: [ nil, nil, nil, "Journal #{entry.number}", entry.legs.sum(&:debit), entry.legs.sum(&:credit) ]) ]
       end
       legs = entries.flat_map(&:legs)

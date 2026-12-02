@@ -35,7 +35,7 @@ module Reports
     def to_table
       rows = flags.map do |flag|
         Table::Row.new(kind: :row, record: flag.document, account: flag.account,
-                       cells: [ flag.date, [ flag.account.code, flag.account.name ].compact_blank.join(" "), flag.document.label, flag.amount, flag.reason ])
+                       cells: [ flag.date, flag.account.label, flag.document.label, flag.amount, flag.reason ])
       end
       rows = [ Table::Row.new(kind: :note, cells: [ nil, nil, "Nothing unusual in these twelve months.", nil, nil ]) ] if rows.empty?
       Table.new(title: title, subtitle: subtitle, rows: rows,
