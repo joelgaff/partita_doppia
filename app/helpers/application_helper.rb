@@ -101,7 +101,8 @@ module ApplicationHelper
                      "ledger_exceptions" => "General ledger exceptions", "budget_summaries" => "Budget summary",
                      "budget_variances" => "Budget variance",
                      "bank_summaries" => "Bank summary", "bank_reconciliations" => "Bank reconciliation",
-                     "duplicate_statement_lines" => "Duplicate statement lines" }.freeze
+                     "duplicate_statement_lines" => "Duplicate statement lines",
+                     "cash_summaries" => "Cash summary", "cash_flow_statements" => "Cash flow statement", "cash_projections" => "Cash projection" }.freeze
   # What one of a section is called, where the plural's singular would mislead ("New journal").
   SECTION_NOUNS  = { "journal_entries" => "journal entry", "bank_transactions" => "bank line", "bank_accounts" => "bank account" }.freeze
 

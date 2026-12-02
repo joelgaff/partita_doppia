@@ -46,4 +46,16 @@ module ReportsHelper
     names = report.class.as_of? ? Reports::Period::PRESETS.slice(:this_month, :last_month, :last_quarter, :last_financial_year) : Reports::Period::PRESETS
     [ [ "Custom dates", "" ] ] + names.map { |key, name| [ report.class.as_of? ? "End of #{name.downcase}" : name, key.to_s ] }
   end
+
+  # The projected balance as a line: points for an inline SVG polyline, and
+  # where the zero line falls when the balance crosses it. No chart library.
+  def projection_chart(series, width: 600, height: 160, pad: 10)
+    values = series.map { |_, balance| balance.to_f }
+    low, high = [ values.min, 0 ].min, [ values.max, 0 ].max
+    span = (high - low).nonzero? || 1.0
+    y = ->(value) { (pad + (height - 2 * pad) * (high - value) / span).round(1) }
+    step = series.size > 1 ? width.to_f / (series.size - 1) : 0
+    { width: width, height: height, points: values.each_with_index.map { |v, i| "#{(i * step).round(1)},#{y.(v)}" }.join(" "),
+      zero: (y.(0) if values.min.negative?) }
+  end
 end

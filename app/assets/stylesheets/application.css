@@ -1443,3 +1443,12 @@ body.native .app-tabs-wrap { display: none; }
   .budget-grid [data-frozen] { min-width: 0; max-width: 46vw; }
   .budget-import { margin-left: 0; }
 }
+
+/* ── Cash projection ────────────────────────────────────────── */
+.projection-banks { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.projection-banks legend { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.projection-figure { margin: 18px 0 8px; }
+.projection-chart { display: block; width: 100%; height: 180px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
+.projection-chart polyline { fill: none; stroke: var(--cyan); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.projection-chart .projection-zero { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.projection-figure figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; margin-top: 6px; flex-wrap: wrap; }

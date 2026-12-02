@@ -9,6 +9,7 @@ module Reports
   class CashSummary < BaseReport
     def self.offers   = %i[compare zero_rows show_codes decimals average]
     def self.sections = [ "Income", "Less expenses", "Plus other cash activity", "Summary" ]
+    def self.defaults = { preset: "last_month" }
 
     def title = "Cash summary"
 

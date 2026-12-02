@@ -38,6 +38,8 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Budgets cover profit and loss accounts only.** Xero lets balance sheet accounts be budgeted too.
 - [ ] **A total-budget column on a monthly profit and loss.** With a budget chosen each month gets a Budget column, but the Total column adds up the actuals only.
 - [ ] **Budget grid on a long chart.** Every income and expense account is a row; there is no filter to the accounts that hold figures.
+- [ ] **Cash projection extras.** No export or saved version, no compact tile on the dashboard (`docs/xero_parity/10_DASHBOARD.md`), and recurring bills are not in it because there are none yet.
+- [ ] **Cash summary's average is a tick, not a comparison.** Xero offers it under "Compare with"; here it is "Monthly average (year to date)" under More, with no up or down arrows on the variance.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

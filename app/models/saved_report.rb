@@ -17,6 +17,8 @@ class SavedReport < ApplicationRecord
     "journal_report"              => { title: "Journal report",              report: "Reports::JournalReport" },
     "equity_summary"              => { title: "Owner's equity summary",      report: "Reports::EquitySummary" },
     "ledger_exceptions"           => { title: "General ledger exceptions",   report: "Reports::LedgerExceptions" },
+    "cash_summary"                => { title: "Cash summary",                report: "Reports::CashSummary" },
+    "cash_flow_statement"         => { title: "Cash flow statement",         report: "Reports::CashFlowStatement" },
     "bank_summary"                => { title: "Bank summary",                report: "Reports::BankSummary" },
     "bank_reconciliation"         => { title: "Bank reconciliation",         report: "Reports::BankReconciliation" },
     "duplicate_statement_lines"   => { title: "Duplicate statement lines",   report: "Reports::DuplicateStatementLines" },

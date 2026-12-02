@@ -180,6 +180,13 @@
   `Reconciliation::Summary.book_balance` and `.statement_balance(bank, as_of:)` are shared with the
   reconcile page's strip. A posting is outstanding when no statement line is matched to it (a payment's
   `bank_transaction`, a line's `document`) and it is dated on or after the account's first statement line.
+- Cash flow: `Reports::CashSummary` reads every ledger entry touching a cash account (bank accounts that
+  are not cards) and puts it on its other legs, a payment on the lines it paid
+  (`CashBasisSource#by_payment`); `balanced?` checks opening + net = closing. `Reports::CashFlowStatement`
+  rolls the same up by `activity_of(account)` (from `xero_type`). `Reports::CashProjection` (not a
+  `BaseReport`; its own page with an inline SVG chart from `projection_chart`) lands outstanding invoices
+  and bills on their due dates over 7, 30 or 60 days. A bill's `due_date` defaults to `Bill::TERMS` days
+  after its date.
 - Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
   (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
   sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid

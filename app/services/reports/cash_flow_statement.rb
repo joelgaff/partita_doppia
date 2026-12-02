@@ -10,6 +10,7 @@ module Reports
 
     def self.offers   = %i[compare zero_rows show_codes decimals]
     def self.sections = [ "Operating activities", "Investing activities", "Financing activities" ]
+    def self.defaults = {}
 
     def self.activity_of(account)
       kind = account.xero_type.to_s.upcase.gsub(/[^A-Z]/, "")
