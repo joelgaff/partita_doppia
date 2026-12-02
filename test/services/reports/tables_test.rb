@@ -78,6 +78,15 @@ class Reports::TablesTest < ActiveSupport::TestCase
     assert_equal [ 1000, 0, 170, 1170 ], table.rows.last.cells.drop(2).map(&:to_i)
   end
 
+  test "P&L by tracking on cash basis: what was paid, under the option its line carries, with a cash check figure" do
+    report = Reports::ProfitAndLossByTracking.new(organization: @org, category: @klass, options: options(from: "2026-03-01", to: "2026-03-31", basis: "cash"))
+    table  = report.to_table
+    assert_equal "Mar 2026 · Cash basis", table.subtitle
+    assert_equal [ "200", "Sales", BigDecimal("400"), nil, nil, BigDecimal("400") ], table.rows[1].cells
+    assert_equal [ 400, 0, 0, 400 ], table.rows.last.cells.drop(2).map(&:to_i), "the unpaid invoice and bill are not in it"
+    assert_equal BigDecimal("400"), report.ledger_net_income
+  end
+
   test "the bare-date constructors still work" do
     assert Reports::TrialBalance.new(organization: @org).balanced?
     assert_equal BigDecimal("850"), Reports::GeneralLedger.new(organization: @org, account: @ar).closing_balance

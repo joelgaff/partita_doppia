@@ -15,7 +15,8 @@
   <%= render "reports/toolbar", url: reports_profit_and_loss_by_tracking_path, report: @report, options: @options, lead: picker %>
   <% check = capture do %>
     <p class="muted" style="font-size:12px;margin-top:8px;">
-      Built from document and journal lines, which is where tracking lives. Ledger net income for the same period:
+      Built from document and journal lines, which is where tracking lives.
+      <%= @options.cash? ? "Net income on cash basis for the same period:" : "Ledger net income for the same period:" %>
       <%= money(@report.ledger_net_income) %>.
     </p>
   <% end %>

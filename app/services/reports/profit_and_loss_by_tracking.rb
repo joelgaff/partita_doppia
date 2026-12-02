@@ -2,12 +2,13 @@ module Reports
   # Profit & Loss with one column per option of a tracking category, plus
   # "Unassigned". Built from document lines and journal lines rather than
   # the ledger, because tracking lives on lines; the ledger's own P&L is the
-  # check figure (the report shows both totals).
+  # check figure (the report shows both totals). On cash basis the lines are
+  # the ones money moved for (CashBasisSource).
   class ProfitAndLossByTracking < BaseReport
     Row = Struct.new(:account, :by_option, :total, keyword_init: true)
     UNASSIGNED = :unassigned
 
-    def self.offers = %i[show_codes decimals]
+    def self.offers = %i[basis show_codes decimals]
     def self.sections = %w[Revenue Expenses]
 
     def initialize(organization:, category:, from: nil, to: nil, options: nil)
@@ -26,7 +27,7 @@ module Reports
       blank  = ->(amount) { amount.nil? || amount.zero? ? nil : amount }
       detail = ->(rows) { rows.map { |r| Table::Row.new(kind: :row, account: r.account, cells: lead(r.account.code, r.account.name) + columns.map { |c| blank.(r.by_option[c]) } + [ r.total ]) } }
       total  = ->(kind, label, rows) { Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| column_total(rows, c) } + [ rows.sum(BigDecimal("0"), &:total) ]) }
-      Table.new(title: title, subtitle: subtitle,
+      Table.new(title: title, subtitle: heading,
                 columns: lead_columns + columns.map { |c| Table::Column.new(label: c == UNASSIGNED ? "Unassigned" : c.name, type: :money) } +
                          [ Table::Column.new(label: "Total", type: :money) ],
                 rows: [ Table::Row.new(kind: :section, cells: lead(nil, "Revenue") + Array.new(columns.size + 1)),
@@ -43,7 +44,11 @@ module Reports
     def net_income(column)         = column_total(revenue_rows, column) - column_total(expense_rows, column)
     def total_revenue              = revenue_rows.sum(&:total)
     def total_expenses             = expense_rows.sum(&:total)
-    def ledger_net_income          = ProfitAndLoss.new(organization: organization, from: period.from, to: period.to).net_income
+    # The plain profit and loss's net income for the same dates and basis: the check figure.
+    def ledger_net_income
+      same = Options.from_params({ from: period.from&.iso8601, to: period.to&.iso8601, basis: options.basis }.compact, defaults: { preset: nil })
+      ProfitAndLoss.new(organization: organization, options: same).net_income
+    end
 
     private
 
@@ -60,7 +65,7 @@ module Reports
       @cells ||= begin
         options = category.options.index_by(&:id)
         cells   = Hash.new { |h, k| h[k] = Hash.new(BigDecimal("0")) }
-        LineSource.new(organization: organization, period: period).each do |line|
+        (cash? ? CashBasisSource : LineSource).new(organization: organization, period: period).each do |line|
           option = options.values_at(*line.tracking_option_ids).compact.first || UNASSIGNED
           cells[line.account.id][option] += line.amount
         end
