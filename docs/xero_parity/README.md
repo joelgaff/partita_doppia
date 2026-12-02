@@ -88,8 +88,9 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 
 ## What already exists (December 2026)
 
-- **Reports:** P&L (one period, accrual only), P&L by tracking, Balance Sheet, Trial Balance,
-  General Ledger (one account), AR aging, AP aging.
+- **Reports:** P&L (accrual only), P&L by tracking, Balance Sheet, Trial Balance,
+  General Ledger (one account), AR aging, AP aging. Since plan 01 they share a toolbar (date presets,
+  compare periods, a column a month, tracking filter), CSV and PDF export, and Save as.
 - **Features:** invoices, bills, expenses, deposits, transfers, manual journals, recurring
   invoices, bank feeds and reconciliation, bank rules, billable expenses, tracking categories,
   find and recode, invoice share links, Xero import (files and API).
@@ -100,7 +101,7 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 
 | # | Plan | Replaces in Xero | Size | Status |
 |---|------|------------------|------|--------|
-| 01 | [Report framework](01_REPORT_FRAMEWORK.md) | Date ranges, compare periods, filters, export, saved custom reports | M | ☐ |
+| 01 | [Report framework](01_REPORT_FRAMEWORK.md) | Date ranges, compare periods, filters, export, saved custom reports | M | ☑ built (branch `xero-parity-01-report-framework`) |
 | 02 | [Profit and loss, full](02_PROFIT_AND_LOSS.md) | Income Statement: sections, gross profit, monthly columns, % of income, custom reports | M | ☐ |
 | 03 | [Cash basis](03_CASH_BASIS.md) | "Accounting basis: Cash" on every P&L-type report | L | ☐ |
 | 04 | [Budgets](04_BUDGETS.md) | Budget Manager, Budget Summary, Budget Variance | M | ☐ |

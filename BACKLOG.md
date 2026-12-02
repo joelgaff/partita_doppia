@@ -15,6 +15,15 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 
 - [ ] **Who archived an account, and when.** `archived_at` records the time only; there is no history line for an account the way there is for a document.
 
+## Reports
+- [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
+- [ ] **Figures link to the general ledger.** They should open Account Transactions, filtered by the report's tracking, once that report exists (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Common formats and an average column.** Xero's one-click column presets ("Current and previous 3 months") and "Monthly average" are not built; the toolbar's settings reach the same columns by hand.
+- [ ] **Contact and account filters have no toolbar field.** `Reports::Options` and `Reports::LineSource` take `contact_id` and `account_ids`; no report offers them yet.
+- [ ] **Tax that can't be reclaimed, on a document with several accounts.** The ledger adds it to the first line's account; a tracking-filtered report adds it to each line's own. Totals agree, single accounts can differ.
+- [ ] **The financial year ends on a month's last day.** Xero also takes a day of the month; `financial_year_end_month` is all there is.
+- [ ] **Excel and Google Sheets export.** CSV and PDF only.
+
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).
 - [ ] SimpleFIN pending transactions are skipped; consider showing them greyed out.

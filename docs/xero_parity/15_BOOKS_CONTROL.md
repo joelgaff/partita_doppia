@@ -28,9 +28,10 @@ started/stopped, and so on), notes on documents (`DocumentNotesController`). Acc
 
 ### Financial year
 
-`OrganizationSettings#financial_year_end_month` (1–12, default 12) and
-`#financial_year_end_day` (default end of month). Use `Organization#fiscal_year_for(date)` →
-`Reports::Period`. Set under Settings → Books. Plan 01's presets use it.
+**Built with plan 01:** `OrganizationSettings#financial_year_end_month` (1–12, default 12), set
+under Settings → Books, with `#financial_year_start(date)`; report presets and the balance sheet's
+earnings split follow it. Still to do here: `#financial_year_end_day` (the year ends on the month's
+last day today).
 
 ### Lock date
 

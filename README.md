@@ -37,7 +37,10 @@ that worked and own the rest.
   one option per category on any line, and a profit and loss broken out by
   option.
 - **Reports:** profit and loss, balance sheet, trial balance, general ledger,
-  receivables and payables aging, profit and loss by tracking category.
+  receivables and payables aging, profit and loss by tracking category. Each
+  takes a named date range that follows your financial year, compares periods
+  side by side or runs a column a month, exports to CSV and PDF, and can be
+  saved under a name with its settings.
 - **Invoicing:** invoices numbered from a prefix and counter you set, with a
   PDF, emailed to the customer with the PDF attached, recurring invoices, and
   a per-document activity log.
