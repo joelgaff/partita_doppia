@@ -18,8 +18,9 @@ module Reports
     def settlement_balances
       totals = Hash.new(BigDecimal("0"))
       payment_lines.each { |line| totals[line.account.id] += line.amount }
+      controls = Plutus::Account.where(id: recognitions.map { |document, *| document.documentable.control_account_id }.uniq).index_by(&:id)
       recognitions.each do |document, payment, _legs, _shares|
-        control = document.documentable.control_account
+        control = controls.fetch(document.documentable.control_account_id)
         back    = side(document, payment.amount)   # the lines' side; the control account takes the other
         totals[control.id] += signed(control, debit: back[:credit], credit: back[:debit])
       end
@@ -97,7 +98,7 @@ module Reports
       paid = paid.where(paid_on: ..period.to)   if period.to
       scope = organization.documents.posted.where(id: paid.select(:document_id)).where("documents.total > 0")
       scope = scope.where(contact_id: @contact_id) if @contact_id
-      scope.includes(:payments, line_items: [ :account, :tax_rate, :tracking_selections ]).order(:id)
+      scope.includes(:payments, :documentable, line_items: [ :account, :tax_rate, :tracking_selections ]).order(:id)
     end
 
     def in_period?(date) = (period.from.nil? || date >= period.from) && (period.to.nil? || date <= period.to)
