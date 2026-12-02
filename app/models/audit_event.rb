@@ -6,7 +6,7 @@ class AuditEvent < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true   # nil once the record is gone; subject_label still names it
 
   KINDS = { "Document" => "Documents", "Payment" => "Payments", "Contact" => "Contacts", "BankAccount" => "Bank accounts",
-            "Plutus::Account" => "Accounts", "OrganizationSettings" => "Settings", "User" => "People", "Import" => "Imports" }.freeze
+            "Plutus::Account" => "Accounts", "OrganizationSettings" => "Settings", "User" => "People", "Import" => "Imports", "ApiToken" => "API tokens" }.freeze
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
 

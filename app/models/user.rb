@@ -8,6 +8,7 @@ class User < ApplicationRecord
   SENDS_PER_WINDOW = 3
 
   belongs_to :organization
+  has_many :api_tokens, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.to_s.strip.downcase }
 
