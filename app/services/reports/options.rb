@@ -44,7 +44,7 @@ module Reports
 
     def initialize(today: Date.current, fiscal_year_end_month: 12, defaults: {})
       super()
-      @today, @fiscal_year_end_month = today, fiscal_year_end_month
+      @today, @fiscal_year_end_month = today, fiscal_year_end_month.to_i.clamp(1, 12)
       @defaults = DEFAULTS.merge(defaults.symbolize_keys)
     end
 

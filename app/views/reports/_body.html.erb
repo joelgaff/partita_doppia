@@ -7,7 +7,7 @@
     <div class="muted"><%= table.subtitle %><% if report.class.offers?(:basis) %> · <%= options.basis.capitalize %> basis<% end %></div>
   </div>
 
-  <%= yield %>
+  <%= local_assigns[:notice] %>
   <%= render "reports/table", table: table, options: options %>
 
   <div class="report-foot">

@@ -107,6 +107,29 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_equal [ nil, "Net income", "699.50", "400.00", "299.50" ], rows.last
   end
 
+  test "the balance sheet takes a date, compares dates, and exports" do
+    get reports_balance_sheet_path(as_of: "2026-03-31", compare_count: "1")
+    assert_response :success
+    assert_select "form.report-toolbar" do
+      assert_select "input[type=date][name=to][value='2026-03-31']"
+      assert_select "input[type=date][name=from]", 0
+      assert_select "select[name=preset] option[value=last_month]", text: "End of last month"
+      assert_select "select[name=split]", 0
+      assert_select "select[name='tracking_option_ids[]']", 0
+    end
+    assert_select "#{frame} .report-head", text: /As of Mar 31, 2026/
+    assert_select "table.report-table thead th", text: "Mar 31, 2026"
+    assert_select "table.report-table thead th", text: "Feb 28, 2026"
+    assert_select "tr.grand-total td", text: "Total liabilities and equity"
+    assert_select ".notice", 0
+
+    get reports_balance_sheet_path(as_of: "2026-03-31", format: :csv)
+    rows = CSV.parse(response.body)
+    assert_equal [ "Code", "Account", "Mar 31, 2026" ], rows.first
+    assert_equal "1099.50", rows.find { |r| r[1] == "Total assets" }.last
+    assert_equal "1099.50", rows.last.last
+  end
+
   test "a report's page has a title for the app's navigation bar" do
     get reports_profit_and_loss_path
     assert_select "title", text: /\AProfit and loss/
