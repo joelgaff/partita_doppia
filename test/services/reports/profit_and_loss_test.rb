@@ -43,8 +43,8 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     assert_equal "Mar 2026", table.subtitle
     assert_equal [ "Code", "Account", "Mar 2026" ], table.columns.map(&:label)
     assert_equal [ [ :section, "Income" ], [ :row, "Sales" ], [ :subtotal, "Total income" ],
-                   [ :section, "Operating expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total operating expenses" ],
-                   [ :total, "Net profit" ] ], table.rows.map { |r| [ r.kind, r.cells[1] ] }
+                   [ :section, "Expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total expenses" ],
+                   [ :total, "Net income" ] ], table.rows.map { |r| [ r.kind, r.cells[1] ] }
     assert_equal [ "200", "Sales", BigDecimal("1500") ], table.rows[1].cells
     assert_equal @sales, table.rows[1].account
     assert_equal BigDecimal("1200"), table.rows.last.cells.last
@@ -54,20 +54,20 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     table = report(preset: "last_month", compare_count: "2").to_table
     assert_equal [ 1500, 400, 100 ], amounts(table, "Sales")
     assert_equal [ 300, 50, 0 ],     amounts(table, "Hosting")
-    assert_equal [ 1200, 350, 100 ], amounts(table, "Net profit")
+    assert_equal [ 1200, 350, 100 ], amounts(table, "Net income")
   end
 
   test "variance is this period less the one before" do
     table = report(preset: "last_month", compare_count: "1").to_table
     assert_equal [ "Code", "Account", "Mar 2026", "Feb 2026", "Variance" ], table.columns.map(&:label)
     assert_equal [ 1500, 400, 1100 ], amounts(table, "Sales")
-    assert_equal [ 1200, 350, 850 ],  amounts(table, "Net profit")
+    assert_equal [ 1200, 350, 850 ],  amounts(table, "Net income")
   end
 
   test "a column a month with a total, and year to date" do
     table = report(from: "2026-01-01", to: "2026-03-31", split: "month", total: "1").to_table
     assert_equal [ 100, 400, 1500, 2000 ], amounts(table, "Sales")
-    assert_equal [ 100, 350, 1200, 1650 ], amounts(table, "Net profit")
+    assert_equal [ 100, 350, 1200, 1650 ], amounts(table, "Net income")
 
     assert_equal [ 1500, 2000 ], amounts(report(preset: "last_month", ytd: "1").to_table, "Sales")
   end
@@ -89,15 +89,15 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     assert_equal [ [ :section, "Income" ], [ :row, "Sales" ], [ :subtotal, "Total income" ],
                    [ :section, "Cost of goods sold" ], [ :row, "Freight" ], [ :subtotal, "Total cost of goods sold" ],
                    [ :total, "Gross profit" ],
-                   [ :section, "Operating expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total operating expenses" ],
+                   [ :section, "Expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total expenses" ],
                    [ :total, "Operating profit" ],
                    [ :section, "Other income" ], [ :row, "Interest" ], [ :subtotal, "Total other income" ],
                    [ :section, "Other expenses" ], [ :row, "Fines" ], [ :subtotal, "Total other expenses" ],
-                   [ :total, "Net profit" ] ], table.rows.map { |r| [ r.kind, r.cells[1] ] }
+                   [ :total, "Net income" ] ], table.rows.map { |r| [ r.kind, r.cells[1] ] }
     assert_equal [ 1500 ], amounts(table, "Total income")
     assert_equal [ 1300 ], amounts(table, "Gross profit")
     assert_equal [ 1000 ], amounts(table, "Operating profit")
-    assert_equal [ 990 ],  amounts(table, "Net profit")
+    assert_equal [ 990 ],  amounts(table, "Net income")
   end
 
   test "the profit lines are there to be read, and net profit is what net income always was" do
@@ -131,7 +131,7 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     (1..12).each do |month|
       first = Date.new(2026, month, 1)
       alone = Reports::ProfitAndLoss.new(organization: @org, from: first, to: first.end_of_month)
-      assert_equal alone.net_profit.to_i, amounts(table, "Net profit")[month - 1], first.strftime("%b")
+      assert_equal alone.net_profit.to_i, amounts(table, "Net income")[month - 1], first.strftime("%b")
     end
   end
 
@@ -139,7 +139,7 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     with_every_section
     table = report(preset: "last_month", percent_of_income: "1").to_table
     assert_equal [ 200, 13.3 ], table.rows.find { |r| r.cells.include?("Freight") }.cells.drop(2).map(&:to_f)
-    assert_equal BigDecimal("66"), table.rows.find { |r| r.cells.include?("Net profit") }.cells.last
+    assert_equal BigDecimal("66"), table.rows.find { |r| r.cells.include?("Net income") }.cells.last
   end
 
   test "the subtitle is the whole range asked for, however it is cut into columns" do
@@ -152,7 +152,7 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
     assert_equal %i[text text money percent], table.columns.map(&:type)
     assert_equal [ 300, 20 ], amounts(table, "Hosting")
     assert_equal [ 1500, 100 ], amounts(table, "Total income")
-    assert_equal [ 1200, 80 ], amounts(table, "Net profit")
+    assert_equal [ 1200, 80 ], amounts(table, "Net income")
   end
 
   test "percent of income is blank when the period earned nothing" do
@@ -178,14 +178,14 @@ class Reports::ProfitAndLossTest < ActiveSupport::TestCase
   test "a tracking filter reads the lines that carry the option" do
     table = report(preset: "last_month", tracking_option_ids: [ @north.id.to_s ]).to_table
     assert_equal [ 1000 ], amounts(table, "Sales")
-    assert_equal [ 1000 ], amounts(table, "Net profit")
+    assert_equal [ 1000 ], amounts(table, "Net income")
     assert_not_includes labels(table), "Hosting"
   end
 
   test "an account filter keeps only those accounts" do
     table = report(preset: "last_month", account_ids: [ @hosting.id.to_s ]).to_table
-    assert_equal [ "Operating expenses", "Hosting", "Total operating expenses", "Net profit" ], labels(table) - [ "Income", "Total income" ]
-    assert_equal [ -300 ], amounts(table, "Net profit")
+    assert_equal [ "Expenses", "Hosting", "Total expenses", "Net income" ], labels(table) - [ "Income", "Total income" ]
+    assert_equal [ -300 ], amounts(table, "Net income")
   end
 
   test "however many columns, the ledger is read once for each" do

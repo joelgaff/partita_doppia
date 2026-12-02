@@ -94,19 +94,19 @@ class SavedReportsTest < ActionDispatch::IntegrationTest
     assert_select "input[name='saved_report[name]'][value='March review']"
     assert_select "input[type=checkbox][name='saved_report[favorite]']"
     assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value=Income][checked]"
-    assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value='Operating expenses'][checked]"
+    assert_select "input[type=checkbox][name='saved_report[shown_sections][]'][value=Expenses][checked]"
 
     patch reports_saved_report_path(report), params: { saved_report: { name: "Income only", favorite: "1", shown_sections: [ "", "Income" ] } }
     report.reload
-    assert_equal [ "Income only", true, [ "Cost of goods sold", "Operating expenses", "Other income", "Other expenses" ] ], [ report.name, report.favorite, report.hidden_sections ]
+    assert_equal [ "Income only", true, [ "Cost of goods sold", "Expenses", "Other income", "Other expenses" ] ], [ report.name, report.favorite, report.hidden_sections ]
     assert_equal "1", report.options["compare_count"], "the settings are untouched"
 
     follow_redirect!
     assert_select ".report-head h2", text: "Income only"
     assert_select "tr.section td", text: "Income"
-    assert_select "tr.section td", text: "Operating expenses", count: 0
-    assert_select "tr.subtotal td", text: "Total operating expenses", count: 0
-    assert_select "tr.grand-total td", text: "Net profit"
+    assert_select "tr.section td", text: "Expenses", count: 0
+    assert_select "tr.subtotal td", text: "Total expenses", count: 0
+    assert_select "tr.grand-total td", text: "Net income"
   end
 
   test "a blank name is refused on edit" do
@@ -117,7 +117,7 @@ class SavedReportsTest < ActionDispatch::IntegrationTest
   end
 
   test "the exports of a saved report carry its name and layout" do
-    report = saved(hidden_sections: [ "Operating expenses" ])
+    report = saved(hidden_sections: [ "Expenses" ])
     get reports_profit_and_loss_path(report.run_params.merge(format: :csv))
     assert_match(/march-review-mar-2026\.csv/, response.headers["Content-Disposition"])
     assert_not_includes CSV.parse(response.body).map { |r| r[1] }, "Hosting"

@@ -15,7 +15,7 @@ class AccountReportSectionTest < ActionDispatch::IntegrationTest
     get edit_account_path(@freight)
     assert_select "select[name='account[xero_type]']" do
       assert_select "option", 3
-      assert_select "option[selected][value=EXPENSE]", text: "Operating expenses"
+      assert_select "option[selected][value=EXPENSE]", text: "Expenses"
       assert_select "option[value='DIRECT COSTS']", text: "Cost of goods sold"
       assert_select "option[value='OTHER EXPENSE']", text: "Other expenses"
     end

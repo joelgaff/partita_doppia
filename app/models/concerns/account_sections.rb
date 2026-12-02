@@ -9,7 +9,7 @@ module AccountSections
   SECTIONS = {
     income:            "Income",
     cost_of_sales:     "Cost of goods sold",
-    operating_expense: "Operating expenses",
+    operating_expense: "Expenses",
     other_income:      "Other income",
     other_expense:     "Other expenses"
   }.freeze

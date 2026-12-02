@@ -1,7 +1,7 @@
 module Reports
   # The income statement: accounts grouped into the sections Xero uses (see
   # AccountSections), with gross profit after cost of goods sold, operating
-  # profit after operating expenses, and net profit at the foot.
+  # profit after operating expenses, and net income at the foot.
   class ProfitAndLoss < BaseReport
     Row     = Struct.new(:account, :amount, keyword_init: true)
     Section = Struct.new(:key, :name, :accounts, keyword_init: true)
@@ -44,7 +44,7 @@ module Reports
         *(below ? [ sum_row(:total, "Operating profit") { |p| operating(p) } ] : []),
         *block.(:other_income),
         *block.(:other_expense),
-        sum_row(:total, "Net profit") { |p| net(p) }
+        sum_row(:total, "Net income") { |p| net(p) }
       ])
     end
 

@@ -38,7 +38,7 @@ class AccountSectionsTest < ActiveSupport::TestCase
 
   test "the sections an account may be moved between are those of its own side" do
     assert_equal({ "Income" => "REVENUE", "Other income" => "OTHER INCOME" }, account(Plutus::Revenue, nil).report_section_choices)
-    assert_equal({ "Cost of goods sold" => "DIRECT COSTS", "Operating expenses" => "EXPENSE", "Other expenses" => "OTHER EXPENSE" },
+    assert_equal({ "Cost of goods sold" => "DIRECT COSTS", "Expenses" => "EXPENSE", "Other expenses" => "OTHER EXPENSE" },
                  account(Plutus::Expense, nil).report_section_choices)
     assert_empty account(Plutus::Asset, nil).report_section_choices
   end

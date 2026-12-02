@@ -102,7 +102,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     get reports_profit_and_loss_path(march)
     on_page = css_select("table.report-table tbody tr").map { |tr| tr.css("td")[1].text.strip }
     assert_equal [ "Income", "Sales", "Total income", "Cost of goods sold", "Freight", "Total cost of goods sold", "Gross profit",
-                   "Operating expenses", "Hosting", "Total operating expenses", "Net profit" ], on_page
+                   "Expenses", "Hosting", "Total expenses", "Net income" ], on_page
     assert_select "tr.grand-total td", text: "Gross profit"
 
     get reports_profit_and_loss_path(march.merge(format: :csv))
@@ -144,7 +144,7 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     rows = CSV.parse(response.body)
     assert_equal [ "Code", "Account", "Mar 2026", "Feb 2026", "Variance" ], rows.first
     assert_equal [ "200", "Sales", "1000.00", "400.00", "600.00" ], rows.find { |r| r[1] == "Sales" }
-    assert_equal [ nil, "Net profit", "699.50", "400.00", "299.50" ], rows.last
+    assert_equal [ nil, "Net income", "699.50", "400.00", "299.50" ], rows.last
   end
 
   test "the balance sheet takes a date, compares dates, and exports" do
