@@ -2,6 +2,10 @@
 
 Open items, roughly in priority order. Nothing here blocks daily use.
 
+**Xero parity:** the reports and features Xero has that this app doesn't are planned in
+`docs/xero_parity/` (index and build order in its README, one plan per feature, each ending in a
+prompt). Do its "before Xero access ends" export checklist before the subscription lapses.
+
 ## Books
 - [ ] **Full history from Xero (2019 →).** Re-export invoices, bills and contacts with the date range opened, export the Journal report for the whole period, bundle them and run `bin/xero-prod import`. The importers are ready; the current prod bundle is the 2025 slice.
 - [ ] **Credit notes, prepayments, overpayments.** No model yet; they import from the Journal report as plain journal entries. Add them as document types when one is needed (`Documentable` interface in CLAUDE.md).
@@ -10,6 +14,15 @@ Open items, roughly in priority order. Nothing here blocks daily use.
 - [ ] **Tax rates are hand-entered.** The importer exists (`tax_rates.csv` in a bundle) but nothing seeds them from Xero automatically.
 
 - [ ] **Who archived an account, and when.** `archived_at` records the time only; there is no history line for an account the way there is for a document.
+
+## Reports
+- [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
+- [ ] **Figures link to the general ledger.** They should open Account Transactions, filtered by the report's tracking, once that report exists (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Common formats and an average column.** Xero's one-click column presets ("Current and previous 3 months") and "Monthly average" are not built; the toolbar's settings reach the same columns by hand.
+- [ ] **Contact and account filters have no toolbar field.** `Reports::Options` and `Reports::LineSource` take `contact_id` and `account_ids`; no report offers them yet.
+- [ ] **Tax that can't be reclaimed, on a document with several accounts.** The ledger adds it to the first line's account; a tracking-filtered report adds it to each line's own. Totals agree, single accounts can differ.
+- [ ] **The financial year ends on a month's last day.** Xero also takes a day of the month; `financial_year_end_month` is all there is.
+- [ ] **Excel and Google Sheets export.** CSV and PDF only.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

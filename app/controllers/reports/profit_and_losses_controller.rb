@@ -1,6 +1,5 @@
 class Reports::ProfitAndLossesController < Reports::BaseController
   def show
-    @from, @to = parse_range(default_from: Date.current.beginning_of_year)
-    @report = Reports::ProfitAndLoss.new(organization: Current.organization, from: @from, to: @to)
+    render_report Reports::ProfitAndLoss.new(organization: Current.organization, options: report_options)
   end
 end

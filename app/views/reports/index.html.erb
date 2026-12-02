@@ -2,6 +2,21 @@
   <h1>Reports</h1>
 </header>
 
+<% favorites = @saved_reports.select(&:favorite) %>
+<% if favorites.any? %>
+  <section class="account-group report-favorites">
+    <h2>Favourites</h2>
+    <div class="kpi-grid">
+      <% favorites.each do |saved| %>
+        <%= link_to reports_saved_report_path(saved), class: "kpi-card" do %>
+          <div class="kpi-label"><%= saved.name %></div>
+          <p class="muted" style="margin:8px 0 0;font-size:13px;"><%= saved.kind %></p>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <div class="kpi-grid">
   <article class="kpi-card">
     <div class="kpi-label">Profit &amp; Loss</div>
@@ -34,3 +49,20 @@
     <%= link_to "Open →", reports_accounts_payable_aging_path %>
   </article>
 </div>
+
+<% if @saved_reports.any? %>
+  <section class="account-group report-custom" style="margin-top:26px;">
+    <h2>Custom</h2>
+    <table class="data-table">
+      <tbody>
+        <% @saved_reports.each do |saved| %>
+          <tr id="<%= dom_id(saved) %>">
+            <td data-cell="primary"><%= link_to saved.name, reports_saved_report_path(saved) %><% if saved.favorite %> <span class="muted" title="Favourite">★</span><% end %></td>
+            <td class="muted"><%= saved.kind %></td>
+            <td class="num"><%= link_to "Edit", edit_reports_saved_report_path(saved) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>

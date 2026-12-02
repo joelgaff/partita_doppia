@@ -126,6 +126,34 @@
   receivables, payables) are not lines and never move; bank rules and recurring invoices keep the
   account they name.
 
+## Reports
+- Every report is a `Reports::BaseReport` subclass (`app/services/reports/`) served by its own controller
+  under `Reports::` and drawn by the shared partials: `reports/_toolbar` (the settings form, outside the
+  frame) and `reports/_body` (header block, table, export, Save as; inside `dom_id(Current.organization,
+  :report)`). A controller calls `render_report SomeReport.new(organization:, options: report_options)`.
+- `Reports::Options` reads the query string (dates or a named `preset`, `compare_count`/`compare_unit`,
+  `split`, `basis`, the show/hide flags, `tracking_option_ids`, `account_ids`, `contact_id`) and writes back
+  the shortest query that reproduces it (`to_query`); nonsense falls back to defaults. A preset is carried
+  by name, so it moves with the calendar. A point-in-time report (`self.as_of? = true`) opens with
+  `defaults: { preset: nil }` and reads `as_of` or `to`.
+- `Reports::Period` (presets, `previous`, `split`, labels) follows the financial year:
+  `OrganizationSettings#financial_year_end_month`, Settings → Books. `Reports::Columns.build` turns options
+  into columns: period columns, then variance (comparing with exactly one period), total (a split range
+  only), YTD and percent, each derived column naming the columns it is `of`.
+- Figures: `balances(period)` is one grouped query per period for every account, signed the way the
+  account reads. With a tracking or contact filter it reads `Reports::LineSource` instead (posted document
+  and journal lines; control legs are not lines). `cell(column) { |period| amount }` works out any column.
+  A report says which toolbar settings it understands with `self.offers` and which sections it has with
+  `self.sections`.
+- `to_table` returns a `Reports::Table` (columns typed `:text`/`:money`/`:percent`, rows of kind
+  `:section`/`:row`/`:subtotal`/`:total`/`:note`). The page (`reports/_table`), `Reports::CsvExport` and
+  `Reports::PdfExport` (Prawn) all draw from it; every report answers `.csv` and `.pdf`. A money cell with
+  an account and a period column links to the general ledger for those dates (`report_amount`).
+- `SavedReport` (Save as; Reports → Favourites and Custom): a name, a `report_type` from
+  `SavedReport::TYPES`, the options as cleaned by `SavedReport.clean_options`, a star, and a `layout` that
+  hides sections. Running one redirects to its report with `saved=<id>`; the page then takes its name and
+  layout (`report_table` in `Reports::BaseController`). A new report type goes in `TYPES`.
+
 ## Share links
 - An approved invoice can carry one public link (`DocumentShare`, `has_one :share` through the
   `Shareable` concern on `Document`): the record being there is what "shared" means. The token is

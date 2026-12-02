@@ -4,11 +4,23 @@ module Reports
 
     Row = Struct.new(:contact_name, :buckets, :total, keyword_init: true)
 
-    def initialize(organization:, as_of: Date.current)
-      super(organization: organization, from: nil, to: as_of)
-      @as_of = as_of
+    def self.as_of? = true
+
+    def initialize(organization:, as_of: Date.current, options: nil)
+      super(organization: organization, from: nil, to: as_of, options: options)
     end
-    attr_reader :as_of
+
+    def as_of    = to
+    def title    = "Payables aging"
+    def subtitle = "As of #{as_of.strftime('%b %-d, %Y')}"
+
+    def to_table
+      Table.new(title: title, subtitle: subtitle,
+                columns: [ Table::Column.new(label: "Vendor", type: :text), *BUCKETS.map { |b| Table::Column.new(label: b, type: :money) },
+                           Table::Column.new(label: "Total", type: :money) ],
+                rows: rows.map { |r| Table::Row.new(kind: :row, cells: [ r.contact_name, *BUCKETS.map { |b| r.buckets[b].zero? ? nil : r.buckets[b] }, r.total ]) } +
+                      [ Table::Row.new(kind: :total, cells: [ "Totals", *BUCKETS.map { |b| totals_by_bucket[b] }, grand_total ]) ])
+    end
 
     def rows
       @rows ||= outstanding_bills

@@ -273,22 +273,17 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     shoot("dashboard")
   end
 
-  test "reports on a phone: the balance sheet stacks, wide tables freeze the account column" do
-    visit "/reports/balance_sheet"
+  test "reports on a phone: the balance sheet fits, wide tables freeze the account column" do
+    visit "/reports/balance_sheet?compare_count=6"
     assert_fits_viewport("balance sheet")
-    columns = all(".report-columns > *").map { |c| c.native.location.x }
-    assert_equal 1, columns.uniq.size, "assets and liabilities stack"
+    cell = find("table.report-table tbody tr td[data-frozen]", match: :first)
+    assert_equal "sticky", page.evaluate_script("getComputedStyle(arguments[0]).position", cell.native)
 
     visit "/reports/profit_and_loss_by_tracking"
     assert_fits_viewport("P&L by tracking")
-    cell = find("table.frozen-first tbody tr td[data-frozen]", match: :first)
+    cell = find("table.report-table tbody tr td[data-frozen]", match: :first)
     assert_equal "sticky", page.evaluate_script("getComputedStyle(arguments[0]).position", cell.native)
     shoot("tracking pnl")
-
-    on_desktop
-    visit "/reports/balance_sheet"
-    columns = all(".report-columns > *").map { |c| c.native.location.x }
-    assert_equal 2, columns.uniq.size, "side by side on a desktop"
   end
 
   test "a contact's activity reads as cards and the trial balance keeps the account in view" do
@@ -296,7 +291,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     assert_no_selector "table thead", visible: true
     assert_selector "td[data-cell=primary]", text: /Invoice INV-/, visible: true
     visit "/reports/trial_balance"
-    cell = find("table.frozen-first tbody tr td[data-frozen]", match: :first)
+    cell = find("table.report-table tbody tr td[data-frozen]", match: :first)
     assert_equal "sticky", page.evaluate_script("getComputedStyle(arguments[0]).position", cell.native)
   end
 

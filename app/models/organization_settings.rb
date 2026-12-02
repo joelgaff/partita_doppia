@@ -22,8 +22,13 @@ class OrganizationSettings < ApplicationRecord
   def mailing_address_lines = mailing_address.to_s.lines.map(&:strip).compact_blank
   def payment_instructions_lead = "Make payments to #{organization.name} and send to"
   validates :invoice_next_number, numericality: { only_integer: true, greater_than_or_equal_to: 1 }, allow_nil: true
+  validates :financial_year_end_month, inclusion: { in: 1..12, message: "must be a month" }
   validate  :control_accounts_stay_set
   validate  :billable_income_is_revenue
+
+  # The first day of the financial year a date falls in. The year ends on the
+  # last day of `financial_year_end_month`.
+  def financial_year_start(date = Date.current) = Reports::Period.fiscal_year_start(date, financial_year_end_month)
 
   # Which documents post to each control account.
   CONTROL_ACCOUNTS = { receivable_account: :invoices, payable_account: :bills }.freeze

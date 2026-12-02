@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_005012) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_100000) do
     t.integer "billable_income_account_id"
     t.string "email_copy_to"
     t.text "mailing_address"
+    t.integer "financial_year_end_month", default: 12, null: false
     t.index ["bank_account_id"], name: "index_organization_settings_on_bank_account_id"
     t.index ["billable_income_account_id"], name: "index_organization_settings_on_billable_income_account_id"
     t.index ["organization_id"], name: "index_organization_settings_on_organization_id", unique: true
@@ -398,6 +399,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_100000) do
     t.index ["organization_id", "active", "next_run_on"], name: "idx_on_organization_id_active_next_run_on_c143cc789f"
     t.index ["organization_id"], name: "index_recurring_invoices_on_organization_id"
     t.index ["receivable_account_id"], name: "index_recurring_invoices_on_receivable_account_id"
+  end
+
+  create_table "saved_reports", force: :cascade do |t|
+    t.integer "organization_id", null: false
+    t.string "report_type", null: false
+    t.string "name", null: false
+    t.json "options", default: {}, null: false
+    t.json "layout", default: {}, null: false
+    t.boolean "favorite", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "organization_id, lower(name)", name: "index_saved_reports_on_organization_and_name", unique: true
+    t.index ["organization_id"], name: "index_saved_reports_on_organization_id"
   end
 
   create_table "tax_rates", force: :cascade do |t|
@@ -544,6 +558,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_100000) do
   add_foreign_key "payments", "organizations"
   add_foreign_key "plutus_accounts", "plutus_accounts", column: "billing_income_account_id"
   add_foreign_key "recurring_invoices", "organizations"
+  add_foreign_key "saved_reports", "organizations"
   add_foreign_key "tax_rates", "organizations"
   add_foreign_key "tracking_categories", "organizations"
   add_foreign_key "tracking_options", "tracking_categories"

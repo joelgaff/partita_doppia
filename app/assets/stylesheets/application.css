@@ -393,7 +393,6 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 24px 0; }
 .quick-actions { display: none; }    /* phones only; the page header carries the buttons elsewhere */
 
 /* ── Reports: two columns that stack, and a frozen name column ──────────── */
-.report-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
 /* ── Search box above a list ────────────────────────────────────────────── */
 .search-bar { margin: 0 0 12px; }
@@ -786,6 +785,46 @@ textarea { resize: vertical; min-height: 60px; }
 }
 .data-table tbody tr:hover .subtotal td { background: var(--panel-head); }
 
+/* Reports: the shared toolbar, header block and table. A wide report scrolls
+   inside its own box with the account name pinned, so the page never does. */
+.report-toolbar .report-pair { display: flex; gap: 6px; }
+.report-toolbar select, .report-toolbar input[type="date"] { min-width: 0; }
+.report-more { position: relative; }
+.report-more > summary { list-style: none; cursor: pointer; }
+.report-more > summary::-webkit-details-marker { display: none; }
+.report-more-panel {
+  position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; min-width: 240px;
+  display: grid; gap: 8px; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--rule-lit); border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.app-form .report-check { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.report-head { margin: 0 0 14px; }
+.report-head h2 { margin: 0 0 2px; font-size: 18px; color: var(--ink-bright); }
+.report-head .muted { font-size: 13px; }
+.report-scroll { overflow-x: auto; }
+.report-table { white-space: nowrap; }
+.report-table [data-frozen] { position: sticky; left: 0; z-index: 1; background: var(--panel); white-space: normal; min-width: 180px; }
+.report-table tr.section td { padding-top: 16px; font-weight: 600; color: var(--ink-bright); border-top: 0; }
+.report-table tr.section [data-frozen], .report-table tr.subtotal [data-frozen], .report-table tr.grand-total [data-frozen] { background: var(--panel); }
+.report-table td.num a { color: inherit; text-decoration: none; }
+.report-table td.num a:hover { text-decoration: underline; }
+.report-table td.negative { color: var(--danger); }
+.report-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.report-save { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.report-save form { display: flex; gap: 6px; margin: 0; }
+.report-save-as input[type="text"] { width: 180px; }
+turbo-frame[busy] .report-table { opacity: 0.5; }
+
+@media print {
+  /* A report prints as the statement alone: no toolbar, no export links, ink on paper. */
+  .report-toolbar, .report-foot, .report-head ~ .notice a { display: none !important; }
+  .report-scroll { overflow: visible; }
+  .report-head h2, .report-table td, .report-table th, .report-table tr.section td, .report-table .grand-total td { color: #111; }
+  .report-table [data-frozen] { position: static; background: #fff !important; }
+  .report-table td.negative { color: #111; }
+}
+
 /* Breakdown rows under a line (retained earnings by year). */
 .data-table tr.detail td { padding-top: 2px; padding-bottom: 2px; border-top: 0; }
 .data-table tr.detail td:nth-child(2) { padding-left: 2.2em; }
@@ -1155,7 +1194,11 @@ input[type="file"]::file-selector-button:hover { background: rgba(41, 74, 120, 0
 
   /* Reports: sections stack; a wide table drops the code column and keeps
      the account name in view while the figures scroll sideways. */
-  .report-columns { grid-template-columns: 1fr; gap: 14px; }
+  .report-table .report-code { display: none; }
+  .report-table { white-space: normal; }
+  .report-table td.num, .report-table th.num { white-space: nowrap; }
+  .report-table [data-frozen] { min-width: 0; max-width: 42vw; overflow-wrap: anywhere; box-shadow: 1px 0 0 var(--rule-lit); }
+  .report-save { margin-left: 0; }
   .frozen-first td:first-child, .frozen-first th:first-child { display: none; }
   .frozen-first [data-frozen] {
     position: sticky; left: 0; z-index: 1; background: var(--panel);

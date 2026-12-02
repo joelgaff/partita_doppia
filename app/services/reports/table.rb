@@ -1,0 +1,36 @@
+module Reports
+  # A report laid out as rows of cells, the one shape the page, the CSV and the
+  # PDF are all drawn from. Cells line up with the columns; a cell is text, a
+  # BigDecimal, a Date or nil.
+  Table = Struct.new(:title, :subtitle, :columns, :rows, keyword_init: true) do
+    def filename(extension) = "#{[ title, subtitle ].compact.join(' ').parameterize}.#{extension}"
+
+    # The headings of its sections, in order.
+    def sections = rows.select { |r| r.kind == :section }.filter_map { |r| r.cells.compact.first }
+
+    # A copy under another title.
+    def titled(title) = self.class.new(**to_h, title: title)
+
+    # A copy without the named sections: each goes from its heading to the row
+    # before the next heading or grand total.
+    def without_sections(names)
+      hiding = false
+      kept = rows.reject do |row|
+        hiding = names.include?(row.cells.compact.first) if row.kind == :section
+        hiding = false if row.kind == :total
+        hiding
+      end
+      self.class.new(**to_h, rows: kept)
+    end
+  end
+
+  class Table
+    # `type` says how a cell reads (:text, :money, :percent); `source` is the
+    # report column behind a money column, for the link to its transactions.
+    Column = Struct.new(:label, :type, :source, keyword_init: true)
+
+    # `kind` is :section (a heading), :row, :subtotal, :total or :note.
+    # `account` is the account a row is about, when there is one.
+    Row = Struct.new(:kind, :cells, :account, keyword_init: true)
+  end
+end
