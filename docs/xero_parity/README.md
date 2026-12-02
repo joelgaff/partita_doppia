@@ -4,8 +4,9 @@ Plans for the Xero reports and features Partita Doppia doesn't have yet, written
 survey of a live Xero organisation (US edition, December 2026) shortly before Xero access ends.
 Each plan holds what the Xero screen showed, so the work can be done without Xero open.
 
-Nothing here is built yet. Each plan ends with a **Prompt** section to paste into Claude Code
-when it's time to build it.
+The status column in the table below says which plans are built. Each plan ends with a **Prompt**
+section to paste into Claude Code when it's time to build it, and the built ones with an **As built**
+section saying what was done and what was left out.
 
 ## Working agreement (how Joel wants these built)
 
@@ -104,18 +105,18 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 | 01 | [Report framework](01_REPORT_FRAMEWORK.md) | Date ranges, compare periods, filters, export, saved custom reports | M | ☑ built (branch `xero-parity-01-report-framework`) |
 | 02 | [Profit and loss, full](02_PROFIT_AND_LOSS.md) | Income Statement: sections, gross profit, monthly columns, % of income, custom reports | M | ☑ built (Xero acceptance check outstanding, see `BACKLOG.md`) |
 | 03 | [Cash basis](03_CASH_BASIS.md) | "Accounting basis: Cash" on every P&L-type report | L | ☑ built (Xero acceptance check outstanding, see `BACKLOG.md`) |
-| 04 | [Budgets](04_BUDGETS.md) | Budget Manager, Budget Summary, Budget Variance | M | ☐ |
-| 05 | [Ledger reports](05_LEDGER_REPORTS.md) | Account Transactions, Account Summary, GL Summary, GL Detail, Journal Report, Trial Balance by date range, Owner's Equity Summary, GL Exceptions | M | ☐ |
-| 06 | [Bank reports](06_BANK_REPORTS.md) | Bank Summary, Bank Reconciliation (summary/detail), Duplicate Statement Lines, Uncoded Statement Lines | M | ☐ |
-| 07 | [Cash flow reports](07_CASH_FLOW_REPORTS.md) | Cash Summary, Business Cash Flow Summary, Short-term cash flow projection | M | ☐ |
+| 04 | [Budgets](04_BUDGETS.md) | Budget Manager, Budget Summary, Budget Variance | M | ☑ built (import layout unchecked against a real export, see `BACKLOG.md`) |
+| 05 | [Ledger reports](05_LEDGER_REPORTS.md) | Account Transactions, Account Summary, GL Summary, GL Detail, Journal Report, Trial Balance by date range, Owner's Equity Summary, GL Exceptions | M | ☑ built |
+| 06 | [Bank reports](06_BANK_REPORTS.md) | Bank Summary, Bank Reconciliation (summary/detail), Duplicate Statement Lines, Uncoded Statement Lines | M | ☑ built (shareable uncoded lines left out) |
+| 07 | [Cash flow reports](07_CASH_FLOW_REPORTS.md) | Cash Summary, Business Cash Flow Summary, Short-term cash flow projection | M | ☑ built |
 | 08 | [Products and services](08_PRODUCTS_AND_SERVICES.md) | Item catalogue on invoice lines, Sales by Item | M | set aside |
-| 09 | [Sales and purchases reports](09_SALES_AND_PURCHASES_REPORTS.md) | AR/AP Aging Detail, Receivable/Payable Invoice Summary and Detail, Customer Invoice Activity, Supplier Bill Activity, Contact Transactions Summary, Income and Expenses by Contact, Billable Expenses Outstanding, customer statements | M | ☐ |
+| 09 | [Sales and purchases reports](09_SALES_AND_PURCHASES_REPORTS.md) | AR/AP Aging Detail, Receivable/Payable Invoice Summary and Detail, Customer Invoice Activity, Supplier Bill Activity, Contact Transactions Summary, Income and Expenses by Contact, Billable Expenses Outstanding, customer statements | M | ☑ built |
 | 10 | [Executive summary and dashboard](10_EXECUTIVE_SUMMARY.md) | Executive Summary, Business snapshot, Management Report pack, account graphs | M | set aside |
-| 11 | [Tracking summary](11_TRACKING_SUMMARY.md) | Tracking Summary, "Compare Class" and "Compare Event Year" P&L formats | S | ☐ |
+| 11 | [Tracking summary](11_TRACKING_SUMMARY.md) | Tracking Summary, "Compare Class" and "Compare Event Year" P&L formats | S | ☑ built |
 | 12 | [Tax: 1099 and sales tax](12_TAX_1099_AND_SALES_TAX.md) | 1099 report, Sales Tax Report, Tax Reconciliation | M | set aside |
 | 13 | [Contact groups](13_CONTACT_GROUPS.md) | Contact groups (used today: customers, suppliers, contract labour) | S | set aside |
 | 14 | [Checks](14_CHECKS.md) | Purchases → Checks: numbered checks, printing | S | set aside |
-| 15 | [Books control](15_BOOKS_CONTROL.md) | Financial year, lock dates, History and notes, Assurance dashboard | M | ☐ |
+| 15 | [Books control](15_BOOKS_CONTROL.md) | Financial year, lock dates, History and notes, Assurance dashboard | M | ☑ built (year end day left out, see `BACKLOG.md`) |
 | 16 | [Quotes and purchase orders](16_QUOTES_AND_PURCHASE_ORDERS.md) | Quotes (rarely used), purchase orders (unused) | M | set aside |
 
 Sizes: S is a day or less, M is a few days, L is a week or more.

@@ -75,6 +75,19 @@ Nothing.
    budget a negative one, zero budget a blank %.
 5. A controller and system test for the grid: edit a cell, the total updates, save persists.
 
+## As built
+
+- `Budget`, `BudgetLine`, `Budgets::Grid`, `Budgets::SaveGrid`, `Budgets::CsvExport`,
+  `Imports::XeroBudgetService`, `Reports::BudgetSummary`, `Reports::BudgetVariance`, the `budget_id`
+  option on the profit and loss, and the Budget Manager under Reports → Budgets. `CLAUDE.md` has the
+  working notes.
+- The importer was written from the layout described above, not from a real export: none had been
+  made yet. It finds the heading row wherever it is and passes over titles, section headings and
+  totals, so it should take the real file; check it against one (`BACKLOG.md`).
+- A zero in an imported file is an empty cell. CSV only: a spreadsheet is saved as CSV first.
+- A budget for one tracking option is compared with that option's actuals.
+- Only profit and loss accounts are budgeted.
+
 ## Prompt
 
 > Build plan 04 in `docs/xero_parity/04_BUDGETS.md`: `Budget` and `BudgetLine`, a Budget Manager

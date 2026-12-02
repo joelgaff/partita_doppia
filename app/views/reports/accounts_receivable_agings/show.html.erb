@@ -1,10 +1,5 @@
-<% content_for :title, "Receivables aging" %>
-<header class="page-header">
-  <h1>AR Aging</h1>
-</header>
-
-<%= render "reports/toolbar", url: reports_accounts_receivable_aging_path, report: @report, options: @options %>
+<% lead = render("reports/narrow", options: @options, aging: @report, detail: @report.detail, detail_label: "List every invoice") %>
 <% empty = capture do %>
   <p class="empty-state">No outstanding customer balances 🎉</p>
 <% end %>
-<%= render "reports/body", report: @report, options: @options, content: (empty if @report.rows.empty?) %>
+<%= render "reports/page", lead: lead, content: (empty if @report.rows.empty?) %>

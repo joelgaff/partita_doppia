@@ -1,0 +1,23 @@
+<% content_for :title, "New budget" %>
+<header class="page-header">
+  <h1>New budget</h1>
+</header>
+
+<%= form_with model: @budget, url: reports_budgets_path, class: "app-form", data: bridge_form_data("Add budget") do |f| %>
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true, maxlength: 80, placeholder: "e.g. Overall Budget" %>
+  </div>
+  <% options = tracking_categories.flat_map { |c| c.options.map { |o| [ o.label, o.id ] } } %>
+  <% if options.any? %>
+    <div class="field">
+      <%= f.label :tracking_option_id, "For (optional)" %>
+      <%= f.select :tracking_option_id, options_for_select([ [ "The whole organisation", "" ] ] + options, @budget.tracking_option_id) %>
+      <p class="muted" style="margin:4px 0 0;font-size:13px;">A budget for one event or class is compared with that option's income and expenses only.</p>
+    </div>
+  <% end %>
+  <div class="form-actions">
+    <%= f.submit "Add budget", class: "btn btn-primary" %>
+    <%= link_to "Cancel", reports_budgets_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

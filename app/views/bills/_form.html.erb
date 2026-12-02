@@ -24,6 +24,11 @@
       <%= f.label :date, "Bill date" %>
       <%= f.date_field :date %>
     </div>
+
+    <div class="field">
+      <%= bill.label :due_date, "Due (30 days after the bill date if left empty)" %>
+      <%= bill.date_field :due_date %>
+    </div>
   <% end %>
 
   <div class="field">

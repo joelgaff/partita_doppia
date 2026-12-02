@@ -1,6 +1,9 @@
 <header class="page-header">
   <h1><%= @contact.name %></h1>
-  <%= link_to "Edit", edit_contact_path(@contact), class: "btn btn-secondary" %>
+  <div>
+    <%= link_to "Transactions", reports_contact_transactions_path(contact_id: @contact.id), class: "btn btn-secondary" %>
+    <%= link_to "Edit", edit_contact_path(@contact), class: "btn btn-secondary" %>
+  </div>
 </header>
 
 <dl class="app-form" style="display:grid;grid-template-columns:auto 1fr;gap:8px 20px;">

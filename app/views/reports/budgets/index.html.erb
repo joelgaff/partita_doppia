@@ -1,0 +1,26 @@
+<% content_for :title, "Budgets" %>
+<header class="page-header">
+  <h1>Budgets</h1>
+  <%= link_to "New budget", new_reports_budget_path, class: "btn btn-primary" %>
+</header>
+
+<% if @budgets.empty? %>
+  <p class="empty-state">No budgets yet. A budget is a figure for each income and expense account, month by month; the budget reports compare it with what happened.</p>
+<% else %>
+  <table class="data-table">
+    <thead><tr><th>Budget</th><th>For</th><th>Months</th><th></th></tr></thead>
+    <tbody>
+      <% @budgets.each do |budget| %>
+        <tr id="<%= dom_id(budget) %>">
+          <td data-cell="primary"><%= link_to budget.name, edit_reports_budget_path(budget) %></td>
+          <td class="muted"><%= budget.tracking_option&.label || "The whole organisation" %></td>
+          <td class="muted"><%= (span = budget.months) ? "#{span.first.strftime('%b %Y')} to #{span.last.strftime('%b %Y')}" : "Empty" %></td>
+          <td class="num">
+            <%= link_to "Summary", reports_budget_summary_path(budget_id: budget.id) %> ·
+            <%= link_to "Variance", reports_budget_variance_path(budget_id: budget.id) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -72,6 +72,23 @@ Imports dedupe on `external_id` and on a composite index. `ignore` exists on sta
 5. If the share is built: token lookup, expiry, the same 404 for every bad link, comment saves,
    no script tags in the public layout.
 
+## As built
+
+- `Reports::BankSummary`, `Reports::BankReconciliation` (summary, and `detail` for every line) and
+  `Reports::DuplicateStatementLines`, each under Reports; the reconcile page links to the
+  reconciliation report.
+- The equation is the one Xero prints: books + outstanding payments − outstanding receipts +
+  statement lines not yet reconciled = the statement balance to expect, then the difference from
+  the statement balance. The statement balance is the one typed in, else the bank's own from the
+  feed rolled back to the date, else the imported lines added up
+  (`Reconciliation::Summary.statement_balance`); the page says which, and warns when it is only
+  the lines added up.
+- Postings to the bank's ledger account dated before its first statement line are taken as
+  cleared, so imported history doesn't flood the outstanding lists.
+- Every figure is in the statement's sign: a card owing is negative.
+- The detail lists rather than folds: the shared report table has no collapsible sections.
+- Not built: the shareable uncoded-lines page (left for a separate ask, as the prompt says).
+
 ## Prompt
 
 > Build plan 06 in `docs/xero_parity/06_BANK_REPORTS.md`: Bank Summary, a Bank Reconciliation

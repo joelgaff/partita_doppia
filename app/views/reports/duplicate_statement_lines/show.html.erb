@@ -1,0 +1,7 @@
+<% intro = capture do %>
+  <p class="report-note">
+    Statement lines in one account with the same date, amount and payee. If one of a pair is a second copy, ignore it on
+    <%= link_to "Reconcile", bank_transactions_path, data: { turbo_frame: "_top" } %>.
+  </p>
+<% end %>
+<%= render "reports/page", notice: intro %>

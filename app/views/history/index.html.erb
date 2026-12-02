@@ -1,0 +1,25 @@
+<% content_for :title, "History" %>
+<header class="page-header">
+  <h1>History</h1>
+  <%= link_to "Assurance", assurance_path, class: "btn btn-secondary" %>
+</header>
+
+<%= form_with url: history_path, method: :get, class: "app-form filter-bar" do |f| %>
+  <div class="field">
+    <%= f.label :user_id, "Who" %>
+    <%= f.select :user_id, options_for_select([ [ "Anyone", "" ] ] + @people.map { |u| [ u.name.presence || u.email_address, u.id ] }, params[:user_id].to_s), {}, data: { no_combobox: true } %>
+  </div>
+  <div class="field">
+    <%= f.label :kind, "Kind" %>
+    <%= f.select :kind, options_for_select([ [ "Everything", "" ] ] + AuditEvent::KINDS.map { |type, name| [ name, type ] }, params[:kind].to_s), {}, data: { no_combobox: true } %>
+  </div>
+  <div class="field"><%= f.label :from, "From" %><%= f.date_field :from, value: params[:from] %></div>
+  <div class="field"><%= f.label :to, "To" %><%= f.date_field :to, value: params[:to] %></div>
+  <%= f.submit "Show", class: "btn btn-primary" %>
+  <% csv = history_path(request.query_parameters.except("page").merge(format: :csv)) %>
+  <%= link_to "CSV", csv, class: "btn btn-secondary", data: { turbo: false, controller: "bridge--share", action: "click->bridge--share#share", bridge_url: csv } %>
+<% end %>
+
+<p class="report-note">Every record made, changed or removed here since the log began. Imports are not in it.</p>
+<%= render "history/events", events: @events %>
+<%= render "shared/pagination" %>

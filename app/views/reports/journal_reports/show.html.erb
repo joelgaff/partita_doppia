@@ -1,0 +1,7 @@
+<% picker = capture do %>
+  <div class="field">
+    <%= label_tag :source, "Source" %>
+    <%= select_tag :source, options_for_select([ [ "Every kind", "" ] ] + (@report.sources | [ @report.source ].compact), @report.source.to_s), data: { no_combobox: true } %>
+  </div>
+<% end %>
+<%= render "reports/page", lead: picker %>

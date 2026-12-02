@@ -11,6 +11,8 @@ class BankAccount < ApplicationRecord
   }.freeze
 
   belongs_to :organization
+  include Auditable
+  audited organization: ->(b) { b.organization }, label: ->(b) { b.name }, only: %w[kind institution last_four archived_at]
   belongs_to :account, class_name: "Plutus::Account", autosave: true
   belongs_to :bank_feed, optional: true
   has_many   :payments,          dependent: :restrict_with_error

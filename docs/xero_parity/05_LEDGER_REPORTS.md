@@ -64,6 +64,22 @@ comes first, because every other report drills down into it. Depends on plan 01.
 5. Trial Balance by range: the closing column equals today's trial balance as at `to`.
 6. Ledger Exceptions: a fixture with one outlier flags it, and steady accounts flag nothing.
 
+## As built
+
+- **Account transactions** is `Reports::GeneralLedger`, still at `/reports/general_ledger` (and
+  `/reports/account_transactions`), with `account_id=all` for the general ledger in detail. Source,
+  reference and contact are always shown rather than optional. With a tracking filter the postings
+  are document and journal lines, so control accounts have none. Figures on a tracking-filtered
+  report open it under the same filter.
+- `Reports::GeneralLedgerSummary`, `Reports::AccountSummary`, `Reports::JournalReport`,
+  `Reports::EquitySummary` and `Reports::LedgerExceptions` each have a page under Reports.
+- **Trial balance**: with no start date it is balances as at the date (it now opens that way);
+  with one it adds opening, debit and credit columns. Before this it showed movement over a range.
+- **Exceptions** judges an account only once it has six lines in the twelve months, and flags a
+  tax rate only when at least three quarters of the account's lines agree on another.
+- Not built: grouping by contact, optional columns, comparison columns on the equity summary,
+  paging the all-accounts ledger (`BACKLOG.md`).
+
 ## Prompt
 
 > Build plan 05 in `docs/xero_parity/05_LEDGER_REPORTS.md` on the plan 01 framework: widen the
