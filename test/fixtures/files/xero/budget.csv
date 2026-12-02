@@ -1,0 +1,19 @@
+Overall Budget
+Example Organisation
+January 2026 to June 2026
+
+Account,Jan-26,Feb-26,Mar-26,Apr-26,May-26,Jun-26
+Income
+Sales (200),"1,000.00","1,200.00",900.00,0.00,0.00,"2,500.00"
+Grants (210),0.00,0.00,500.00,0.00,0.00,0.00
+Total Income,"1,000.00","1,200.00","1,400.00",0.00,0.00,"2,500.00"
+Less Cost of Sales
+Materials (300),300.00,300.00,300.00,0.00,0.00,0.00
+Total Cost of Sales,300.00,300.00,300.00,0.00,0.00,0.00
+Gross Profit,700.00,900.00,"1,100.00",0.00,0.00,"2,500.00"
+Less Operating Expenses
+Hosting (400),100.00,100.00,150.00,150.00,150.00,150.00
+Office Supplies,25.00,,,,,
+Carrier Pigeons (499),10.00,0.00,0.00,0.00,0.00,0.00
+Total Operating Expenses,135.00,100.00,150.00,150.00,150.00,150.00
+Net Profit,565.00,800.00,950.00,-150.00,-150.00,"2,350.00"
