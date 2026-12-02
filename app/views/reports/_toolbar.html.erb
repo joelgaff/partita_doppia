@@ -1,8 +1,8 @@
-<%# The settings every report shares. Submitting redraws only the report's frame and moves the address with it. %>
+<%# The settings every report shares; `lead` is a field of the page's own (an account, a category). Submitting redraws only the report's frame and moves the address with it. %>
 <% offers = ->(feature) { report.class.offers?(feature) } %>
 <%= form_with url: url, method: :get, class: "app-form filter-bar report-toolbar",
       data: { controller: "report-options", turbo_frame: dom_id(Current.organization, :report), turbo_action: "advance" } do |f| %>
-  <%= yield f if block_given? %>
+  <%= local_assigns[:lead] %>
   <div class="field">
     <%= f.label :preset, report.class.as_of? ? "As of" : "Date range" %>
     <%= f.select :preset, options_for_select(report_preset_choices(report), options.preset.to_s), {},

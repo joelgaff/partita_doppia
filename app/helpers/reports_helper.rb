@@ -22,8 +22,13 @@ module ReportsHelper
 
   REPORT_ROW_CLASSES = { section: "section", subtotal: "subtotal", total: "grand-total", note: "detail" }.freeze
 
+  # What a report page is about besides its options, kept through every link.
+  REPORT_SUBJECTS = %w[account_id tracking_category_id].freeze
+
   # This report's address with these options, for the export and save links.
-  def report_path_with(options, **extra) = url_for(options.to_query.merge(extra).merge(only_path: true))
+  def report_path_with(options, **extra)
+    url_for(request.query_parameters.slice(*REPORT_SUBJECTS).merge(options.to_query).merge(extra).merge(only_path: true))
+  end
 
   def report_preset_choices(report)
     names = report.class.as_of? ? Reports::Period::PRESETS.slice(:this_month, :last_month, :last_quarter, :last_financial_year) : Reports::Period::PRESETS

@@ -1,55 +1,55 @@
+<% content_for :title, "General ledger" %>
 <header class="page-header">
   <h1>General Ledger</h1>
 </header>
 
-<%= form_with url: reports_general_ledger_path, method: :get, class: "app-form filter-bar" do |f| %>
-  <div class="field" style="margin:0;flex:1;">
-    <%= f.label :account_id, "Account" %>
-    <%= f.collection_select :account_id, @accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name} (#{a.type.demodulize})" }, selected: @account&.id %>
-  </div>
-  <div class="field" style="margin:0;">
-    <%= f.label :from, "From" %>
-    <%= f.date_field :from, value: @from %>
-  </div>
-  <div class="field" style="margin:0;">
-    <%= f.label :to, "To" %>
-    <%= f.date_field :to, value: @to %>
-  </div>
-  <%= f.submit "Run", class: "btn btn-primary" %>
-<% end %>
-
 <% if @account && @report %>
-  <p class="muted" style="margin:0 0 12px;font-size:13px;">
-    Opening balance: <strong>$<%= number_with_precision(@report.opening_balance, precision: 2, delimiter: ",") %></strong> ·
-    Closing balance: <strong>$<%= number_with_precision(@report.closing_balance, precision: 2, delimiter: ",") %></strong> ·
-    <%= link_to "Recode these", new_recoding_path(account_id: @account.id, from: @from&.iso8601, to: @to&.iso8601) %>
-  </p>
+  <% picker = capture do %>
+    <div class="field" style="flex:1;">
+      <%= label_tag :account_id, "Account" %>
+      <%= select_tag :account_id, options_from_collection_for_select(@accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name} (#{a.type.demodulize})" }, @account.id) %>
+    </div>
+  <% end %>
+  <%= render "reports/toolbar", url: reports_general_ledger_path, report: @report, options: @options, lead: picker %>
 
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Date</th>
-        <th>Description</th>
-        <th class="num">Debit</th>
-        <th class="num">Credit</th>
-        <th class="num">Balance</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @report.lines.each do |l| %>
-        <tr>
-          <td><%= l.date&.iso8601 %></td>
-          <td><%= link_to_if entry_path_for(l.entry.commercial_document), l.description, entry_path_for(l.entry.commercial_document) %></td>
-          <td class="num"><%= l.debit.positive?  ? "$#{number_with_precision(l.debit,  precision: 2, delimiter: ',')}" : "" %></td>
-          <td class="num"><%= l.credit.positive? ? "$#{number_with_precision(l.credit, precision: 2, delimiter: ',')}" : "" %></td>
-          <td class="num">$<%= number_with_precision(l.running_balance, precision: 2, delimiter: ",") %></td>
-        </tr>
-      <% end %>
-      <% if @report.lines.empty? %>
-        <tr><td colspan="5" class="muted" style="text-align:center;">No entries in this window.</td></tr>
-      <% end %>
-    </tbody>
-  </table>
+  <%# The ledger keeps its own table: each posting opens the document behind it. %>
+  <% ledger = capture do %>
+    <p class="muted" style="margin:0 0 12px;font-size:13px;">
+      Opening balance: <strong><%= money(@report.opening_balance) %></strong> ·
+      Closing balance: <strong><%= money(@report.closing_balance) %></strong> ·
+      <%= link_to "Recode these", new_recoding_path(account_id: @account.id, from: @report.from&.iso8601, to: @report.to&.iso8601), data: { turbo_frame: "_top" } %>
+    </p>
+
+    <div class="report-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th class="num">Debit</th>
+            <th class="num">Credit</th>
+            <th class="num">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report.lines.each do |l| %>
+            <% path = entry_path_for(l.entry.commercial_document) %>
+            <tr>
+              <td><%= l.date&.iso8601 %></td>
+              <td><%= link_to_if path, l.description, path, data: { turbo_frame: "_top" } %></td>
+              <td class="num"><%= l.debit.positive?  ? money(l.debit)  : "" %></td>
+              <td class="num"><%= l.credit.positive? ? money(l.credit) : "" %></td>
+              <td class="num"><%= money(l.running_balance) %></td>
+            </tr>
+          <% end %>
+          <% if @report.lines.empty? %>
+            <tr><td colspan="5" class="muted" style="text-align:center;">No entries in this window.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+  <%= render "reports/body", report: @report, options: @options, content: ledger %>
 <% else %>
   <p class="empty-state">No accounts yet — import a Chart of Accounts to get started.</p>
 <% end %>

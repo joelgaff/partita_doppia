@@ -130,6 +130,78 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_equal "1099.50", rows.last.last
   end
 
+  test "the trial balance is on the shared page and exports" do
+    get reports_trial_balance_path(march)
+    assert_select "form.report-toolbar[action=?]", reports_trial_balance_path do
+      assert_select "select[name=compare_count]", 0
+      assert_select "input[type=checkbox][name=show_codes]"
+      assert_select "input[type=checkbox][name=percent_of_income]", 0
+    end
+    assert_select "#{frame} table.report-table tr.grand-total td.num", text: "$1,300.50", count: 2
+    assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31")
+
+    get reports_trial_balance_path(march.merge(format: :csv))
+    assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], CSV.parse(response.body).first
+    assert_match(/trial-balance-mar-2026\.csv/, response.headers["Content-Disposition"])
+  end
+
+  test "the general ledger keeps its account through the toolbar and the export" do
+    get reports_general_ledger_path(march.merge(account_id: @sales.id))
+    assert_select "form.report-toolbar[action=?]", reports_general_ledger_path do
+      assert_select "select[name=account_id] option[selected][value=?]", @sales.id.to_s
+      assert_select "input[type=date][name=from][value='2026-03-01']"
+    end
+    assert_select "#{frame} .report-head", text: /200 Sales/
+    assert_select "#{frame} table tbody tr td a", text: /Invoice/   # a posting still opens its document
+    assert_select "#{frame} a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31", format: :csv), text: "CSV"
+
+    get reports_general_ledger_path(march.merge(account_id: @sales.id, format: :csv))
+    rows = CSV.parse(response.body)
+    assert_equal [ "Date", "Description", "Debit", "Credit", "Balance" ], rows.first
+    assert_equal [ "2026-03-05", "1000.00", "1400.00" ], rows[2].values_at(0, 3, 4)   # February's 400 is the opening balance
+    assert_equal "Closing balance", rows.last[1]
+  end
+
+  test "the agings are on the shared page and export" do
+    get reports_accounts_receivable_aging_path(as_of: "2026-04-30")
+    assert_select "form.report-toolbar input[type=date][name=to][value='2026-04-30']"
+    assert_select "#{frame} .report-head h2", text: "Receivables aging"
+    assert_select "#{frame} table.report-table thead th", text: "31-60"
+    assert_select "#{frame} tr.grand-total td.num", text: "$1,400.00", count: 1
+
+    get reports_accounts_receivable_aging_path(as_of: "2026-04-30", format: :csv)
+    assert_equal [ "Acme", "400.00", "1000.00", nil, nil, nil, "1400.00" ], CSV.parse(response.body)[1]
+
+    get reports_accounts_payable_aging_path
+    assert_select "#{frame} .empty-state", text: /No outstanding vendor bills/
+    get reports_accounts_payable_aging_path(format: :csv)
+    assert_equal "Vendor", CSV.parse(response.body).first.first
+  end
+
+  test "P&L by tracking keeps its category through the toolbar and the export" do
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id))
+    assert_select "form.report-toolbar select[name=tracking_category_id] option[selected][value=?]", @klass.id.to_s
+    assert_select "#{frame} .report-head h2", text: "Profit and loss by Class"
+    assert_select "#{frame} table.report-table thead th", text: "Unassigned"
+    assert_select "#{frame}", text: /Ledger net income for the same period/
+    assert_select "#{frame} a[href=?]", reports_profit_and_loss_by_tracking_path(tracking_category_id: @klass.id, from: "2026-03-01", to: "2026-03-31", format: :csv)
+
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id, format: :csv))
+    assert_equal [ "Code", "Account", "North", "South", "Unassigned", "Total" ], CSV.parse(response.body).first
+  end
+
+  test "every report page has a title and takes a preset" do
+    { reports_trial_balance_path => "Trial balance", reports_balance_sheet_path => "Balance sheet",
+      reports_general_ledger_path => "General ledger", reports_accounts_receivable_aging_path => "Receivables aging",
+      reports_accounts_payable_aging_path => "Payables aging",
+      reports_profit_and_loss_by_tracking_path => "Profit and loss by tracking" }.each do |path, title|
+      get path, params: { preset: "last_month" }
+      assert_response :success, path
+      assert_select "title", text: /\A#{title}/
+      assert_select "select[name=preset] option[selected][value=last_month]", 1, path
+    end
+  end
+
   test "a report's page has a title for the app's navigation bar" do
     get reports_profit_and_loss_path
     assert_select "title", text: /\AProfit and loss/
