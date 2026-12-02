@@ -232,10 +232,15 @@
   it. `LockDate` (on `Document` and `Payment`, each saying which date it goes by) refuses create, update and
   destroy, and `ensure_unlocked!` guards the steps that skip validation (void, unwind). `LockedLine` holds a
   document's `LineItem`s and `JournalLine`s. `Current.importing` is let through. `Recoding` skips locked
-  documents (`Result#locked`); `Reconciliation::MatchDocument` and `Unmatch` refuse them.
+  documents (`Result#locked`); `Reconciliation::MatchDocument` and `Unmatch` refuse them. A document's type
+  record is locked with it (`Document#changes_the_books?`). Bank rules set off by a statement import run
+  outside `Current.importing`, so they answer to the lock and the history.
 - `Auditable` writes the organisation's history as `AuditEvent` rows (who, subject, action, the fields that
   changed; a `secret:` field only as "changed"; nothing during an import). A model opts in with
-  `audited organization:, label:, only:`. `/history` (`HistoryController`) lists, filters and exports it;
+  `audited organization:, label:, only:` (`also:` for changes kept on another row, a document's type record).
+  `AuditEvent.record!` is the one way a line is written: it keeps who did it as `actor_label`, as they were
+  named then. An import run writes one line for the run (`Imports::BaseService`), and emailing a statement
+  writes one on the contact. `/history` (`HistoryController`) lists, filters and exports it;
   `/assurance` (`AssuranceController`) is the activity heatmap and the changes worth a second look. An event
   on a document keeps `settled`: whether it had a payment or a matched bank line at the time.
   `DocumentEvent` is still each document's own history.
