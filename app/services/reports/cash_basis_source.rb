@@ -11,6 +11,21 @@ module Reports
   class CashBasisSource < LineSource
     SPOT = %w[Expense Deposit].freeze
 
+    # What recognising the period's payments does to the ledger's balances,
+    # { account_id => amount }: each line's share onto its own account, and the
+    # payment put back on the receivable or payable it was posted against. The
+    # two sides are equal, so a ledger that balanced still does.
+    def settlement_balances
+      totals = Hash.new(BigDecimal("0"))
+      payment_lines.each { |line| totals[line.account.id] += line.amount }
+      recognitions.each do |document, payment, _legs, _shares|
+        control = document.documentable.control_account
+        back    = side(document, payment.amount)   # the lines' side; the control account takes the other
+        totals[control.id] += signed(control, debit: back[:credit], credit: back[:debit])
+      end
+      totals
+    end
+
     private
 
     def all_lines = document_lines(SPOT) + journal_lines + payment_lines
@@ -18,18 +33,25 @@ module Reports
     def journals = super.where(documentable_id: JournalEntry.where(cash_basis: true).select(:id))
 
     def payment_lines
-      settled_documents.flat_map do |document|
+      recognitions.flat_map do |document, payment, legs, shares|
+        legs.zip(shares).reject { |_, share| share.zero? }.map do |leg, share|
+          build(leg[:item], document, account: leg[:account], date: payment.paid_on, **side(document, share))
+        end
+      end
+    end
+
+    # Every payment in the period with the document it settled, the document's
+    # legs and this payment's share of each.
+    def recognitions
+      @recognitions ||= settled_documents.flat_map do |document|
         legs = legs_of(document)
         paid = BigDecimal("0")
         had  = legs.map { BigDecimal("0") }
-        document.payments.sort_by { |p| [ p.paid_on, p.id ] }.flat_map do |payment|
+        document.payments.sort_by { |p| [ p.paid_on, p.id ] }.filter_map do |payment|
           paid  += payment.amount
           shares = shares_of(legs, had, paid / document.total, payment.amount)
           had    = had.zip(shares).map(&:sum)
-          next [] unless in_period?(payment.paid_on)
-          legs.zip(shares).reject { |_, share| share.zero? }.map do |leg, share|
-            build(leg[:item], document, account: leg[:account], date: payment.paid_on, **side(document, share))
-          end
+          [ document, payment, legs, shares ] if in_period?(payment.paid_on)
         end
       end
     end

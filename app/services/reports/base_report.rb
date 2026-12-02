@@ -128,8 +128,10 @@ module Reports
 
     private
 
-    def ledger_balances(period)
+    # `documents:` narrows it to what those documents posted.
+    def ledger_balances(period, documents: nil)
       rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })
+      rel = rel.where(plutus_entries: { commercial_document_type: "Document", commercial_document_id: documents.select(:id) }) if documents
       rel = rel.where(plutus_entries: { date: period.from.. }) if period.from
       rel = rel.where(plutus_entries: { date: ..period.to })   if period.to
       sums = rel.group("plutus_amounts.account_id", "plutus_accounts.type", "plutus_accounts.contra", "plutus_amounts.type").sum(:amount)

@@ -79,10 +79,14 @@ module Reports
     end
 
     def build(line, document, debit:, credit:, account: line.account, date: document.date)
-      grows_on_debit = BaseReport::DEBIT_NORMAL.include?(account.type) ^ account.contra
-      Line.new(account: account, date: date, amount: grows_on_debit ? debit - credit : credit - debit,
+      Line.new(account: account, date: date, amount: signed(account, debit: debit, credit: credit),
                tracking_option_ids: line.tracking_selections.map(&:tracking_option_id),
                contact_id: document.contact_id, document: document)
+    end
+
+    # An amount the way its account reads: an asset or expense grows with a debit.
+    def signed(account, debit:, credit:)
+      BaseReport::DEBIT_NORMAL.include?(account.type) ^ account.contra ? debit - credit : credit - debit
     end
 
     def wanted?(line)

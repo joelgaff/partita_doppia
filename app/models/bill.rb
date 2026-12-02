@@ -8,6 +8,7 @@ class Bill < ApplicationRecord
   scoped_to_organization :payable_account, organization: ->(b) { b.document&.organization }
 
   def settleable? = true
+  def control_account = payable_account
   def draftable?  = true
   def copyable?   = true
 

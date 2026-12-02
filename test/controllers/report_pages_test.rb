@@ -68,6 +68,17 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_equal "-150.50", CSV.parse(response.body).last.last
   end
 
+  test "the P&L by tracking and the balance sheet take the basis switch too" do
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id, basis: "cash"))
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+    assert_select "p", text: /Net income on cash basis for the same period/
+
+    get reports_balance_sheet_path(as_of: "2026-03-31", basis: "cash")
+    assert_select "form.report-toolbar select[name=basis] option[value=cash][selected]"
+    assert_select "#{frame} .report-head", text: /Cash basis/
+  end
+
   test "the report body carries a header block and the table" do
     get reports_profit_and_loss_path(march)
     assert_select frame do

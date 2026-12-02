@@ -57,7 +57,7 @@ class Reports::BalanceSheetTest < ActiveSupport::TestCase
   test "the table runs assets, liabilities, equity, with the earnings the ledger hasn't closed" do
     table = sheet(as_of: "2026-06-30").to_table
     assert_equal "Balance sheet", table.title
-    assert_equal "As of Jun 30, 2026", table.subtitle
+    assert_equal "As of Jun 30, 2026 · Accrual basis", table.subtitle
     assert_equal [ [ :section, "Assets" ], [ :row, "Bank" ], [ :subtotal, "Total assets" ],
                    [ :section, "Liabilities" ], [ :subtotal, "Total liabilities" ],
                    [ :section, "Equity" ], [ :row, "Owner capital" ], [ :row, "Retained earnings" ],
