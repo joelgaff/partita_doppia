@@ -25,7 +25,12 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Excel and Google Sheets export.** CSV and PDF only.
 - [ ] **Check the profit and loss against Xero.** For a closed year, every section total and net profit should match Xero's accrual Income Statement to the cent, on books holding the full import. Not done yet: needs the golden exports (`docs/xero_parity/README.md`) and the full history imported.
 - [ ] **A new account's section.** The "Profit and loss section" select is on the edit form only; an account made by hand starts in Income or Expenses.
-- [ ] **Seed the saved reports.** Write the YAML of the Xero custom reports in the ops repo and run `reports:seed_saved`; the cash-basis ones wait for cash basis (`docs/xero_parity/03_CASH_BASIS.md`).
+- [ ] **Seed the saved reports.** Write the YAML of the Xero custom reports in the ops repo and run `reports:seed_saved` (a cash-basis one carries `basis: cash` in its options).
+- [ ] **Check cash basis against Xero.** The cash-basis monthly income statement for a closed year should match Xero's month by month, on books holding the full import. Run `documents:audit` first: it lists the journals cash basis will misread. List what differs and decide each one.
+- [ ] **Journals imported before the cash basis flag.** Manual journals pulled from Xero before `cash_basis` existed all show on cash basis; pulling again from Settings → Xero sets each from Xero's own flag. Xero's Journal report file doesn't carry the flag at all.
+- [ ] **Cash figures don't link anywhere.** The general ledger is accrual, so a cash basis report's figures are plain text. Account Transactions on cash basis would give them somewhere to go (`docs/xero_parity/05_LEDGER_REPORTS.md`).
+- [ ] **Credit notes and overpayments on cash basis.** Neither exists yet; when they do, applying one must recognise its share of the lines the way a payment does (`Reports::CashBasisSource`).
+- [ ] **A journal on receivables or payables that shows on cash basis.** The cash balance sheet takes it off earnings while the cash profit and loss still counts its other side, so the two disagree by that amount until the journal is unticked. `documents:audit` lists them; the form could warn.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

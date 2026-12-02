@@ -40,7 +40,8 @@ that worked and own the rest.
   receivables and payables aging, profit and loss by tracking category. Each
   takes a named date range that follows your financial year, compares periods
   side by side or runs a column a month, exports to CSV and PDF, and can be
-  saved under a name with its settings.
+  saved under a name with its settings. The profit and loss and the balance
+  sheet run on accrual or cash basis.
 - **Invoicing:** invoices numbered from a prefix and counter you set, with a
   PDF, emailed to the customer with the PDF attached, recurring invoices, and
   a per-document activity log.

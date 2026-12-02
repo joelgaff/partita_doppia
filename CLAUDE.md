@@ -154,6 +154,16 @@
   section is `Plutus::Account#report_section` (`AccountSections`): from `xero_type`, in either of Xero's
   spellings, else from its ledger type. The account edit form's "Profit and loss section" writes `xero_type`
   (`OTHER EXPENSE` is ours; Xero has no such type). `net_income` is still the check figure.
+- Cash basis is computed, never posted. `Reports::CashBasisSource` (a `LineSource`) yields the lines money moved
+  for: each payment's share of its invoice's or bill's lines (and their tax, on the tax account), dated the
+  day it was paid; expenses and deposits as they are; journals unless `JournalEntry#cash_basis` is false (the
+  tick on the journal form, Xero's `ShowOnCashBasisReports` on import). Shares are to the cent, the last
+  piece taking the remainder, and cumulative, so a document paid in full has given each line exactly its
+  amount. A report that offers `:basis` reads it when `options.cash?` (`cash_balances`); its heading says
+  which basis, and cash figures don't link to the (accrual) general ledger. The balance sheet on cash takes
+  the ledger, removes what invoices, bills and accrual-only journals posted, adds
+  `CashBasisSource#settlement_balances`, and zeroes the control accounts into earnings. `documents:audit`
+  lists journals cash basis will misread.
 - A tracking filter value is an option id or `none:<category id>` (lines with no option of that category;
   the toolbar's "Not assigned").
 - `bin/rails 'reports:seed_saved[/path/file.yml]'` (`Reports::SeedSaved`) creates or updates saved reports
