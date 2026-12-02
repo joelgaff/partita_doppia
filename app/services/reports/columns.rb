@@ -24,7 +24,7 @@ module Reports
         [ column, Column.new(key: "#{column.key}_pct", kind: :percent, label: "%", of: [ column ]) ]
       end
       columns << Column.new(key: "variance", kind: :variance, label: "Variance", of: own) if own.size == 2 && !options.split
-      columns << Column.new(key: "total", kind: :total, label: "Total", of: own) if options.total && own.size > 1 && !as_of
+      columns << Column.new(key: "total", kind: :total, label: "Total", of: own) if options.total && options.split && own.size > 1 && !as_of
       if options.ytd && !as_of
         start = Period.fiscal_year_start(main.to, options.fiscal_year_end_month)
         columns << Column.new(key: "ytd", kind: :period, label: "YTD", period: Period.new(from: start, to: main.to))

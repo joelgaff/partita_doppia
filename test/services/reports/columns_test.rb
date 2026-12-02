@@ -43,6 +43,10 @@ class Reports::ColumnsTest < ActiveSupport::TestCase
     assert_equal 3, cols.size
   end
 
+  test "a total belongs to a split range, not to a comparison: adding this year to last means nothing" do
+    assert_not_includes columns(preset: "last_month", compare_count: "2", total: "1").map(&:kind), :total
+  end
+
   test "a total column sums the period columns, and needs more than one" do
     cols = columns(from: "2026-01-01", to: "2026-03-31", split: "month", total: "1")
     assert_equal [ :total, "Total" ], summary(cols).last
