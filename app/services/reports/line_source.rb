@@ -29,8 +29,10 @@ module Reports
     attr_reader :organization, :period
 
     def lines
-      @lines ||= impossible_filter? ? [] : (document_lines + journal_lines).select { |line| wanted?(line) }
+      @lines ||= impossible_filter? ? [] : all_lines.select { |line| wanted?(line) }
     end
+
+    def all_lines = document_lines(LINED) + journal_lines
 
     def documents
       scope = organization.documents.posted
@@ -42,16 +44,20 @@ module Reports
 
     # A sales line credits its account and a purchase line debits it. Tax with
     # no account of its own is part of the line, as it is in the ledger.
-    def document_lines
-      LineItem.where(lineable_type: "Document", lineable_id: documents.where(documentable_type: LINED).select(:id))
+    def document_lines(types)
+      LineItem.where(lineable_type: "Document", lineable_id: documents.where(documentable_type: types).select(:id))
               .includes(:account, :tax_rate, :lineable, :tracking_selections)
               .map do |item|
         document = item.lineable
-        purchase = document.documentable_type.in?(PURCHASES)
-        amount   = item.amount
-        amount  += item.tax_total if folds_tax?(item, document)
-        build(item, document, debit: purchase ? amount : 0, credit: purchase ? 0 : amount)
+        build(item, document, **side(document, net_of(item, document)))
       end
+    end
+
+    # What a line puts on its own account: its amount, plus tax that has no account to go to.
+    def net_of(item, document) = folds_tax?(item, document) ? item.amount + item.tax_total : item.amount
+
+    def side(document, amount)
+      document.documentable_type.in?(PURCHASES) ? { debit: amount, credit: 0 } : { debit: 0, credit: amount }
     end
 
     def journal_lines
@@ -70,10 +76,9 @@ module Reports
       end
     end
 
-    def build(line, document, debit:, credit:)
-      account = line.account
+    def build(line, document, debit:, credit:, account: line.account, date: document.date)
       grows_on_debit = BaseReport::DEBIT_NORMAL.include?(account.type) ^ account.contra
-      Line.new(account: account, date: document.date, amount: grows_on_debit ? debit - credit : credit - debit,
+      Line.new(account: account, date: date, amount: grows_on_debit ? debit - credit : credit - debit,
                tracking_option_ids: line.tracking_selections.map(&:tracking_option_id),
                contact_id: document.contact_id, document: document)
     end
