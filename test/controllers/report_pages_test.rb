@@ -220,8 +220,14 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31")
 
     get reports_trial_balance_path(march.merge(format: :csv))
-    assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], CSV.parse(response.body).first
+    assert_equal [ "Code", "Account", "Type", "Opening", "Debit", "Credit", "Closing debit", "Closing credit" ], CSV.parse(response.body).first
     assert_match(/trial-balance-mar-2026\.csv/, response.headers["Content-Disposition"])
+
+    get reports_trial_balance_path(to: "2026-03-31", format: :csv)
+    assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], CSV.parse(response.body).first, "with no start date it is balances as at the date"
+    assert_match(/trial-balance-as-at-mar-31-2026\.csv/, response.headers["Content-Disposition"])
+    get reports_trial_balance_path
+    assert_select "form.report-toolbar input[type=date][name=from]:not([value])"
   end
 
   test "the general ledger keeps its account through the toolbar and the export" do

@@ -73,6 +73,23 @@ module Reports
     def cash?          = self.class.offers?(:basis) && options.cash?
     def cash_balances(period) = line_balances(period, CashBasisSource)
 
+    # { account_id => [ debits, credits ] } posted within the period: the two
+    # sides apart, where `balances` nets them. One grouped query, kept.
+    def sides(period)
+      (@sides ||= {})[period] ||= begin
+        rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })
+        rel = rel.where(plutus_entries: { date: period.from.. }) if period.from
+        rel = rel.where(plutus_entries: { date: ..period.to })   if period.to
+        rel.group("plutus_amounts.account_id", "plutus_amounts.type").sum(:amount)
+           .each_with_object(Hash.new { |h, k| h[k] = [ BigDecimal("0"), BigDecimal("0") ] }) do |((account_id, side), amount), totals|
+          totals[account_id][side == "Plutus::DebitAmount" ? 0 : 1] += amount
+        end
+      end
+    end
+
+    # Everything before the period starts; nil when it has no start.
+    def before(period) = period.from && Period.new(from: nil, to: period.from - 1)
+
     # A column's figure, given a block that answers the amount for any period.
     # Period columns ask it once; the others are worked out from the columns
     # they are `of`. A percentage is nil when there is nothing to divide by.

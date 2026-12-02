@@ -25,7 +25,7 @@ class Reports::TablesTest < ActiveSupport::TestCase
   def cells(table) = table.rows.map(&:cells)
 
   test "trial balance: code, account, type, debit and credit, with totals" do
-    table = Reports::TrialBalance.new(organization: @org, options: march).to_table
+    table = Reports::TrialBalance.new(organization: @org, options: options({ to: "2026-03-31" }, preset: nil)).to_table
     assert_equal "Trial balance", table.title
     assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], table.columns.map(&:label)
     assert_equal %i[text text text money money], table.columns.map(&:type)
@@ -37,7 +37,7 @@ class Reports::TablesTest < ActiveSupport::TestCase
   end
 
   test "trial balance without codes drops the column" do
-    table = Reports::TrialBalance.new(organization: @org, options: options(from: "2026-03-01", to: "2026-03-31", show_codes: "0")).to_table
+    table = Reports::TrialBalance.new(organization: @org, options: options({ to: "2026-03-31", show_codes: "0" }, preset: nil)).to_table
     assert_equal [ "Account", "Type", "Debit", "Credit" ], table.columns.map(&:label)
   end
 
