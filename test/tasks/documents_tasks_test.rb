@@ -29,6 +29,27 @@ class DocumentsTasksTest < ActiveSupport::TestCase
     assert_not_includes out, "#{fine.label}"
   end
 
+  test "documents:audit lists journals that will misread on cash basis reports" do
+    ap   = Plutus::Liability.create!(tenant: @org, name: "AP")
+    rent = Plutus::Expense.create!(tenant: @org, name: "Rent")
+    @org.settings.update!(receivable_account: @ar, payable_account: ap)
+    journal = ->(narrative, lines, **attrs) {
+      @org.documents.create!(date: Date.new(2026, 1, 31), documentable: JournalEntry.new(narrative: narrative, **attrs,
+        lines_attributes: lines.map { |account, debit, credit| { account_id: account.id, debit_amount: debit, credit_amount: credit } }))
+    }
+    accrual  = journal.("Accrue rent", [ [ rent, 100, 0 ], [ ap, 0, 100 ] ])
+    marked   = journal.("Accrue more rent", [ [ rent, 60, 0 ], [ ap, 0, 60 ] ], cash_basis: false)
+    imported = journal.("Invoice: INV-9", [ [ @ar, 50, 0 ], [ @sales, 0, 50 ] ], cash_basis: false, xero_source_type: "ACCREC", xero_journal_number: "77")
+    plain    = journal.("Reclass", [ [ rent, 5, 0 ], [ @sales, 0, 5 ] ])
+
+    out = run_task("documents:audit")
+    assert_match(/on a receivable or payable account but shows on cash basis: +#{Regexp.escape(accrual.label)} \(id #{accrual.id}\)/, out)
+    assert_match(/an invoice or bill imported as a journal: +#{Regexp.escape(imported.label)} \(id #{imported.id}\)/, out)
+    assert_no_match(/\(id #{marked.id}\)/, out)
+    assert_no_match(/\(id #{plain.id}\)/, out)
+    assert_includes out, "2 journal(s) to look at for cash basis"
+  end
+
   test "documents:state approves drafts and drafts approved documents, and DRY_RUN rolls back" do
     draft = create_invoice(@org, client_name: "A", amount: 1, receivable: @ar, revenue: @sales, state: "draft")
     run_task("documents:state", "approved", draft.id.to_s)
