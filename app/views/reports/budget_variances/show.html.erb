@@ -1,3 +1,0 @@
-<% actions = link_to("Budgets", reports_budgets_path, class: "btn btn-secondary") %>
-<% empty = capture do %>No budgets yet. <%= link_to "Add one", new_reports_budget_path %>.<% end %>
-<%= render "reports/page", actions: actions, empty: empty %>

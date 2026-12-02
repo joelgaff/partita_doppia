@@ -38,7 +38,7 @@ module Reports
 
     protected
 
-    def cell(column, &amount)
+    def cell(column, **_how, &amount)
       case column.kind
       when :average then (amount.call(year_to_date) / months_so_far).round(2)
       when :variance_percent
