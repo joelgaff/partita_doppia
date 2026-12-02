@@ -63,7 +63,15 @@ class Reports::BudgetsController < ApplicationController
 
   def budget_params = params.require(:budget).permit(:name, :tracking_option_id)
 
-  def cells = params.fetch(:cells, {}).permit!.to_h
+  # { account_id => { "YYYY-MM" => typed } }, as plain strings. The keys are whatever accounts and
+  # months the page showed, so nothing is permitted by name; SaveGrid checks every one.
+  def cells
+    rows = params[:cells]
+    return {} unless rows.respond_to?(:each_pair)
+    rows.each_pair.to_h do |account_id, by_month|
+      [ account_id.to_s, by_month.respond_to?(:each_pair) ? by_month.each_pair.to_h { |month, typed| [ month.to_s, typed.to_s ] } : {} ]
+    end
+  end
 
   def grid = Budgets::Grid.new(@budget, start: start_month)
 
