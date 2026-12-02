@@ -239,6 +239,8 @@
   documents (`Result#locked`); `Reconciliation::MatchDocument` and `Unmatch` refuse them. A document's type
   record is locked with it (`Document#changes_the_books?`). Bank rules set off by a statement import run
   outside `Current.importing`, so they answer to the lock and the history.
+  Imports stay let through on purpose (a closed year can be loaded late); `closed_year_import_test.rb` holds that
+  such a load changes nothing dated after the lock date. The history keeps contact details for good, also on purpose.
 - `Auditable` writes the organisation's history as `AuditEvent` rows (who, subject, action, the fields that
   changed; a `secret:` field only as "changed"; nothing during an import). A model opts in with
   `audited organization:, label:, only:` (`also:` for changes kept on another row, a document's type record).
