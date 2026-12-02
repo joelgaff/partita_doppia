@@ -2,11 +2,25 @@ module Reports
   class GeneralLedger < BaseReport
     Line = Struct.new(:date, :entry, :description, :debit, :credit, :running_balance, keyword_init: true)
 
-    def initialize(organization:, account:, from: nil, to: nil)
-      super(organization: organization, from: from, to: to)
+    def initialize(organization:, account:, from: nil, to: nil, options: nil)
+      super(organization: organization, from: from, to: to, options: options)
       @account = account
     end
     attr_reader :account
+
+    def title    = "General ledger"
+    def subtitle = "#{[ account.code, account.name ].compact_blank.join(' ')} · #{period.label}"
+
+    def to_table
+      money = ->(amount) { amount.zero? ? nil : amount }
+      Table.new(title: title, subtitle: subtitle,
+                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Description", type: :text),
+                           Table::Column.new(label: "Debit", type: :money), Table::Column.new(label: "Credit", type: :money),
+                           Table::Column.new(label: "Balance", type: :money) ],
+                rows: [ Table::Row.new(kind: :note, cells: [ nil, "Opening balance", nil, nil, opening_balance ]),
+                        *lines.map { |l| Table::Row.new(kind: :row, cells: [ l.date, l.description, money.(l.debit), money.(l.credit), l.running_balance ]) },
+                        Table::Row.new(kind: :total, cells: [ nil, "Closing balance", nil, nil, closing_balance ]) ])
+    end
 
     def lines
       @lines ||= begin

@@ -108,9 +108,9 @@ module Reports
       accounts.select { |a| periods.any? { |p| balances(p)[a.id].nonzero? } }
     end
 
-    private
-
     def lead(code, label) = options.show_codes ? [ code, label ] : [ label ]
+
+    private
 
     def ledger_balances(period)
       rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })

@@ -7,13 +7,33 @@ module Reports
     Row = Struct.new(:account, :by_option, :total, keyword_init: true)
     UNASSIGNED = :unassigned
 
-    def initialize(organization:, category:, from: nil, to: nil)
-      super(organization: organization, from: from, to: to)
+    def self.offers = %i[show_codes decimals]
+
+    def initialize(organization:, category:, from: nil, to: nil, options: nil)
+      super(organization: organization, from: from, to: to, options: options)
       @category = category
     end
     attr_reader :category
 
+    # One per option, then the lines carrying none. (Not the period columns other reports have.)
     def columns = category.options.to_a + [ UNASSIGNED ]
+
+    def period   = @period ||= Period.new(from: from, to: to)
+    def title    = "Profit and loss by #{category.name}"
+
+    def to_table
+      blank  = ->(amount) { amount.nil? || amount.zero? ? nil : amount }
+      detail = ->(rows) { rows.map { |r| Table::Row.new(kind: :row, account: r.account, cells: lead(r.account.code, r.account.name) + columns.map { |c| blank.(r.by_option[c]) } + [ r.total ]) } }
+      total  = ->(kind, label, rows) { Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| column_total(rows, c) } + [ rows.sum(BigDecimal("0"), &:total) ]) }
+      Table.new(title: title, subtitle: subtitle,
+                columns: lead_columns + columns.map { |c| Table::Column.new(label: c == UNASSIGNED ? "Unassigned" : c.name, type: :money) } +
+                         [ Table::Column.new(label: "Total", type: :money) ],
+                rows: [ Table::Row.new(kind: :section, cells: lead(nil, "Revenue") + Array.new(columns.size + 1)),
+                        *detail.(revenue_rows), total.(:subtotal, "Total revenue", revenue_rows),
+                        Table::Row.new(kind: :section, cells: lead(nil, "Expenses") + Array.new(columns.size + 1)),
+                        *detail.(expense_rows), total.(:subtotal, "Total expenses", expense_rows),
+                        Table::Row.new(kind: :total, cells: lead(nil, "Net income") + columns.map { |c| net_income(c) } + [ total_revenue - total_expenses ]) ])
+    end
 
     def revenue_rows = rows_for("Plutus::Revenue")
     def expense_rows = rows_for("Plutus::Expense")
@@ -22,7 +42,7 @@ module Reports
     def net_income(column)         = column_total(revenue_rows, column) - column_total(expense_rows, column)
     def total_revenue              = revenue_rows.sum(&:total)
     def total_expenses             = expense_rows.sum(&:total)
-    def ledger_net_income          = ProfitAndLoss.new(organization: organization, from: from, to: to).net_income
+    def ledger_net_income          = ProfitAndLoss.new(organization: organization, from: period.from, to: period.to).net_income
 
     private
 
