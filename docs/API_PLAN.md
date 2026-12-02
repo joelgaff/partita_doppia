@@ -57,7 +57,7 @@ the stage added.
 1. **Tokens and the skeleton.** *(built)* `ApiToken`, the Settings page for them, the base
    controller, `GET /api/v1/organization` and `/api/v1/me`. A security review
    before merging: this is a new way in.
-2. **Reference data.** Accounts, contacts, tax rates, tracking categories and
+2. **Reference data.** *(built)* Accounts, contacts, tax rates, tracking categories and
    options, bank accounts.
 3. **Documents.** Invoices, bills, expenses, deposits, transfers, journal
    entries, each with its lines, tracking, payments and history; `/payments`.
