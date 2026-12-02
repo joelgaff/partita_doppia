@@ -61,6 +61,13 @@ class SettingsController < ApplicationController
                   plain: { "Financial year end month" => "the month" })
   end
 
+  # Closing the books up to a date, or opening them again (see LockDate).
+  def lock_date
+    attrs = params.require(:organization_settings).permit(:lock_date)
+    save_settings(attrs, what: "Lock date",
+                  notice: ->(s) { s.lock_date ? "The books are locked up to #{s.lock_date.strftime('%b %-d, %Y')}." : "The books are no longer locked." })
+  end
+
   # ── The "You" panel (local mode; Launchpad owns name and email otherwise) ──
 
   def profile

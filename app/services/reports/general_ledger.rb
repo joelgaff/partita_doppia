@@ -1,71 +1,120 @@
 module Reports
+  # Account transactions (Xero's name; the page still answers at
+  # /reports/general_ledger): every posting to the accounts asked for, a block
+  # an account with its opening balance, a running balance and its closing
+  # balance. With no account named it is every account that has a balance or a
+  # posting: the general ledger in detail. Each posting says where it came
+  # from and carries the document behind it.
+  #
+  # With a tracking or contact filter the postings are the lines carrying it
+  # (LineSource), so control legs (bank, receivables, payables) drop out.
   class GeneralLedger < BaseReport
-    Line = Struct.new(:date, :entry, :description, :debit, :credit, :running_balance, keyword_init: true)
+    Line  = Struct.new(:date, :entry, :document, :source, :description, :reference, :contact, :debit, :credit, :running_balance, keyword_init: true)
+    Block = Struct.new(:account, :opening, :lines, :closing, keyword_init: true)
 
-    def initialize(organization:, account:, from: nil, to: nil, options: nil)
+    def self.offers = %i[tracking decimals]
+
+    def initialize(organization:, account: nil, accounts: nil, from: nil, to: nil, options: nil)
       super(organization: organization, from: from, to: to, options: options)
-      @account = account
-    end
-    attr_reader :account
-
-    def title    = "General ledger"
-    def subtitle = "#{[ account.code, account.name ].compact_blank.join(' ')} · #{period.label}"
-
-    def to_table
-      money = ->(amount) { amount.zero? ? nil : amount }
-      Table.new(title: title, subtitle: subtitle,
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Description", type: :text),
-                           Table::Column.new(label: "Debit", type: :money), Table::Column.new(label: "Credit", type: :money),
-                           Table::Column.new(label: "Balance", type: :money) ],
-                rows: [ Table::Row.new(kind: :note, cells: [ nil, "Opening balance", nil, nil, opening_balance ]),
-                        *lines.map { |l| Table::Row.new(kind: :row, cells: [ l.date, l.description, money.(l.debit), money.(l.credit), l.running_balance ]) },
-                        Table::Row.new(kind: :total, cells: [ nil, "Closing balance", nil, nil, closing_balance ]) ])
+      @asked = accounts.presence || [ account ].compact
     end
 
-    def lines
-      @lines ||= begin
-        debits  = Plutus::DebitAmount.where(account_id: account.id).includes(entry: :commercial_document)
-        credits = Plutus::CreditAmount.where(account_id: account.id).includes(entry: :commercial_document)
+    def title = "Account transactions"
 
-        rows = (debits.map { |a| [ :debit, a ] } + credits.map { |a| [ :credit, a ] })
-                 .filter { |_, a| in_window?(a.entry) }
-                 .sort_by { |_, a| [ a.entry.date || a.entry.created_at.to_date, a.entry.id ] }
+    def subtitle
+      one = @asked.one? ? @asked.first.label : nil
+      [ one, period.label ].compact.join(" · ")
+    end
 
-        running = opening_balance
-        rows.map do |side, amount|
-          d = side == :debit  ? amount.amount : BigDecimal("0")
-          c = side == :credit ? amount.amount : BigDecimal("0")
-          running += debit_normal? ? (d - c) : (c - d)
-          Line.new(
-            date: amount.entry.date || amount.entry.created_at.to_date,
-            entry: amount.entry,
-            description: amount.entry.description,
-            debit: d, credit: c, running_balance: running
-          )
+    # The accounts named, or every account when none was; a block for each
+    # that has something to show (one asked for alone always shows).
+    def blocks
+      @blocks ||= begin
+        accounts = @asked.presence || accounts_scope.order(:type, :code, :name).to_a
+        by_account = postings(accounts).group_by { |p| p[:account_id] }
+        opening = opening_balances(accounts)
+        accounts.filter_map do |account|
+          running = opening[account.id]
+          lines = (by_account[account.id] || []).map do |p|
+            running += debit_grows?(account) ? p[:debit] - p[:credit] : p[:credit] - p[:debit]
+            Line.new(**p.except(:account_id), running_balance: running)
+          end
+          next if lines.empty? && opening[account.id].zero? && !@asked.one?
+          Block.new(account: account, opening: opening[account.id], lines: lines, closing: running)
         end
       end
     end
 
-    def opening_balance
-      return BigDecimal("0") unless from
-      d = Plutus::DebitAmount.joins(:entry).where(account_id: account.id, plutus_entries: { date: ...from }).sum(:amount)
-      c = Plutus::CreditAmount.joins(:entry).where(account_id: account.id, plutus_entries: { date: ...from }).sum(:amount)
-      debit_normal? ? (d - c) : (c - d)
-    end
+    # The single account's ledger, for callers that ask about one.
+    def account         = @asked.first
+    def lines           = blocks.first&.lines || []
+    def opening_balance = blocks.first&.opening || BigDecimal("0")
+    def closing_balance = blocks.first&.closing || BigDecimal("0")
 
-    def closing_balance = lines.last&.running_balance || opening_balance
+    def to_table
+      Table.new(title: title, subtitle: subtitle,
+                columns: [ Table::Column.text("Date"), Table::Column.text("Source"),
+                           Table::Column.link("Description"), Table::Column.text("Reference"),
+                           Table::Column.text("Contact"), Table::Column.money("Debit"),
+                           Table::Column.money("Credit"), Table::Column.money("Balance") ],
+                rows: blocks.flat_map { |block| block_rows(block, heading: blocks.many? || !@asked.one?) })
+    end
 
     private
 
-    def in_window?(entry)
-      d = entry.date || entry.created_at.to_date
-      return false if from && d < from
-      return false if to   && d > to
-      true
+    def block_rows(block, heading:)
+      money = ->(amount) { amount.zero? ? nil : amount }
+      edge  = ->(kind, label, amount) { Table::Row.new(kind: kind, account: block.account, cells: [ nil, nil, label, nil, nil, nil, nil, amount ]) }
+      [ (Table::Row.section(block.account.label, width: 8) if heading),
+        edge.(:note, "Opening balance", block.opening),
+        *block.lines.map { |l|
+          Table::Row.line(record: l.document,
+                         cells: [ l.date, l.source, l.description, l.reference, l.contact, money.(l.debit), money.(l.credit), l.running_balance ])
+        },
+        edge.(heading ? :subtotal : :total, "Closing balance", block.closing) ].compact
     end
 
-    def debit_normal?
-      account.is_a?(Plutus::Asset) || account.is_a?(Plutus::Expense)
+    def postings(accounts) = line_filtered? ? line_postings(accounts) : ledger_postings(accounts)
+
+    # Everything posted to these accounts in the window, oldest first, with the
+    # document or payment behind each entry loaded in a few queries.
+    def ledger_postings(accounts)
+      amounts = Plutus::Amount.where(account_id: accounts.map(&:id)).joins(:entry).includes(:entry)
+      amounts = amounts.where(plutus_entries: { date: period.from.. }) if period.from
+      amounts = amounts.where(plutus_entries: { date: ..period.to })   if period.to
+      amounts = amounts.order("plutus_entries.date", "plutus_entries.id", "plutus_amounts.id").to_a
+      load_documents(amounts.map(&:entry).uniq)
+      amounts.map do |amount|
+        record   = amount.entry.commercial_document
+        document = record.is_a?(Payment) ? record.document : record
+        debit    = amount.is_a?(Plutus::DebitAmount)
+        { account_id: amount.account_id, date: amount.entry.date, entry: amount.entry, document: record,
+          source: EntrySource.label_for(record), description: amount.entry.description,
+          reference: document&.reference, contact: document&.contact&.name,
+          debit: debit ? amount.amount : BigDecimal("0"), credit: debit ? BigDecimal("0") : amount.amount }
+      end
+    end
+
+    def line_postings(accounts)
+      line_source(period, accounts).sort_by { |line| [ line.date, line.document.id ] }.map do |line|
+        natural = debit_grows?(line.account) ? :debit : :credit
+        side    = line.amount.negative? ? (natural == :debit ? :credit : :debit) : natural
+        { account_id: line.account.id, date: line.date, entry: nil, document: line.document,
+          source: EntrySource.label_for(line.document), description: line.document.label,
+          reference: line.document.reference, contact: line.document.contact&.name,
+          debit: side == :debit ? line.amount.abs : BigDecimal("0"), credit: side == :credit ? line.amount.abs : BigDecimal("0") }
+      end
+    end
+
+    def opening_balances(accounts)
+      return Hash.new(BigDecimal("0")) unless period.from
+      before = Period.new(from: nil, to: period.from - 1)
+      line_filtered? ? line_source(before, accounts).balances : balances(before)
+    end
+
+    def line_source(period, accounts)
+      LineSource.new(organization: organization, period: period, tracking_option_ids: options.tracking_option_ids,
+                     contact_id: options.contact_id, account_ids: accounts.map(&:id))
     end
   end
 end

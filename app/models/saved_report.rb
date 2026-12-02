@@ -2,22 +2,12 @@
 # as"; listed under Reports → Custom). Running one opens its report with those
 # settings; `layout` holds what the saved copy changes about the look.
 class SavedReport < ApplicationRecord
-  # The reports that can be saved: what each is called, the class that builds
-  # it, and the preset it opens on (nil: a point-in-time report, today).
-  TYPES = {
-    "profit_and_loss"             => { title: "Profit and loss",             report: "Reports::ProfitAndLoss" },
-    "profit_and_loss_by_tracking" => { title: "Profit and loss by tracking", report: "Reports::ProfitAndLossByTracking" },
-    "balance_sheet"               => { title: "Balance sheet",               report: "Reports::BalanceSheet" },
-    "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
-    "general_ledger"              => { title: "General ledger",              report: "Reports::GeneralLedger" },
-    "accounts_receivable_aging"   => { title: "Receivables aging",           report: "Reports::AccountsReceivableAging" },
-    "accounts_payable_aging"      => { title: "Payables aging",              report: "Reports::AccountsPayableAging" },
-    "budget_summary"              => { title: "Budget summary",              report: "Reports::BudgetSummary" },
-    "budget_variance"             => { title: "Budget variance",             report: "Reports::BudgetVariance" }
-  }.freeze
+  # The reports that can be saved: what each is called and the class that
+  # builds it. Reports::Catalog is where they are listed.
+  TYPES = Reports::Catalog.savable.to_h { |entry| [ entry.key, { title: entry.title, report: entry.report } ] }.freeze
 
-  # What a report page is about besides its options (an account, a category).
-  SUBJECTS = %w[account_id tracking_category_id].freeze
+  # What a report page is about besides its options (an account, a category, a bank account).
+  SUBJECTS = %w[account_id tracking_category_id bank_account_id].freeze
 
   belongs_to :organization
 
@@ -54,7 +44,7 @@ class SavedReport < ApplicationRecord
   # page is about.
   def self.clean_options(report_type, given)
     given    = ActionController::Parameters.new(given.to_h) unless given.respond_to?(:permit)
-    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A\d+\z/) }
+    subjects = given.permit(*SUBJECTS).to_h.transform_values(&:to_s).select { |_, id| id.match?(/\A(\d+|all)\z/) }
     report_options(report_type, given).to_query.merge(subjects)
   end
 

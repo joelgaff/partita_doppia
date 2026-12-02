@@ -1,0 +1,6 @@
+<% check = capture do %>
+  <% unless @report.balanced? %>
+    <div class="notice report-notice"><p><strong>The cash balance here is not what the bank accounts hold.</strong> Every movement of cash should be on this report; this points to an entry it couldn't place.</p></div>
+  <% end %>
+<% end %>
+<%= render "reports/page", notice: check %>

@@ -78,6 +78,18 @@ class DocumentsFlowTest < ActionDispatch::IntegrationTest
     assert doc.journal_entry.reload.cash_basis
   end
 
+  test "a bill's due date is on its form and its page" do
+    get new_bill_path
+    assert_select "input[type=date][name='document[documentable_attributes][due_date]']"
+    post bills_path, params: { document: { date: "2026-09-01", documentable_attributes: { vendor: "Hostco", due_date: "2026-09-20" },
+                                           line_items_attributes: line(80, @hosting) }, approve: "1" }
+    bill = @org.documents.bills.sole
+    assert_equal Date.new(2026, 9, 20), bill.bill.due_date
+    get bill_path(bill)
+    assert_match(/Due/, response.body)
+    assert_match(/2026-09-20|Sep 20, 2026/, response.body)
+  end
+
   test "re-renders the form with the type's errors" do
     post invoices_path, params: { document: { date: "2026-09-01", documentable_attributes: {}, line_items_attributes: line(5, @sales) } }
     assert_response :unprocessable_entity

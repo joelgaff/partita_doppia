@@ -1,14 +1,8 @@
-<% content_for :title, "Trial balance" %>
-<header class="page-header">
-  <h1>Trial Balance</h1>
-</header>
-
-<%= render "reports/toolbar", url: reports_trial_balance_path, report: @report, options: @options %>
 <% notice = capture do %>
   <% unless @report.balanced? %>
-    <div class="notice" style="margin-bottom:16px;">
+    <div class="notice report-notice">
       <p><strong>Trial balance is off</strong>: debits and credits differ by <strong><%= money((@report.total_debit - @report.total_credit).abs) %></strong>. Every entry should be balanced; this points to a bug or manual corruption.</p>
     </div>
   <% end %>
 <% end %>
-<%= render "reports/body", report: @report, options: @options, notice: notice %>
+<%= render "reports/page", notice: notice %>

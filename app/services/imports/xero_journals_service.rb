@@ -203,14 +203,11 @@ module Imports
       end
     end
 
+    # Blank is nothing; anything unreadable stops the journal.
     def money(value, signed: false)
-      s = value.to_s.strip.delete(",$ ")
-      return BigDecimal("0") if s.blank?
-      s = "-#{s[1..-2]}" if s.start_with?("(") && s.end_with?(")")
-      d = BigDecimal(s)
-      signed ? d : d.abs
-    rescue ArgumentError
-      raise Halt, "unreadable amount #{value.inspect}"
+      return BigDecimal("0") if value.to_s.strip.empty?
+      amount = MoneyText.parse(value, round: nil) or raise Halt, "unreadable amount #{value.inspect}"
+      signed ? amount : amount.abs
     end
 
     # Xero's own flag where the source carries it (the ManualJournals API does,

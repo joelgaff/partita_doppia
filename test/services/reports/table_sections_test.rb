@@ -34,4 +34,10 @@ class Reports::TableSectionsTest < ActiveSupport::TestCase
     assert_equal "P", @table.title
     assert_equal "board-pack-s.csv", @table.titled("Board pack").filename("csv")
   end
+
+  test "a section row is its label and blanks across the table, in the column asked for" do
+    assert_equal [ "Assets", nil, nil ], T::Row.section("Assets", width: 3).cells
+    assert_equal [ nil, "Summary", nil, nil ], T::Row.section("Summary", width: 4, at: 1).cells
+    assert_equal [ :section, [ "x", 1 ] ], T::Row.section(cells: [ "x", 1 ]).then { |r| [ r.kind, r.cells ] }
+  end
 end

@@ -73,10 +73,37 @@ module Reports
     def cash?          = self.class.offers?(:basis) && options.cash?
     def cash_balances(period) = line_balances(period, CashBasisSource)
 
+    # { account_id => [ debits, credits ] } posted within the period: the two
+    # sides apart, where `balances` nets them. One grouped query, kept.
+    def sides(period)
+      (@sides ||= {})[period] ||= begin
+        rel = Plutus::Amount.joins(:entry, :account).where(plutus_accounts: { tenant_id: organization.id })
+        rel = rel.where(plutus_entries: { date: period.from.. }) if period.from
+        rel = rel.where(plutus_entries: { date: ..period.to })   if period.to
+        rel.group("plutus_amounts.account_id", "plutus_amounts.type").sum(:amount)
+           .each_with_object(Hash.new { |h, k| h[k] = [ BigDecimal("0"), BigDecimal("0") ] }) do |((account_id, side), amount), totals|
+          totals[account_id][side == "Plutus::DebitAmount" ? 0 : 1] += amount
+        end
+      end
+    end
+
+    # Everything before the period starts; nil when it has no start.
+    def before(period) = period.from && Period.new(from: nil, to: period.from - 1)
+
+    # Loads the document or payment behind each ledger entry, and what a
+    # report shows of it, in a query a kind rather than one an entry.
+    def load_documents(entries)
+      ActiveRecord::Associations::Preloader.new(records: entries, associations: :commercial_document).call
+      records = entries.map(&:commercial_document).compact
+      ActiveRecord::Associations::Preloader.new(records: records.grep(Payment), associations: { document: %i[contact documentable] }).call
+      ActiveRecord::Associations::Preloader.new(records: records.grep(Document), associations: %i[contact documentable]).call
+    end
+
     # A column's figure, given a block that answers the amount for any period.
     # Period columns ask it once; the others are worked out from the columns
     # they are `of`. A percentage is nil when there is nothing to divide by.
-    def cell(column, &amount)
+    # A report may take settings for a row (`how`) and read them in its own `cell`.
+    def cell(column, **_how, &amount)
       case column.kind
       when :period   then amount.call(column.period)
       when :variance then amount.call(column.of.first.period) - amount.call(column.of.second.period)
@@ -107,19 +134,19 @@ module Reports
     end
 
     def lead_columns
-      [ (Table::Column.new(label: "Code", type: :text) if options.show_codes), Table::Column.new(label: "Account", type: :text) ].compact
+      [ (Table::Column.text("Code") if options.show_codes), Table::Column.text("Account") ].compact
     end
 
-    def section_row(label) = Table::Row.new(kind: :section, cells: lead(nil, label) + columns.map { nil })
+    def section_row(label) = Table::Row.section(cells: lead(nil, label) + columns.map { nil })
 
-    def account_row(account)
+    def account_row(account, **how)
       # The row's account is what links a figure to the ledger, and the ledger is accrual.
-      Table::Row.new(kind: :row, account: (account unless cash?),
-                     cells: lead(account.code, account.name) + columns.map { |c| cell(c) { |p| balances(p)[account.id] } })
+      Table::Row.line(account: (account unless cash?),
+                     cells: lead(account.code, account.name) + columns.map { |c| cell(c, **how) { |p| balances(p)[account.id] } })
     end
 
-    def sum_row(kind, label, &amount)
-      Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| cell(c, &amount) })
+    def sum_row(kind, label, **how, &amount)
+      Table::Row.new(kind: kind, cells: lead(nil, label) + columns.map { |c| cell(c, **how, &amount) })
     end
 
     # Accounts worth a row: something in at least one column, unless zero rows are asked for.

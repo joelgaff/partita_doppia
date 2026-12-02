@@ -25,7 +25,7 @@ class Reports::TablesTest < ActiveSupport::TestCase
   def cells(table) = table.rows.map(&:cells)
 
   test "trial balance: code, account, type, debit and credit, with totals" do
-    table = Reports::TrialBalance.new(organization: @org, options: march).to_table
+    table = Reports::TrialBalance.new(organization: @org, options: options({ to: "2026-03-31" }, preset: nil)).to_table
     assert_equal "Trial balance", table.title
     assert_equal [ "Code", "Account", "Type", "Debit", "Credit" ], table.columns.map(&:label)
     assert_equal %i[text text text money money], table.columns.map(&:type)
@@ -37,18 +37,17 @@ class Reports::TablesTest < ActiveSupport::TestCase
   end
 
   test "trial balance without codes drops the column" do
-    table = Reports::TrialBalance.new(organization: @org, options: options(from: "2026-03-01", to: "2026-03-31", show_codes: "0")).to_table
+    table = Reports::TrialBalance.new(organization: @org, options: options({ to: "2026-03-31", show_codes: "0" }, preset: nil)).to_table
     assert_equal [ "Account", "Type", "Debit", "Credit" ], table.columns.map(&:label)
   end
 
   test "general ledger: opening balance, a row per posting, closing balance" do
     table = Reports::GeneralLedger.new(organization: @org, account: @ar, options: options(from: "2026-03-10", to: "2026-03-31")).to_table
-    assert_equal "General ledger", table.title
+    assert_equal "Account transactions", table.title
     assert_equal "120 AR · Mar 10 – Mar 31, 2026", table.subtitle
-    assert_equal [ "Date", "Description", "Debit", "Credit", "Balance" ], table.columns.map(&:label)
     assert_equal [ [ :note, "Opening balance", 1000 ], [ :row, nil, 600 ], [ :row, nil, 850 ], [ :total, "Closing balance", 850 ] ],
-                 table.rows.map { |r| [ r.kind, (r.cells[1] unless r.kind == :row), r.cells.last.to_i ] }
-    assert_equal [ Date.new(2026, 3, 15), nil, BigDecimal("400") ], table.rows[1].cells.values_at(0, 2, 3)
+                 table.rows.map { |r| [ r.kind, (r.cells[2] unless r.kind == :row), r.cells.last.to_i ] }
+    assert_equal [ Date.new(2026, 3, 15), "Payment", nil, BigDecimal("400") ], table.rows[1].cells.values_at(0, 1, 5, 6)
   end
 
   test "agings: a row per contact, a column per bucket, totals" do
@@ -71,10 +70,10 @@ class Reports::TablesTest < ActiveSupport::TestCase
     table = Reports::ProfitAndLossByTracking.new(organization: @org, category: @klass, options: march).to_table
     assert_equal "Profit and loss by Class", table.title
     assert_equal [ "Code", "Account", "North", "South", "Unassigned", "Total" ], table.columns.map(&:label)
-    assert_equal [ [ :section, "Revenue" ], [ :row, "Sales" ], [ :subtotal, "Total revenue" ],
+    assert_equal [ [ :section, "Income" ], [ :row, "Sales" ], [ :subtotal, "Total income" ],
                    [ :section, "Expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total expenses" ], [ :total, "Net income" ] ],
                  table.rows.map { |r| [ r.kind, r.cells[1] ] }
-    assert_equal [ "200", "Sales", BigDecimal("1000"), nil, BigDecimal("250"), BigDecimal("1250") ], table.rows[1].cells
+    assert_equal [ "200", "Sales", BigDecimal("1000"), BigDecimal("0"), BigDecimal("250"), BigDecimal("1250") ], table.rows[1].cells
     assert_equal [ 1000, 0, 170, 1170 ], table.rows.last.cells.drop(2).map(&:to_i)
   end
 
@@ -82,7 +81,7 @@ class Reports::TablesTest < ActiveSupport::TestCase
     report = Reports::ProfitAndLossByTracking.new(organization: @org, category: @klass, options: options(from: "2026-03-01", to: "2026-03-31", basis: "cash"))
     table  = report.to_table
     assert_equal "Mar 2026 · Cash basis", table.subtitle
-    assert_equal [ "200", "Sales", BigDecimal("400"), nil, nil, BigDecimal("400") ], table.rows[1].cells
+    assert_equal [ "200", "Sales", BigDecimal("400"), BigDecimal("0"), BigDecimal("0"), BigDecimal("400") ], table.rows[1].cells
     assert_equal [ 400, 0, 0, 400 ], table.rows.last.cells.drop(2).map(&:to_i), "the unpaid invoice and bill are not in it"
     assert_equal BigDecimal("400"), report.ledger_net_income
   end

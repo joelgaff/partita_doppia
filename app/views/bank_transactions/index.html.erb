@@ -4,6 +4,7 @@
     <span class="muted" style="font-size:14px;font-weight:400;">unmatched</span>
   </h1>
   <div style="display:flex;gap:8px;">
+    <%= link_to "Reconciliation report", reports_bank_reconciliation_path, class: "btn btn-secondary" %>
     <%= link_to "Rules", bank_rules_path, class: "btn btn-secondary" %>
     <%= link_to "Import statement", new_imports_bank_path, class: "btn btn-primary" %>
   </div>

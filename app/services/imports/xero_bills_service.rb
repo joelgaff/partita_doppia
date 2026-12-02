@@ -26,6 +26,7 @@ module Imports
       document.bill.assign_attributes(
         number:          header_row["invoicenumber"].to_s.strip.presence,
         vendor:          contact.name,
+        due_date:        BaseService.parse_xero_date(header_row["duedate"]),
         payable_account: @organization.settings.payable_account   # bills accrue as AP
       )
       replace_lines!(document, lines, was_new: was_new, state: state)

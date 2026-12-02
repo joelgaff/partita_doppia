@@ -1,0 +1,26 @@
+<% if @report %>
+  <% picker = capture do %>
+    <div class="field">
+      <%= label_tag :bank_account_id, "Bank account" %>
+      <%= select_tag :bank_account_id, options_for_select(@bank_accounts.map { |b| [ b.display_name, b.id ] }, @bank_account.id), data: { no_combobox: true } %>
+    </div>
+    <div class="field">
+      <%= label_tag :statement_balance, "Statement balance" %>
+      <%= text_field_tag :statement_balance, params[:statement_balance], inputmode: "decimal", placeholder: "from the bank", size: 12 %>
+    </div>
+    <%= render "reports/narrow", options: @options, detail: @report.detail %>
+  <% end %>
+  <% verdict = capture do %>
+    <% if @report.reconciled? %>
+      <p class="report-ok report-note">The books and the statement agree as at <%= @report.as_of.strftime("%b %-d, %Y") %>.</p>
+    <% else %>
+      <div class="notice report-notice">
+        <p><strong>The books and the statement differ by <%= money(@report.difference.abs) %>.</strong>
+          <% if @report.statement_source == :lines %>The statement balance here is only the imported lines added up, so it is short by whatever the account held before the first of them. Enter the balance from the bank's statement to check properly.<% else %>Something is in one and not the other: look at the outstanding items and the lines not yet reconciled.<% end %></p>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+<% actions = link_to("Reconcile", bank_transactions_path, class: "btn btn-secondary") %>
+<% empty = capture do %>No bank accounts yet. <%= link_to "Add one under Banking", bank_accounts_path %>.<% end %>
+<%= render "reports/page", actions: actions, lead: picker, notice: verdict, empty: empty %>

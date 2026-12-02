@@ -1,10 +1,21 @@
+# What every report page's controller shares. A report that needs nothing but
+# its options has an empty controller: `show` builds the class the catalogue
+# names for it, and the page is `reports/base/show` unless the controller has
+# a `show` template of its own. One that reports on something (an account, a
+# contact, a bank account) defines `show` and hands `render_report` the report.
 class Reports::BaseController < ApplicationController
   helper_method :report_table, :saved_report, :report_type
 
+  def show
+    render_report report_class.new(organization: Current.organization, options: report_options(defaults: report_class.defaults))
+  end
+
   protected
 
-  # Which report this controller serves, as saved reports name it.
-  def report_type = controller_name.singularize
+  # Which report this controller serves, as the catalogue and saved reports name it.
+  def report_type = Reports::Catalog.for_controller(controller_name)&.key || controller_name.singularize
+
+  def report_class = Reports::Catalog[report_type].report_class
 
   # The saved report this page was opened from, when it is one of this kind.
   def saved_report

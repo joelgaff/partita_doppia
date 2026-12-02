@@ -36,14 +36,18 @@ that worked and own the rest.
 - **Tracking categories** the way Xero does them: up to two active categories,
   one option per category on any line, and a profit and loss broken out by
   option.
-- **Reports:** profit and loss, balance sheet, trial balance, general ledger,
-  receivables and payables aging, profit and loss by tracking category. Each
+- **Reports:** profit and loss, balance sheet, trial balance, account
+  transactions, general ledger summary, account summary, journal report,
+  owner's equity, ledger exceptions, bank summary, bank reconciliation, cash
+  summary, cash flow statement, a short-term cash projection, receivables and payables aging, profit
+  and loss by tracking category. Each
   takes a named date range that follows your financial year, compares periods
   side by side or runs a column a month, exports to CSV and PDF, and can be
   saved under a name with its settings. The profit and loss and the balance
   sheet run on accrual or cash basis. Budgets: a figure for each account and
   month, entered in a grid or imported from Xero, with budget summary and
-  budget variance reports.
+  budget variance reports. A lock date closes a period, and a history of
+  every change, with an assurance view of the ones worth checking.
 - **Invoicing:** invoices numbered from a prefix and counter you set, with a
   PDF, emailed to the customer with the PDF attached, recurring invoices, and
   a per-document activity log.
