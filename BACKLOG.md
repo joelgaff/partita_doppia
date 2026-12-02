@@ -43,6 +43,8 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Statements go one at a time.** No batch of statements for every customer who owes, and a statement email takes no message of its own.
 - [ ] **Aging buckets by calendar month.** Buckets are 7, 14, 30 or 60 days wide; Xero also ages by month.
 - [ ] **Register detail has no item column.** It waits for items (`docs/xero_parity/08_ITEMS.md`).
+- [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
+- [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

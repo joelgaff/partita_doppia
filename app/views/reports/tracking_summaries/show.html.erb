@@ -1,0 +1,20 @@
+<% content_for :title, "Tracking summary" %>
+<header class="page-header">
+  <h1>Tracking Summary</h1>
+</header>
+
+<% if @category.nil? %>
+  <p class="empty-state">No tracking categories yet. <%= link_to "Add one under Settings", tracking_categories_path %>.</p>
+<% else %>
+  <% picker = capture do %>
+    <div class="field">
+      <%= label_tag :tracking_category_id, "Category" %>
+      <%= select_tag :tracking_category_id, options_for_select(@categories.map { |c| [ c.name, c.id ] }, @category.id) %>
+    </div>
+  <% end %>
+  <%= render "reports/toolbar", url: reports_tracking_summary_path, report: @report, options: @options, lead: picker %>
+  <% detail = capture do %>
+    <p class="muted" style="font-size:12px;margin-top:8px;"><%= link_to "By account: Compare #{@category.name}", reports_profit_and_loss_by_tracking_path(report_query(@options)), data: { turbo_frame: "_top" } %></p>
+  <% end %>
+  <%= render "reports/body", report: @report, options: @options, after: detail %>
+<% end %>

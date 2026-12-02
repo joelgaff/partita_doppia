@@ -7,6 +7,7 @@ class SavedReport < ApplicationRecord
   TYPES = {
     "profit_and_loss"             => { title: "Profit and loss",             report: "Reports::ProfitAndLoss" },
     "profit_and_loss_by_tracking" => { title: "Profit and loss by tracking", report: "Reports::ProfitAndLossByTracking" },
+    "tracking_summary"            => { title: "Tracking summary",            report: "Reports::TrackingSummary" },
     "balance_sheet"               => { title: "Balance sheet",               report: "Reports::BalanceSheet" },
     "trial_balance"               => { title: "Trial balance",               report: "Reports::TrialBalance" },
     "general_ledger"              => { title: "Account transactions",        report: "Reports::GeneralLedger" },

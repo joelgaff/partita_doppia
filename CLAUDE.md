@@ -249,8 +249,10 @@
   `BankRule`) holds one `TrackingSelection` per category. At most two categories are active,
   like Xero. Forms and importers assign `tracking_option_ids`; the last option per category wins.
 - Xero exports carry `TrackingName1/TrackingOption1` (and 2) per line; `Imports::TrackingResolver`
-  creates categories and options on first sight. `Reports::ProfitAndLossByTracking` is line-based
-  (tracking lives on lines) and shows the ledger net income beside its own as a check figure.
+  creates categories and options on first sight. `Reports::ProfitAndLossByTracking` is the profit and loss
+  with a column an option (an `OptionPeriod` each; lines read once and dealt out), so it has sections,
+  basis and a filter by the other category, and shows the plain P&L's net income as a check figure.
+  `Reports::TrackingSummary` rolls it up to income, expenses and net per option.
 
 ## Xero API connection
 - Settings → Xero connects over OAuth 2.0 (`Xero::Client`, tokens encrypted on `XeroConnection`); app

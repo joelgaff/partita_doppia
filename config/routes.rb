@@ -124,6 +124,7 @@ Rails.application.routes.draw do
   namespace :reports do
     resource :profit_and_loss,             only: :show
     resource :profit_and_loss_by_tracking, only: :show
+    resource :tracking_summary,            only: :show
     resource :balance_sheet,               only: :show
     resource :trial_balance,               only: :show
     resource :general_ledger,              only: :show                    # Account transactions; the address is the old name

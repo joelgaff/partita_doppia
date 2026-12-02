@@ -84,6 +84,27 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31", tracking_option_ids: [ @north.id ]), text: "$1,000.00"
   end
 
+  test "tracking has a Compare link for each category, a filter by the other one, and a summary" do
+    year = @org.tracking_categories.create!(name: "Event Year", options_attributes: [ { name: "2026" } ])
+    get reports_path
+    assert_select "main a[href=?]", reports_profit_and_loss_by_tracking_path(tracking_category_id: @klass.id), text: "Compare Class"
+    assert_select "main a[href=?]", reports_profit_and_loss_by_tracking_path(tracking_category_id: year.id), text: "Compare Event Year"
+    assert_select "main a[href=?]", reports_tracking_summary_path
+
+    get reports_profit_and_loss_by_tracking_path(march.merge(tracking_category_id: @klass.id))
+    assert_select "form.report-toolbar select[name='tracking_option_ids[]'] option", text: "2026"
+    assert_select "#{frame} td", text: "Total income"
+
+    get reports_tracking_summary_path(march.merge(tracking_category_id: @klass.id))
+    assert_select "title", text: /\ATracking summary/
+    assert_select "#{frame} .report-head", text: /Tracking summary: Class/
+    assert_select "#{frame} td", text: "North"
+    assert_select "#{frame} tr.grand-total td.num", text: "$699.50"
+    get reports_tracking_summary_path(march.merge(tracking_category_id: @klass.id, format: :csv))
+    assert_equal [ "Class", "Income", "Expenses", "Net" ], CSV.parse(response.body).first
+    assert SavedReport::TYPES.key?("tracking_summary")
+  end
+
   test "the report body carries a header block and the table" do
     get reports_profit_and_loss_path(march)
     assert_select frame do

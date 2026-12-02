@@ -111,7 +111,7 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 | 08 | [Products and services](08_PRODUCTS_AND_SERVICES.md) | Item catalogue on invoice lines, Sales by Item | M | set aside |
 | 09 | [Sales and purchases reports](09_SALES_AND_PURCHASES_REPORTS.md) | AR/AP Aging Detail, Receivable/Payable Invoice Summary and Detail, Customer Invoice Activity, Supplier Bill Activity, Contact Transactions Summary, Income and Expenses by Contact, Billable Expenses Outstanding, customer statements | M | ☑ built |
 | 10 | [Executive summary and dashboard](10_EXECUTIVE_SUMMARY.md) | Executive Summary, Business snapshot, Management Report pack, account graphs | M | set aside |
-| 11 | [Tracking summary](11_TRACKING_SUMMARY.md) | Tracking Summary, "Compare Class" and "Compare Event Year" P&L formats | S | ☐ |
+| 11 | [Tracking summary](11_TRACKING_SUMMARY.md) | Tracking Summary, "Compare Class" and "Compare Event Year" P&L formats | S | ☑ built |
 | 12 | [Tax: 1099 and sales tax](12_TAX_1099_AND_SALES_TAX.md) | 1099 report, Sales Tax Report, Tax Reconciliation | M | set aside |
 | 13 | [Contact groups](13_CONTACT_GROUPS.md) | Contact groups (used today: customers, suppliers, contract labour) | S | set aside |
 | 14 | [Checks](14_CHECKS.md) | Purchases → Checks: numbered checks, printing | S | set aside |

@@ -68,6 +68,7 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     "journal report"       => "/reports/journal_report",
     "equity summary"       => "/reports/equity_summary",
     "ledger exceptions"    => "/reports/ledger_exceptions",
+    "tracking summary"     => "/reports/tracking_summary",
     "invoice register"     => "/reports/invoice_register?detail=1",
     "customer activity"    => "/reports/customer_activity",
     "contact transactions" => "/reports/contact_transactions",

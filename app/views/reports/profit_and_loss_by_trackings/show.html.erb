@@ -16,6 +16,7 @@
   <% check = capture do %>
     <p class="muted" style="font-size:12px;margin-top:8px;">
       Built from document and journal lines, which is where tracking lives.
+      <%= link_to "Summary", reports_tracking_summary_path(report_query(@options)), data: { turbo_frame: "_top" } %> ·
       <%= @options.cash? ? "Net income on cash basis for the same period:" : "Ledger net income for the same period:" %>
       <%= money(@report.ledger_net_income) %>.
     </p>

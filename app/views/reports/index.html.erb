@@ -25,8 +25,18 @@
   </article>
   <article class="kpi-card">
     <div class="kpi-label">P&amp;L by tracking</div>
-    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Revenue and expenses split by event year, class, or any tracking category.</p>
-    <%= link_to "Open →", reports_profit_and_loss_by_tracking_path %>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">The profit and loss with a column for each option of a tracking category.</p>
+    <% categories = tracking_categories %>
+    <% if categories.any? %>
+      <% categories.each do |category| %><%= link_to "Compare #{category.name}", reports_profit_and_loss_by_tracking_path(tracking_category_id: category.id), style: "display:block;" %><% end %>
+    <% else %>
+      <%= link_to "Open →", reports_profit_and_loss_by_tracking_path %>
+    <% end %>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-label">Tracking Summary</div>
+    <p class="muted" style="margin:8px 0 12px;font-size:13px;">Income, expenses and net for each option of a tracking category.</p>
+    <%= link_to "Open →", reports_tracking_summary_path %>
   </article>
   <article class="kpi-card">
     <div class="kpi-label">Balance Sheet</div>
