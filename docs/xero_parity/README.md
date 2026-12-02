@@ -109,7 +109,7 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 | 06 | [Bank reports](06_BANK_REPORTS.md) | Bank Summary, Bank Reconciliation (summary/detail), Duplicate Statement Lines, Uncoded Statement Lines | M | ☑ built (shareable uncoded lines left out) |
 | 07 | [Cash flow reports](07_CASH_FLOW_REPORTS.md) | Cash Summary, Business Cash Flow Summary, Short-term cash flow projection | M | ☑ built |
 | 08 | [Products and services](08_PRODUCTS_AND_SERVICES.md) | Item catalogue on invoice lines, Sales by Item | M | set aside |
-| 09 | [Sales and purchases reports](09_SALES_AND_PURCHASES_REPORTS.md) | AR/AP Aging Detail, Receivable/Payable Invoice Summary and Detail, Customer Invoice Activity, Supplier Bill Activity, Contact Transactions Summary, Income and Expenses by Contact, Billable Expenses Outstanding, customer statements | M | ☐ |
+| 09 | [Sales and purchases reports](09_SALES_AND_PURCHASES_REPORTS.md) | AR/AP Aging Detail, Receivable/Payable Invoice Summary and Detail, Customer Invoice Activity, Supplier Bill Activity, Contact Transactions Summary, Income and Expenses by Contact, Billable Expenses Outstanding, customer statements | M | ☑ built |
 | 10 | [Executive summary and dashboard](10_EXECUTIVE_SUMMARY.md) | Executive Summary, Business snapshot, Management Report pack, account graphs | M | set aside |
 | 11 | [Tracking summary](11_TRACKING_SUMMARY.md) | Tracking Summary, "Compare Class" and "Compare Event Year" P&L formats | S | ☐ |
 | 12 | [Tax: 1099 and sales tax](12_TAX_1099_AND_SALES_TAX.md) | 1099 report, Sales Tax Report, Tax Reconciliation | M | set aside |

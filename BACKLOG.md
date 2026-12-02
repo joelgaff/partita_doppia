@@ -40,6 +40,9 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Budget grid on a long chart.** Every income and expense account is a row; there is no filter to the accounts that hold figures.
 - [ ] **Cash projection extras.** No export or saved version, no compact tile on the dashboard (`docs/xero_parity/10_DASHBOARD.md`), and recurring bills are not in it because there are none yet.
 - [ ] **Cash summary's average is a tick, not a comparison.** Xero offers it under "Compare with"; here it is "Monthly average (year to date)" under More, with no up or down arrows on the variance.
+- [ ] **Statements go one at a time.** No batch of statements for every customer who owes, and a statement email takes no message of its own.
+- [ ] **Aging buckets by calendar month.** Buckets are 7, 14, 30 or 60 days wide; Xero also ages by month.
+- [ ] **Register detail has no item column.** It waits for items (`docs/xero_parity/08_ITEMS.md`).
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

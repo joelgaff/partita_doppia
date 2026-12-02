@@ -187,6 +187,14 @@
   `BaseReport`; its own page with an inline SVG chart from `projection_chart`) lands outstanding invoices
   and bills on their due dates over 7, 30 or 60 days. A bill's `due_date` defaults to `Bill::TERMS` days
   after its date.
+- Sales and purchases: both aging reports include `Reports::Aging` (entries as at the date, `detail`,
+  `age_by`, bucket `days`). `Reports::DocumentRegister` lists invoices or bills (`kind`, `status`,
+  `detail` for lines); `Reports::ContactActivity` (`side`) is opening, documents, payments and closing per
+  contact; `ContactTransactions`, `IncomeExpenseByContact` (basis-aware) and `BillableExpensesOutstanding`
+  complete the set. A report page's extra toolbar fields come from `reports/_narrow` and travel as plain
+  parameters (`REPORT_SUBJECTS`, `SavedReport::SUBJECTS`). A `Statement` (activity or outstanding) is
+  built from those reports; `StatementPdf` draws it and `StatementMailer.send_statement(contact, ...)`
+  emails it (it takes the contact and dates so it can be queued).
 - Budgets: a `Budget` (optionally for one tracking option) has `BudgetLine`s, one per account and month
   (`month` is the first of the month; amounts read as the profit and loss shows them). `Budget#balances(period)`
   sums whole months. Reports → Budgets is the manager (`Reports::BudgetsController`): the edit page is a grid

@@ -78,6 +78,20 @@ bill date + 30 days). Invoice and bill indexes with filters. `Document#unbilled`
    absent.
 6. Statement email: a mailer test with the PDF attached, addressed to the contact's email.
 
+## As built
+
+- `Reports::Aging` (shared by both aging reports: `detail`, `age_by`, bucket `days`, balances as at
+  the date), `Reports::DocumentRegister` (invoice and bill registers, summary or line detail),
+  `Reports::ContactActivity` (customer and supplier), `Reports::ContactTransactions`,
+  `Reports::IncomeExpenseByContact` and `Reports::BillableExpensesOutstanding`, each under Reports.
+- Statements: `Statement` (activity or outstanding), `StatementPdf`, `StatementMailer`, and
+  `Reports::StatementsController` at `/reports/statement`, reached from Customer activity.
+- Buckets are a number of days wide (7, 14, 30, 60); there are no calendar-month buckets.
+- The registers list drafts and voided documents under their status and leave them out of totals.
+- Aging used to show today's balance whatever date was asked for; it is now as at the date.
+- Not built: credit notes, prepayments and overpayments (no such documents yet), and the item
+  column on the register detail (items are plan 08).
+
 ## Prompt
 
 > Build plan 09 in `docs/xero_parity/09_SALES_AND_PURCHASES_REPORTS.md` on the plan 01 framework:
