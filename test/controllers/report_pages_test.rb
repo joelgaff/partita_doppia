@@ -79,6 +79,11 @@ class ReportPagesTest < ActionDispatch::IntegrationTest
     assert_select "#{frame} .report-head", text: /Cash basis/
   end
 
+  test "a figure on a report filtered by tracking opens its transactions under the same filter" do
+    get reports_profit_and_loss_path(march.merge(tracking_option_ids: [ @north.id ]))
+    assert_select "#{frame} td.num a[href=?]", reports_general_ledger_path(account_id: @sales.id, from: "2026-03-01", to: "2026-03-31", tracking_option_ids: [ @north.id ]), text: "$1,000.00"
+  end
+
   test "the report body carries a header block and the table" do
     get reports_profit_and_loss_path(march)
     assert_select frame do

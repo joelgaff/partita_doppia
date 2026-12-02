@@ -5,8 +5,9 @@ module ReportsHelper
     return "" if value.nil?
     text = report_money(value, decimals: options.nil? || options.decimals)
     return text unless account && column&.period && !column.period.is_a?(Reports::BudgetPeriod)   # a budget figure has no transactions
-    dates = { from: column.period.from&.iso8601, to: column.period.to&.iso8601 }.compact
-    link_to text, reports_general_ledger_path(account_id: account.id, **dates), data: { turbo_frame: "_top" }
+    dates  = { from: column.period.from&.iso8601, to: column.period.to&.iso8601 }.compact
+    filter = { tracking_option_ids: options&.tracking_option_ids.presence }.compact   # the transactions behind a filtered figure are filtered too
+    link_to text, reports_general_ledger_path(account_id: account.id, **dates, **filter), data: { turbo_frame: "_top" }
   end
 
   # $1,234.50, -$8.00, or whole dollars when decimals are off.
