@@ -4,7 +4,7 @@
 </header>
 
 <% r = @recoding %>
-<% account_label = ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name} (#{a.type.demodulize})#{' (archived)' if a.archived?}" } %>
+<% account_label = ->(a) { "#{a.picker_label}#{' (archived)' if a.archived?}" } %>
 <p class="muted" style="margin:0 0 12px;font-size:13px;max-width:70ch;">
   Find the lines coded to an account, then move the ones you tick to another account, bill them to a customer, or both. Leave a date empty for no limit on that side.
 </p>

@@ -1,0 +1,5 @@
+<%# The toolbar's tracking category field. %>
+<div class="field">
+  <%= label_tag :tracking_category_id, "Category" %>
+  <%= select_tag :tracking_category_id, options_for_select(categories.map { |c| [ c.name, c.id ] }, chosen.id) %>
+</div>

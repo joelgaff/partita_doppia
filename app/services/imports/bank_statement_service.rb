@@ -40,7 +40,8 @@ module Imports
         end
       end
 
-      rules = Reconciliation::ApplyRules.new(@organization, created).call
+      # A rule coding a line is the books' own work, not the import's: it answers to the lock date and goes in the history.
+      rules = Current.set(importing: false) { Reconciliation::ApplyRules.new(@organization, created).call }
       LegacyResult.new(imported: imported, duplicates: duplicates, errors: errors,
                        rules_applied: rules.applied, rules_suggested: rules.suggested)
     end

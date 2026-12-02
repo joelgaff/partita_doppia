@@ -1,16 +1,12 @@
 module Reports
   # Every ledger entry in the period, oldest first, each with its legs: what
-  # was debited and what was credited. `source:` narrows it to entries of one
+  # was debited and what was credited. The options' `source` narrows it to entries of one
   # kind ("Invoice", "Payment", "Manual journal"...).
   class JournalReport < BaseReport
     Entry = Struct.new(:number, :date, :source, :description, :record, :legs, keyword_init: true)
     Leg   = Struct.new(:account, :debit, :credit, keyword_init: true)
 
-    def initialize(organization:, source: nil, from: nil, to: nil, options: nil)
-      super(organization: organization, from: from, to: to, options: options)
-      @source = source.presence
-    end
-    attr_reader :source
+    def source = options.source.presence
 
     def title    = "Journal report"
     def subtitle = [ source, super ].compact.join(" · ")
@@ -23,16 +19,16 @@ module Reports
     def to_table
       money = ->(amount) { amount.zero? ? nil : amount }
       rows  = entries.flat_map do |entry|
-        [ Table::Row.new(kind: :section, record: entry.record, cells: [ entry.date, entry.source, entry.description, nil, nil, nil ]),
-          *entry.legs.map { |leg| Table::Row.new(kind: :row, cells: [ nil, nil, nil, [ leg.account.code, leg.account.name ].compact_blank.join(" "), money.(leg.debit), money.(leg.credit) ]) },
-          Table::Row.new(kind: :subtotal, cells: [ nil, nil, nil, "Journal #{entry.number}", entry.legs.sum(&:debit), entry.legs.sum(&:credit) ]) ]
+        [ Table::Row.section(record: entry.record, cells: [ entry.date, entry.source, entry.description, nil, nil, nil ]),
+          *entry.legs.map { |leg| Table::Row.line(cells: [ nil, nil, nil, leg.account.label, money.(leg.debit), money.(leg.credit) ]) },
+          Table::Row.subtotal(cells: [ nil, nil, nil, "Journal #{entry.number}", entry.legs.sum(&:debit), entry.legs.sum(&:credit) ]) ]
       end
       legs = entries.flat_map(&:legs)
       Table.new(title: title, subtitle: subtitle,
-                rows: rows + [ Table::Row.new(kind: :total, cells: [ nil, nil, nil, "Totals", legs.sum(BigDecimal("0"), &:debit), legs.sum(BigDecimal("0"), &:credit) ]) ],
-                columns: [ Table::Column.new(label: "Date", type: :text), Table::Column.new(label: "Source", type: :text),
-                           Table::Column.new(label: "Description", type: :text, source: :record), Table::Column.new(label: "Account", type: :text),
-                           Table::Column.new(label: "Debit", type: :money), Table::Column.new(label: "Credit", type: :money) ])
+                rows: rows + [ Table::Row.total(cells: [ nil, nil, nil, "Totals", legs.sum(BigDecimal("0"), &:debit), legs.sum(BigDecimal("0"), &:credit) ]) ],
+                columns: [ Table::Column.text("Date"), Table::Column.text("Source"),
+                           Table::Column.link("Description"), Table::Column.text("Account"),
+                           Table::Column.money("Debit"), Table::Column.money("Credit") ])
     end
 
     private

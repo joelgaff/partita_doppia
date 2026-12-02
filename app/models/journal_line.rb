@@ -1,6 +1,9 @@
 class JournalLine < ApplicationRecord
   include Trackable
   include RefusesArchivedAccount
+  include LockedLine
+
+  def locking_document = journal_entry&.document
 
   belongs_to :journal_entry, inverse_of: :lines
   belongs_to :account, class_name: "Plutus::Account"

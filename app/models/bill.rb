@@ -11,7 +11,8 @@ class Bill < ApplicationRecord
   before_validation { self.due_date ||= document.date + TERMS if document&.date }
 
   def settleable? = true
-  def control_account = payable_account
+  def control_account    = payable_account
+  def control_account_id = payable_account_id
   def draftable?  = true
   def copyable?   = true
 

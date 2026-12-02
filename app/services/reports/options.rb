@@ -28,9 +28,16 @@ module Reports
     attribute :tracking_option_ids, default: -> { [] }
     attribute :account_ids, default: -> { [] }
     attribute :contact_id, :integer
+    # What some reports narrow or widen by. A report that takes one says which values it knows.
+    attribute :detail, :boolean, default: false   # every line behind the totals
+    attribute :status, :string                    # a document status (the registers)
+    attribute :source, :string                    # a kind of ledger entry (the journal report)
+    attribute :age_by, :string                    # "date" to age from the document's date rather than its due date
+    attribute :days, :integer                     # how wide an aging bucket is
     attribute :budget_id, :integer
 
-    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd average contact_id budget_id].freeze
+    SETTINGS = %w[compare_count compare_unit split basis zero_rows show_codes decimals percent_of_income total ytd average contact_id budget_id
+                  detail status source age_by days].freeze
     LISTS    = %w[tracking_option_ids account_ids].freeze
     KEYS     = (%w[from to as_of preset] + SETTINGS).freeze
 

@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include Auditable
+  audited organization: ->(u) { u.organization }, label: ->(u) { u.email_address }, only: %w[name email_address]
   THEMES   = %w[dark light].freeze
   CODE_TTL = 10.minutes
   CODE_ATTEMPTS = 5          # wrong guesses before the code is void

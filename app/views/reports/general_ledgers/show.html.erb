@@ -1,26 +1,11 @@
-<% content_for :title, "Account transactions" %>
-<header class="page-header">
-  <h1>Account Transactions</h1>
-</header>
-
 <% if @report %>
-  <% picker = capture do %>
-    <div class="field" style="flex:1;">
-      <%= label_tag :account_id, "Account" %>
-      <% choices = @accounts.map { |a| [ "#{a.code.present? ? "#{a.code} — " : ""}#{a.name} (#{a.type.demodulize})", a.id ] } %>
-      <%= select_tag :account_id, options_for_select([ [ "All accounts (general ledger detail)", "all" ] ] + choices, @account&.id || "all") %>
-    </div>
-  <% end %>
-  <%= render "reports/toolbar", url: reports_general_ledger_path, report: @report, options: @options, lead: picker %>
-
+  <% picker = render("reports/account_picker", accounts: @accounts, chosen: @account, all: "All accounts (general ledger detail)") %>
   <% recode = capture do %>
     <% if @account %>
-      <p class="muted" style="margin:0 0 12px;font-size:13px;">
+      <p class="report-note">
         <%= link_to "Recode these", new_recoding_path(account_id: @account.id, from: @report.from&.iso8601, to: @report.to&.iso8601), data: { turbo_frame: "_top" } %>
       </p>
     <% end %>
   <% end %>
-  <%= render "reports/body", report: @report, options: @options, notice: recode %>
-<% else %>
-  <p class="empty-state">No accounts yet — import a Chart of Accounts to get started.</p>
 <% end %>
+<%= render "reports/page", lead: picker, notice: recode, empty: "No accounts yet — import a Chart of Accounts to get started." %>

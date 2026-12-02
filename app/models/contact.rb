@@ -1,5 +1,8 @@
 class Contact < ApplicationRecord
   include Searchable
+  include Auditable
+  audited organization: ->(c) { c.organization }, label: ->(c) { c.name }, secret: %w[tax_number],
+          only: %w[name kind email phone account_number tax_number address city region postal_code country]
 
   KINDS = %w[customer vendor both].freeze
 

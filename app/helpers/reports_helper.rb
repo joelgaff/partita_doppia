@@ -27,7 +27,7 @@ module ReportsHelper
   REPORT_ROW_CLASSES = { section: "section", subtotal: "subtotal", total: "grand-total", note: "detail" }.freeze
 
   # What a report page is about besides its options, kept through every link.
-  REPORT_SUBJECTS = %w[account_id tracking_category_id source bank_account_id statement_balance detail status age_by days].freeze
+  REPORT_SUBJECTS = %w[account_id tracking_category_id bank_account_id statement_balance].freeze
 
   # This report's address with these options, for the export links.
   def report_path_with(options, **extra) = url_for(report_query(options).merge(extra).merge(only_path: true))

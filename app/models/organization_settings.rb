@@ -1,5 +1,9 @@
 class OrganizationSettings < ApplicationRecord
   belongs_to :organization
+  include Auditable
+  audited organization: ->(s) { s.organization }, label: ->(_) { "Settings" },
+          only: %w[lock_date financial_year_end_month invoice_prefix receivable_account_id payable_account_id bank_account_id
+                   billable_income_account_id email_from_name email_reply_to email_copy_to mailing_address]
   belongs_to :bank_account,       optional: true
   belongs_to :receivable_account, class_name: "Plutus::Asset",     optional: true
   belongs_to :payable_account,    class_name: "Plutus::Liability", optional: true

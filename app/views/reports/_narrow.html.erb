@@ -1,14 +1,14 @@
-<%# Toolbar fields a report page adds beside the dates: pass the ones it takes. Each is a plain parameter the page reads. %>
+<%# Toolbar fields some reports add beside the dates: pass the ones the report takes. Each is one of the report's options. %>
 <% if local_assigns[:statuses] %>
   <div class="field">
     <%= label_tag :status, "Status" %>
-    <%= select_tag :status, options_for_select([ [ "Any", "" ] ] + statuses.map { |key, name| [ name, key ] }, params[:status].to_s), data: { no_combobox: true } %>
+    <%= select_tag :status, options_for_select([ [ "Any", "" ] ] + statuses.map { |key, name| [ name, key ] }, options.status.to_s), data: { no_combobox: true } %>
   </div>
 <% end %>
 <% if local_assigns[:contacts] %>
   <div class="field">
     <%= label_tag :contact_id, "Contact" %>
-    <%= select_tag :contact_id, options_for_select((local_assigns[:any_contact] == false ? [] : [ [ "Everyone", "" ] ]) + contacts.map { |c| [ c.name, c.id ] }, params[:contact_id].to_s) %>
+    <%= select_tag :contact_id, options_for_select((local_assigns[:any_contact] == false ? [] : [ [ "Everyone", "" ] ]) + contacts.map { |c| [ c.name, c.id ] }, (options.contact_id || params[:contact_id]).to_s) %>
   </div>
 <% end %>
 <% if local_assigns[:aging] %>
@@ -22,5 +22,5 @@
   </div>
 <% end %>
 <% if local_assigns.key?(:detail) %>
-  <label class="report-check" style="align-self:flex-end;margin-bottom:10px;"><%= check_box_tag :detail, "1", detail %> <%= local_assigns[:detail_label] || "List every line" %></label>
+  <label class="report-check report-check-inline"><%= check_box_tag :detail, "1", detail %> <%= local_assigns[:detail_label] || "List every line" %></label>
 <% end %>

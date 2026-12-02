@@ -13,10 +13,13 @@ module Reports
 
     def title = "Profit and loss"
 
-    # The budget shown beside the actual figures, when one is chosen.
+    # The budget shown beside the actual figures: the one chosen, and for a
+    # report that is nothing without one, else the organisation's first by name.
     def budget
       return @budget if defined?(@budget)
-      @budget = options.budget_id && organization.budgets.find_by(id: options.budget_id)
+      @budget   = organization.budgets.find_by(id: options.budget_id) if options.budget_id
+      @budget ||= organization.budgets.ordered.first if self.class.budget_required?
+      @budget
     end
 
     # With a budget chosen, each period is followed by what was budgeted for it.
@@ -82,9 +85,13 @@ module Reports
     def rows_of(type) = accounts.select { |a| a.type == type }.map { |a| Row.new(account: a, amount: balances(period)[a.id]) }
 
     def section_rows(section, accounts)
-      [ section_row(section.name), *accounts.map { |a| account_row(a) },
-        sum_row(:subtotal, "Total #{section.name.downcase}") { |p| sum(section.key, p) } ]
+      how = row_settings(section)
+      [ section_row(section.name), *accounts.map { |a| account_row(a, **how) },
+        sum_row(:subtotal, "Total #{section.name.downcase}", **how) { |p| sum(section.key, p) } ]
     end
+
+    # What a subclass wants its `cell` told about the rows of a section.
+    def row_settings(_section) = {}
 
     def sum(key, period)
       sections.find { |s| s.key == key }.accounts.sum(BigDecimal("0")) { |a| balances(period)[a.id] }

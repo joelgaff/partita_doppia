@@ -70,10 +70,10 @@ class Reports::TablesTest < ActiveSupport::TestCase
     table = Reports::ProfitAndLossByTracking.new(organization: @org, category: @klass, options: march).to_table
     assert_equal "Profit and loss by Class", table.title
     assert_equal [ "Code", "Account", "North", "South", "Unassigned", "Total" ], table.columns.map(&:label)
-    assert_equal [ [ :section, "Revenue" ], [ :row, "Sales" ], [ :subtotal, "Total revenue" ],
+    assert_equal [ [ :section, "Income" ], [ :row, "Sales" ], [ :subtotal, "Total income" ],
                    [ :section, "Expenses" ], [ :row, "Hosting" ], [ :subtotal, "Total expenses" ], [ :total, "Net income" ] ],
                  table.rows.map { |r| [ r.kind, r.cells[1] ] }
-    assert_equal [ "200", "Sales", BigDecimal("1000"), nil, BigDecimal("250"), BigDecimal("1250") ], table.rows[1].cells
+    assert_equal [ "200", "Sales", BigDecimal("1000"), BigDecimal("0"), BigDecimal("250"), BigDecimal("1250") ], table.rows[1].cells
     assert_equal [ 1000, 0, 170, 1170 ], table.rows.last.cells.drop(2).map(&:to_i)
   end
 
@@ -81,7 +81,7 @@ class Reports::TablesTest < ActiveSupport::TestCase
     report = Reports::ProfitAndLossByTracking.new(organization: @org, category: @klass, options: options(from: "2026-03-01", to: "2026-03-31", basis: "cash"))
     table  = report.to_table
     assert_equal "Mar 2026 · Cash basis", table.subtitle
-    assert_equal [ "200", "Sales", BigDecimal("400"), nil, nil, BigDecimal("400") ], table.rows[1].cells
+    assert_equal [ "200", "Sales", BigDecimal("400"), BigDecimal("0"), BigDecimal("0"), BigDecimal("400") ], table.rows[1].cells
     assert_equal [ 400, 0, 0, 400 ], table.rows.last.cells.drop(2).map(&:to_i), "the unpaid invoice and bill are not in it"
     assert_equal BigDecimal("400"), report.ledger_net_income
   end

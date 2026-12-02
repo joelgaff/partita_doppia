@@ -48,6 +48,10 @@ class StatementsTest < ActionDispatch::IntegrationTest
     assert_redirected_to reports_statement_path(march)
     follow_redirect!
     assert_select ".flash", text: /Statement sent to books@acme\.example/
+    sent = AuditEvent.where(subject_type: "Contact", action: "statement sent").last
+    assert_equal [ @acme.id, "Acme" ], [ sent.subject_id, sent.subject_label ]
+    assert_equal({ "to" => "books@acme.example", "period" => "Mar 2026" }, sent.changed_fields)
+    assert_equal "to books@acme.example; period Mar 2026", sent.summary
 
     assert_no_enqueued_emails do
       post deliver_reports_statement_path, params: march.merge(email: "not an address")

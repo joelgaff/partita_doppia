@@ -25,7 +25,7 @@
         <td data-label="Name">
           <%= link_to account.name, reports_general_ledger_path(account_id: account.id), title: "Open #{account.name} in the general ledger" %>
           <% if account.billing_income_account %>
-            <span class="muted chart-billed-as">bills as <%= [ account.billing_income_account.code, account.billing_income_account.name ].compact_blank.join(" ") %></span>
+            <span class="muted chart-billed-as">bills as <%= account.billing_income_account.label %></span>
           <% end %>
           <% if account.bank_account %>
             <%= link_to account.bank_account.kind_label, edit_bank_account_path(account.bank_account), class: "badge badge-open", style: "margin-left:6px;text-decoration:none;" %>

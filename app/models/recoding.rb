@@ -23,7 +23,7 @@ class Recoding
   Line = Struct.new(:record, :document, :description, :amount) do
     def key = "#{record.class.model_name.singular}_#{record.id}"
   end
-  Result = Struct.new(:moved, :billed, :skipped, keyword_init: true)
+  Result = Struct.new(:moved, :billed, :skipped, :locked, keyword_init: true)   # locked: lines left alone because their document is in the locked period
 
   attribute :organization
   # what to find
@@ -73,9 +73,10 @@ class Recoding
 
   def apply!
     raise ActiveRecord::RecordInvalid.new(self) unless valid?(:apply)
-    result = Result.new(moved: 0, billed: 0, skipped: 0)
+    result = Result.new(moved: 0, billed: 0, skipped: 0, locked: 0)
     ActiveRecord::Base.transaction do
       chosen_lines.group_by(&:document).each do |document, its_lines|
+        next result.locked += its_lines.size if document.locked?
         move(document, its_lines, result) if moving?
         bill(document, result)            if billing?
       end
