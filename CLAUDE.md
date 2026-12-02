@@ -288,6 +288,12 @@
   `/history` (the audit log, the page's filters) and `/organization` (settings a caller needs).
 - The CLI builds its commands from one table (`RESOURCES` in `partita_doppia_cli`): **a new list endpoint
   here needs an entry there**, and its `SKILL.md` row.
+- Writes: `create` answers 201 with the record and a `Location`, `update` (PATCH, only the fields sent)
+  200, `destroy` 204. The body is `fields(:contact, *FIELDS)`: the record's fields bare or under its name,
+  an unknown one refused (400), never dropped. A model's refusal is a 422 `invalid` with `fields`
+  (`render_invalid`; `RecordInvalid` and `RecordNotDestroyed` are rescued, so use the bang methods). What
+  the pages archive rather than delete takes `archived: true/false` in an update (`archive_or_restore`).
+  Tests use `api_post`/`api_patch`/`api_delete` (a write token) and `assert_refused`.
 - Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
   `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
   `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.

@@ -71,7 +71,7 @@ the stage added.
 
 ### Write
 
-7. **Contacts and reference data.** The first use of the `write` scope.
+7. **Contacts and reference data.** *(built)* The first use of the `write` scope.
 8. **Documents.** Create, update, approve, void, delete; payments. Drafts, the
    lock date and archived accounts hold as they do in the pages. Every change is
    in the history under the token's user, marked as made through the API. An
@@ -92,4 +92,3 @@ the stage added.
 
 - How the CLI is installed on the machines that use it. Today: clone it and
   `bundle exec rake install`. A published gem would be one `gem install`.
-- The write stages (7 to 10) are not started.
