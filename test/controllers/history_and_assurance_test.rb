@@ -97,6 +97,13 @@ class HistoryAndAssuranceTest < ActionDispatch::IntegrationTest
     assert_select "table tbody tr", 1, "voiding an unpaid invoice is ordinary"
   end
 
+  test "History and Assurance sit under Reports in the navigation" do
+    [ history_path, assurance_path ].each do |path|
+      get path
+      assert_select "nav.app-nav a[aria-current=page]", text: "Reports", count: 1
+    end
+  end
+
   test "Reports links to History and Assurance" do
     get reports_path
     assert_select "main a[href=?]", history_path
