@@ -1,0 +1,6 @@
+<p>Hi <%= @statement.contact.name %>,</p>
+<p>Your statement from <%= @statement.organization.name %> is attached as a PDF.</p>
+<p>
+  <%= @statement.activity? ? "Period: #{@statement.period.label}" : "As at #{@statement.to.strftime('%b %-d, %Y')}" %><br>
+  <strong>Balance owing: $<%= '%.2f' % @statement.balance %></strong>
+</p>

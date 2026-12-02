@@ -20,10 +20,10 @@ module Reports
       source = ->(label) { columns.first if ranged? && label.in?(%w[Debit Credit]) }
       detail = ->(r) { ranged? ? [ r.opening, money.(r.debits), money.(r.credits) ] : [] }
       Table.new(title: title, subtitle: subtitle,
-                columns: lead_columns + [ Table::Column.new(label: "Type", type: :text) ] +
-                         range.map { |label| Table::Column.new(label: label, type: :money, source: source.(label)) },
-                rows: rows.map { |r| Table::Row.new(kind: :row, account: r.account, cells: lead(r.account.code, r.account.name) + [ r.account.type.demodulize, *detail.(r), money.(r.debit), money.(r.credit) ]) } +
-                      [ Table::Row.new(kind: :total, cells: lead(nil, "Totals") + [ nil, *(ranged? ? [ rows.sum(&:opening), rows.sum(&:debits), rows.sum(&:credits) ] : []), total_debit, total_credit ]) ])
+                columns: lead_columns + [ Table::Column.text("Type") ] +
+                         range.map { |label| Table::Column.money(label, source: source.(label)) },
+                rows: rows.map { |r| Table::Row.line(account: r.account, cells: lead(r.account.code, r.account.name) + [ r.account.type.demodulize, *detail.(r), money.(r.debit), money.(r.credit) ]) } +
+                      [ Table::Row.total(cells: lead(nil, "Totals") + [ nil, *(ranged? ? [ rows.sum(&:opening), rows.sum(&:debits), rows.sum(&:credits) ] : []), total_debit, total_credit ]) ])
     end
 
     # Each account's balance as at the end date, in the debit column when

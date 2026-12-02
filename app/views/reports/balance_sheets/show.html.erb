@@ -1,14 +1,8 @@
-<% content_for :title, "Balance sheet" %>
-<header class="page-header">
-  <h1>Balance Sheet</h1>
-</header>
-
-<%= render "reports/toolbar", url: reports_balance_sheet_path, report: @report, options: @options %>
 <% notice = capture do %>
   <% unless @report.balanced? %>
-    <div class="notice" style="margin-bottom:16px;">
+    <div class="notice report-notice">
       <p><strong>Balance sheet does NOT balance</strong>: assets less liabilities, equity and earnings leaves <strong><%= money(@report.total_assets - @report.total_liabilities_and_equity) %></strong>. This usually means an opening balance or a manual entry isn't right.</p>
     </div>
   <% end %>
 <% end %>
-<%= render "reports/body", report: @report, options: @options, notice: notice %>
+<%= render "reports/page", notice: notice %>

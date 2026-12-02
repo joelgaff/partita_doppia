@@ -90,24 +90,16 @@ module ApplicationHelper
     content_for(:title).presence || derived_page_title
   end
 
+  # A report's page is named in Reports::Catalog, not here.
   SECTION_TITLES = { "dashboard" => "Home", "bank_transactions" => "Reconcile", "journal_entries" => "Journal",
                      "menu" => "More", "bank_accounts" => "Banking", "sessions" => "Sign in", "setups" => "Set up",
-                     "bank_feeds" => "Bank feed", "xero_connections" => "Xero",
-                     "profit_and_losses" => "Profit and loss", "balance_sheets" => "Balance sheet", "trial_balances" => "Trial balance",
-                     "general_ledgers" => "Account transactions", "accounts_receivable_agings" => "Receivables aging",
-                     "accounts_payable_agings" => "Payables aging", "profit_and_loss_by_trackings" => "Profit and loss by tracking",
-                     "general_ledger_summaries" => "General ledger summary", "account_summaries" => "Account summary",
-                     "journal_reports" => "Journal report", "equity_summaries" => "Owner's equity summary",
-                     "ledger_exceptions" => "General ledger exceptions", "budget_summaries" => "Budget summary",
-                     "budget_variances" => "Budget variance",
-                     "bank_summaries" => "Bank summary", "bank_reconciliations" => "Bank reconciliation",
-                     "duplicate_statement_lines" => "Duplicate statement lines",
-                     "cash_summaries" => "Cash summary", "cash_flow_statements" => "Cash flow statement", "cash_projections" => "Cash projection" }.freeze
+                     "bank_feeds" => "Bank feed", "xero_connections" => "Xero" }.freeze
   # What one of a section is called, where the plural's singular would mislead ("New journal").
   SECTION_NOUNS  = { "journal_entries" => "journal entry", "bank_transactions" => "bank line", "bank_accounts" => "bank account" }.freeze
 
   def derived_page_title
-    section = SECTION_TITLES.fetch(controller_name, controller_name.humanize)
+    report  = Reports::Catalog.for_controller(controller_name) if controller_path.start_with?("reports/")
+    section = report&.title || SECTION_TITLES.fetch(controller_name, controller_name.humanize)
     noun    = SECTION_NOUNS.fetch(controller_name) { section.singularize.downcase }
     record  = [ @document, @contact, @bank_account, @bank_rule, @recurring_invoice, @tracking_category, @tax_rate ].compact.first
     label   = -> { record&.persisted? && (record.try(:label) || record.try(:name) || record.try(:display_name)) }   # only once a page is about a saved record

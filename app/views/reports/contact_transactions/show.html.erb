@@ -1,0 +1,2 @@
+<% picker = render("reports/narrow", options: @options, contacts: @contacts, any_contact: false) if @report %>
+<%= render "reports/page", lead: picker, empty: "No contacts yet." %>

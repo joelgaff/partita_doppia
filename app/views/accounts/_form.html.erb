@@ -50,8 +50,8 @@
     <% fallback = Current.organization.settings.billable_income_account %>
     <div class="field">
       <%= f.label :billing_income_account_id, "When billed to a customer, post income to" %>
-      <%= f.collection_select :billing_income_account_id, @income_accounts, :id, ->(a) { "#{a.code.present? ? "#{a.code} — " : ""}#{a.name}" },
-            { selected: account.billing_income_account_id, include_blank: "The fallback in Settings#{" (#{[ fallback.code, fallback.name ].compact_blank.join(' ')})" if fallback}" } %>
+      <%= f.collection_select :billing_income_account_id, @income_accounts, :id, ->(a) { a.picker_label(kind: false) },
+            { selected: account.billing_income_account_id, include_blank: "The fallback in Settings#{" (#{fallback.label})" if fallback}" } %>
       <p class="muted" style="margin:6px 0 0;font-size:12px;">A cost on this account, flagged for a customer, goes on their invoice as this income account. The line can still be changed on the invoice.</p>
     </div>
   <% end %>

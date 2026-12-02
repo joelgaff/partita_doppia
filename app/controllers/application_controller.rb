@@ -27,4 +27,11 @@ class ApplicationController < ActionController::Base
     return if Current.organization.settings.public_send(attr).present?
     redirect_to settings_path, alert: "Pick your #{label} account under Control accounts before creating #{noun}."
   end
+
+  # A date sent as a parameter (YYYY-MM-DD), or nil when it is missing or not a date.
+  def date_param(name)
+    Date.iso8601(params[name].to_s)
+  rescue Date::Error
+    nil
+  end
 end
