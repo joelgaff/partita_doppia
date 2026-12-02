@@ -165,6 +165,10 @@
   </article>
 </div>
 
+<p class="muted" style="margin-top:22px;font-size:13px;">
+  Books control: <%= link_to "History", history_path %> (every change, by whom) · <%= link_to "Assurance", assurance_path %> (the changes worth a second look) · the lock date is under <%= link_to "Settings", settings_path %>.
+</p>
+
 <% if @saved_reports.any? %>
   <section class="account-group report-custom" style="margin-top:26px;">
     <h2>Custom</h2>

@@ -121,6 +121,8 @@ Rails.application.routes.draw do
   end
   resources :tax_rates, path: "settings/tax_rates"
 
+  get "history"   => "history#index",  as: :history     # the organisation's audit log
+  get "assurance" => "assurance#show", as: :assurance   # what the log says is worth a second look
   get "reports" => "reports#index", as: :reports
   namespace :reports do
     resource :profit_and_loss,             only: :show

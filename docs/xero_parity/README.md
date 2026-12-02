@@ -115,7 +115,7 @@ Xero's. Save these to the private ops repo (`partita_doppia-ops`), **never to th
 | 12 | [Tax: 1099 and sales tax](12_TAX_1099_AND_SALES_TAX.md) | 1099 report, Sales Tax Report, Tax Reconciliation | M | set aside |
 | 13 | [Contact groups](13_CONTACT_GROUPS.md) | Contact groups (used today: customers, suppliers, contract labour) | S | set aside |
 | 14 | [Checks](14_CHECKS.md) | Purchases → Checks: numbered checks, printing | S | set aside |
-| 15 | [Books control](15_BOOKS_CONTROL.md) | Financial year, lock dates, History and notes, Assurance dashboard | M | ☐ |
+| 15 | [Books control](15_BOOKS_CONTROL.md) | Financial year, lock dates, History and notes, Assurance dashboard | M | ☑ built (year end day left out, see `BACKLOG.md`) |
 | 16 | [Quotes and purchase orders](16_QUOTES_AND_PURCHASE_ORDERS.md) | Quotes (rarely used), purchase orders (unused) | M | set aside |
 
 Sizes: S is a day or less, M is a few days, L is a week or more.

@@ -1,0 +1,37 @@
+<% content_for :title, "Assurance" %>
+<header class="page-header">
+  <h1>Assurance</h1>
+  <%= link_to "History", history_path, class: "btn btn-secondary" %>
+</header>
+
+<nav class="assurance-tabs" aria-label="Assurance sections">
+  <% AssuranceController::TABS.each do |key, name| %>
+    <%= link_to name, assurance_path(tab: key), class: class_names("btn", "btn-secondary", active: key == @tab), "aria-current": ("page" if key == @tab) %>
+  <% end %>
+</nav>
+
+<% case @tab %>
+<% when "activity" %>
+  <p class="muted" style="font-size:13px;">The days each person made changes, over the last year. Darker is busier.</p>
+  <% @people.each do |user, days| %>
+    <% busiest = days.values.max %>
+    <section class="activity-user">
+      <h2><%= user.name.presence || user.email_address %> <span class="muted"><%= pluralize(days.values.sum, "change") %></span></h2>
+      <div class="activity-grid" role="img" aria-label="<%= pluralize(days.values.count(&:positive?), "active day") %> in the last year">
+        <% days.each do |day, count| %>
+          <% level = count.zero? ? 0 : (1 + (count * 3.0 / busiest).floor).clamp(1, 4) %>
+          <span class="activity-day level-<%= level %>" <% if count.positive? %>data-count="<%= count %>"<% end %> title="<%= day.strftime("%b %-d, %Y") %>: <%= pluralize(count, "change") %>"></span>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+<% when "bank" %>
+  <p class="muted" style="font-size:13px;">Bank accounts added and bank details changed. A change nobody remembers making is worth asking about.</p>
+  <%= render "history/events", events: @events %>
+<% when "contacts" %>
+  <p class="muted" style="font-size:13px;">Changes to a contact's email, address, account or tax number: the details a payment redirection would start with.</p>
+  <%= render "history/events", events: @events %>
+<% when "documents" %>
+  <p class="muted" style="font-size:13px;">Invoices, bills and other documents edited or voided after they were paid or reconciled, and any that were deleted.</p>
+  <%= render "history/events", events: @events %>
+<% end %>

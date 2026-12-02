@@ -12,7 +12,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Fee-net payments on the reconcile page.** A bank line that is an invoice payment net of a processor fee (Stripe, RunSignUp) can't be split into "payment + fee" because the fee is not a bank movement. Xero handles it with an adjustment on the match screen. Workaround today: match the invoice for the net amount and record the fee as an expense, or edit the invoice.
 - [ ] **Tax rates are hand-entered.** The importer exists (`tax_rates.csv` in a bundle) but nothing seeds them from Xero automatically.
 
-- [ ] **Who archived an account, and when.** `archived_at` records the time only; there is no history line for an account the way there is for a document.
 
 ## Reports
 - [ ] **Report layout editing.** A saved report can be renamed and can hide sections. Reordering rows, formula rows, text blocks and a compact view (Xero's Edit layout and Insert content) are not built.
@@ -45,6 +44,8 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Register detail has no item column.** It waits for items (`docs/xero_parity/08_ITEMS.md`).
 - [ ] **Tracking summary by period.** One range only; Xero can set each option against several periods.
 - [ ] **The tracking filter offers the category the columns are split by.** On the P&L by tracking the toolbar lists every category; filtering by the one being compared just empties the other columns.
+- [ ] **The audit log misses some things.** Bank feed and Xero connection changes, bank rules, tracking categories, budgets and tax rates write no history line. Notes on documents are still only on the document.
+- [ ] **Locked documents still offer Void and Delete.** The lock badge hides Edit; the other actions are refused with the reason rather than hidden.
 
 ## Reconcile and banking
 - [ ] Bank rule ordering UI (rules apply in `position` order; there is no drag-to-reorder yet).

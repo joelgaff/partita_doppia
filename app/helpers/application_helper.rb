@@ -105,7 +105,8 @@ module ApplicationHelper
                      "cash_summaries" => "Cash summary", "cash_flow_statements" => "Cash flow statement", "cash_projections" => "Cash projection",
                      "document_registers" => "Register", "contact_activities" => "Contact activity", "contact_transactions" => "Contact transactions",
                      "income_expense_by_contacts" => "Income and expenses by contact", "billable_expenses_outstanding" => "Billable expenses outstanding",
-                     "statements" => "Statement", "tracking_summaries" => "Tracking summary" }.freeze
+                     "statements" => "Statement", "tracking_summaries" => "Tracking summary",
+                     "history" => "History", "assurance" => "Assurance" }.freeze
   # What one of a section is called, where the plural's singular would mislead ("New journal").
   SECTION_NOUNS  = { "journal_entries" => "journal entry", "bank_transactions" => "bank line", "bank_accounts" => "bank account" }.freeze
 
