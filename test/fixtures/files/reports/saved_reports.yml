@@ -1,0 +1,31 @@
+# Saved reports for reports:seed_saved. Names here are made up.
+- name: Monthly P&L
+  report: profit_and_loss
+  favorite: true
+  options:
+    preset: this_financial_year
+    split: month
+    total: true
+- name: North by year
+  report: profit_and_loss
+  options:
+    preset: this_financial_year
+    compare_count: 2
+    compare_unit: year
+  tracking:
+    Class: North
+- name: Class not assigned
+  report: profit_and_loss
+  tracking:
+    Class: none
+  hide:
+    - Other income
+- name: Sales ledger
+  report: general_ledger
+  account: "200"
+- name: Unknown option
+  report: profit_and_loss
+  tracking:
+    Class: West
+- name: Unknown report
+  report: horoscope
