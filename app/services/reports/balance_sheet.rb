@@ -63,7 +63,7 @@ module Reports
 
     def rows_for(type)
       accounts_scope.where(type: type).order(:code, :name).map do |a|
-        Row.new(account: a, amount: account_balance(a))
+        Row.new(account: a, amount: balances(period)[a.id])
       end.reject { |r| r.amount.zero? }
     end
   end

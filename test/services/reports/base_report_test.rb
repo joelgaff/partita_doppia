@@ -3,7 +3,7 @@ require "test_helper"
 class Reports::BaseReportTest < ActiveSupport::TestCase
   # BaseReport's readers are protected; a report subclass is how they're reached.
   class Probe < Reports::BaseReport
-    public :balances, :account_balance, :accounts_scope
+    public :balances, :accounts_scope
   end
 
   setup do
@@ -50,11 +50,13 @@ class Reports::BaseReportTest < ActiveSupport::TestCase
     assert_equal BigDecimal("1000"), b[@owner.id]
   end
 
-  test "balances agree with the one-account sum for every account" do
-    from, to = Date.new(2026, 2, 1), Date.new(2026, 3, 31)
-    report = Probe.new(organization: @org, from: from, to: to)
-    b = report.balances(Reports::Period.new(from: from, to: to))
-    report.accounts_scope.each { |a| assert_equal report.account_balance(a), b[a.id], a.name }
+  test "balances agree with Plutus's own balance for every account" do
+    range = Date.new(2026, 2, 1)..Date.new(2026, 3, 31)
+    report = Probe.new(organization: @org)
+    b = report.balances(Reports::Period.new(from: range.begin, to: range.end))
+    report.accounts_scope.each do |a|
+      assert_equal a.balance(from_date: range.begin, to_date: range.end), b[a.id], a.name
+    end
   end
 
   test "another organisation's postings stay out" do

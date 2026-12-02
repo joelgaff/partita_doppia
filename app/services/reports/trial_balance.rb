@@ -2,22 +2,16 @@ module Reports
   class TrialBalance < BaseReport
     Row = Struct.new(:account, :debit, :credit, keyword_init: true)
 
+    # Each account's net movement, in the debit column when debits outweigh
+    # credits and in the credit column otherwise.
     def rows
-      @rows ||= accounts_scope.order(:type, :code, :name).map do |a|
-        d = amounts_for(a, Plutus::DebitAmount)
-        c = amounts_for(a, Plutus::CreditAmount)
-        # For debit-normal accounts (Asset, Expense), positive delta shows as debit.
-        # For credit-normal (Liability, Equity, Revenue), positive delta shows as credit.
-        delta = d - c
-        case a
-        when Plutus::Asset, Plutus::Expense
-          delta.positive? ? Row.new(account: a, debit: delta,      credit: BigDecimal("0"))
-                          : Row.new(account: a, debit: BigDecimal("0"), credit: -delta)
-        else
-          delta.negative? ? Row.new(account: a, debit: BigDecimal("0"), credit: -delta)
-                          : Row.new(account: a, debit: delta,      credit: BigDecimal("0"))
-        end
-      end.reject { |r| r.debit.zero? && r.credit.zero? }
+      @rows ||= accounts_scope.order(:type, :code, :name).filter_map do |a|
+        balance = balances(period)[a.id]
+        next if balance.zero?
+        delta = debit_grows?(a) ? balance : -balance
+        delta.positive? ? Row.new(account: a, debit: delta, credit: BigDecimal("0"))
+                        : Row.new(account: a, debit: BigDecimal("0"), credit: -delta)
+      end
     end
 
     def total_debit  = rows.sum(&:debit)

@@ -4,13 +4,13 @@ module Reports
 
     def revenue_rows
       @revenue_rows ||= accounts_scope.where(type: "Plutus::Revenue").order(:code, :name).map do |a|
-        Row.new(account: a, amount: account_balance(a))
+        Row.new(account: a, amount: balances(period)[a.id])
       end
     end
 
     def expense_rows
       @expense_rows ||= accounts_scope.where(type: "Plutus::Expense").order(:code, :name).map do |a|
-        Row.new(account: a, amount: account_balance(a))
+        Row.new(account: a, amount: balances(period)[a.id])
       end
     end
 
