@@ -19,6 +19,10 @@ class Api::V1::BaseController < ActionController::API
     render_error :not_found, "not_found", "No such record."
   end
   rescue_from(InvalidParameter) { |e| render_error :bad_request, "invalid_parameter", e.message }
+  rescue_from(ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed) { |e| render_invalid e.record }
+  rescue_from(ActionDispatch::Http::Parameters::ParseError) { render_error :bad_request, "invalid_parameter", "The body must be JSON." }
+
+  wrap_parameters false   # the body is read as sent (see `fields`), so an unknown field can be refused
 
   def not_found = render_error(:not_found, "not_found", "No such address.")
 
@@ -107,6 +111,36 @@ class Api::V1::BaseController < ActionController::API
     when "false" then scope.active
     else scope
     end
+  end
+
+  # The body of a write: the record's fields, bare or under its name. Only the
+  # named fields are taken; any other is refused, so a misspelt one is never
+  # quietly dropped. `nested` names fields that hold a list of records.
+  def fields(key, *permitted, nested: {})
+    body  = request.request_parameters
+    given = body[key.to_s].is_a?(Hash) ? body[key.to_s] : body
+    raise InvalidParameter, "Send the #{key.to_s.humanize.downcase}'s fields as JSON." if given.empty?
+    unknown = given.keys - permitted.map(&:to_s) - nested.keys.map(&:to_s)
+    raise InvalidParameter, "Unknown #{'field'.pluralize(unknown.size)}: #{unknown.join(', ')}." if unknown.any?
+    ActionController::Parameters.new(given).permit(*permitted, **nested)
+  end
+
+  # `archived: true` archives and `false` restores; anything else leaves it be.
+  def archive_or_restore(record, archived)
+    return if archived.nil?
+    wanted = ActiveModel::Type::Boolean.new.cast(archived)
+    wanted ? record.archive! : record.restore! unless record.archived? == wanted
+  end
+
+  def render_created(record, location)
+    response.headers["Location"] = location
+    render :show, status: :created
+  end
+
+  # What the model, or a rule of the books, refuses: 422 with the reason and the fields at fault.
+  def render_invalid(record, message = nil)
+    message ||= record.errors.full_messages.to_sentence.presence || "It could not be saved"
+    render_error :unprocessable_entity, "invalid", "#{message.delete_suffix('.')}.", fields: record.errors.to_hash.presence
   end
 
   def render_error(status, code, message, fields: nil)
