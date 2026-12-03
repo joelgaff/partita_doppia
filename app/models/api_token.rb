@@ -11,6 +11,7 @@ class ApiToken < ApplicationRecord
 
   belongs_to :user
   has_one :organization, through: :user
+  has_many :idempotency_keys, class_name: "ApiIdempotencyKey", dependent: :delete_all
 
   attr_reader :plaintext   # set by issue!, gone on the next load
 

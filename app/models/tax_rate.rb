@@ -1,5 +1,9 @@
 class TaxRate < ApplicationRecord
+  include Auditable
+  audited organization: ->(t) { t.organization }, label: ->(t) { t.name }, only: %w[name rate liability_account_id asset_account_id]
+
   belongs_to :organization
+  has_many :bank_rules, dependent: :restrict_with_error
   belongs_to :liability_account, class_name: "Plutus::Liability", optional: true
   belongs_to :asset_account,     class_name: "Plutus::Asset",     optional: true
 

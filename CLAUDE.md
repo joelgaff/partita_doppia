@@ -288,6 +288,40 @@
   `/history` (the audit log, the page's filters) and `/organization` (settings a caller needs).
 - The CLI builds its commands from one table (`RESOURCES` in `partita_doppia_cli`): **a new list endpoint
   here needs an entry there**, and its `SKILL.md` row.
+- Writes: `create` answers 201 with the record and a `Location`, `update` (PATCH, only the fields sent)
+  200, `destroy` 204. The body is `fields(:contact, *FIELDS)`: the record's fields bare or under its name,
+  an unknown one refused (400), never dropped. A model's refusal is a 422 `invalid` with `fields`
+  (`render_invalid`; `RecordInvalid` and `RecordNotDestroyed` are rescued, so use the bang methods). What
+  the pages archive rather than delete takes `archived: true/false` in an update (`archive_or_restore`).
+  Tests use `api_post`/`api_patch`/`api_delete` (a write token) and `assert_refused`.
+- Document writes: the body mirrors what is read (`lines`, the type's fields flat). A subclass names
+  `type_fields`, `document_fields` and `line_fields`, and `prepare`s a new document (control account, usual
+  bank account). Invoices and bills are drafts unless `approve: true`; `POST .../approve` and `.../void` are
+  the state changes, `DELETE` removes what nothing is settled against. `lines` on an update are the lines
+  from then on (`replacing`). The model's own methods do the work (`update_and_repost!`, `approve!`,
+  `void!`), so the lock date, archived accounts and history hold. `own_tracking!` refuses another
+  organization's tracking options, which the model would take.
+- A POST with an `Idempotency-Key` is done once (`answer_once`, `ApiIdempotencyKey`, kept a day, swept
+  nightly): the same request gets the first answer back, a different one under the same key is refused.
+  A document's own history names the token (`DocumentEvent#actor_name`).
+- Banking writes: `POST /bank_statements` takes a file's text (`content`, read by `Imports::StatementUpload`,
+  which the import page uses too) or `lines`. A statement line is reconciled by `POST
+  /bank_transactions/:id/match|allocate|categorize|transfer|ignore|unmatch`, each calling the
+  `Reconciliation::` service the reconcile page calls and answering the line as it now stands; a
+  `Mismatch` is a 422. Bank rules are written like any record (`conditions` replace) and run with `POST
+  /bank_rules/apply`. Ids a coding names are looked up in the organization first (`owned!`, `own_tracking!`).
+- The rest of the writes: recurring invoices (`POST .../run` makes the invoice now), budgets (`lines`
+  set the figures they name through `Budgets::SaveGrid`, a null amount clears one), `POST
+  /invoices/:id/send_email|mark_sent|mark_unsent`, `POST /statements` (emails one), and find and recode
+  (`GET /recodings` finds lines and their keys, `POST /recodings` applies to the `line_keys` named).
+  Anything that sends email is `slows_sending` (30 an hour a token). Share links are not in the API.
+- What the review of the writes changed, and must stay: a voided document takes no payment and no
+  statement line (`Payment`, `MatchDocument`); every amount is under `MoneyText::CEILING`; `fields` checks
+  shape as well as names (`well_formed!`: one value a field, lists only where declared, a real date in
+  anything named like one, at most `MAX_ROWS` nested records); an `Idempotency-Key` is claimed before the
+  work and freed if it fails; email is capped by person and at `MAX_RECIPIENTS`; bank rules, tax rates,
+  tracking categories, budgets, recurring invoices and a statement line set aside are `audited`.
+  `test/controllers/api/v1/write_hardening_test.rb`.
 - Hostile input is a 400, never a 500: every query parameter takes one value unless it is in
   `LIST_PARAMS` (`one_value_each`), `page` has a ceiling, and a report is refused over `MAX_YEARS` or
   `MAX_SPLIT` columns (`ReportsController#affordable!`). `test/controllers/api/v1/hostile_input_test.rb`.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_213549) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_223502) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_213549) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "api_idempotency_keys", force: :cascade do |t|
+    t.integer "api_token_id", null: false
+    t.string "key", null: false
+    t.string "fingerprint", null: false
+    t.integer "status", null: false
+    t.text "body", null: false
+    t.string "location"
+    t.datetime "created_at", null: false
+    t.index ["api_token_id", "key"], name: "index_api_idempotency_keys_on_api_token_id_and_key", unique: true
+    t.index ["created_at"], name: "index_api_idempotency_keys_on_created_at"
   end
 
   create_table "api_tokens", force: :cascade do |t|
@@ -577,6 +589,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_213549) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "api_idempotency_keys", "api_tokens"
   add_foreign_key "api_tokens", "users"
   add_foreign_key "audit_events", "organizations"
   add_foreign_key "audit_events", "users", on_delete: :nullify
