@@ -77,4 +77,6 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **How much a request may carry.** The API caps a statement at 5 MB and 5,000 lines and a document at 500 lines; what the server in front of it accepts was not checked, nor how the OFX parser behaves on a hostile 5 MB file.
 - [ ] **The email cap counts requests.** 30 an hour a person, at most 10 addresses each. The invoice page has neither limit.
 - [ ] **Share links are not in the API.** Its rule is that a share token is never served, and a link nobody can read back is no use. Decide whether a write token may be handed the link it makes.
-- [ ] **Reconcile suggestions are not in the API.** A caller sees a line and what it was matched to, not what the page would suggest (`Reconciliation::Suggester`).
+- [ ] **An edit that only moves a line to another account writes nothing in a document's own history.** The snapshot an edit is compared with has no accounts or tracking in it. A token's edit is always recorded (the memory needs to know), but says nothing of what moved; a person's is not recorded at all.
+- [ ] **Whether a token's work should ever teach the memory.** Today none of it does, a confident suggestion it accepted included. If an agent comes to do most of the reconciling, the memory will stop learning new payees until a person codes them three times.
+- [ ] **No accept-everything-confident in the API.** Left out on purpose: one request a line, one history line each.

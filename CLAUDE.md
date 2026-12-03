@@ -315,6 +315,12 @@
   /invoices/:id/send_email|mark_sent|mark_unsent`, `POST /statements` (emails one), and find and recode
   (`GET /recodings` finds lines and their keys, `POST /recodings` applies to the `line_keys` named).
   Anything that sends email is `slows_sending` (30 an hour a token). Share links are not in the API.
+- Suggestions: `GET /bank_transactions/:id/suggestions` is the reconcile page's ranked list
+  (`Reconciliation::Suggester`) with the coding each would make, and every waiting line in a list carries
+  its best as `suggestion`. `POST .../accept_suggestion` (`kind`, `target_id`, `billable_to`) takes only a
+  suggestion the line has now and that is confident; `Reconciliation::AcceptSuggestion` is what both it and
+  the page's OK call. **Only a person teaches `Reconciliation::Memory`**: `Document.untouched_by_api` leaves
+  out any document with a history line written under a token, and a token's edit always writes one.
 - What the review of the writes changed, and must stay: a voided document takes no payment and no
   statement line (`Payment`, `MatchDocument`); every amount is under `MoneyText::CEILING`; `fields` checks
   shape as well as names (`well_formed!`: one value a field, lists only where declared, a real date in

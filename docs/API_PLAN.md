@@ -80,6 +80,13 @@ the stage added.
    unmatch, run rules.
 10. **The rest.** *(built, but for share links: their token is never served, so they stay in the pages)* Budgets, recoding, recurring invoices, sending an invoice or a
     statement, share links.
+11. **Reconcile suggestions.** *(built)* What the reconcile page would suggest for a
+    statement line (a rule, a matching document or transfer, what the books
+    remember about the payee), each with the coding it would make; the best one
+    on every waiting line in the list. A confident suggestion can be accepted,
+    which is the page's OK; anything less sure is the caller's own judgement and
+    goes through match or categorize. Only a person teaches the memory: a
+    document a token made, changed or matched is left out of it.
 
 ## Left out
 
