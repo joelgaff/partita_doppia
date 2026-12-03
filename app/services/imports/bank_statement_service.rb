@@ -76,7 +76,10 @@ module Imports
       if external_id
         return :duplicate if scope.exists?(external_id: external_id)
         if (orphan = scope.find_by(external_id: nil, posted_on: posted_on, amount: amount, description: description))
-          orphan.update!(external_id: external_id, payee: payee.presence || orphan.payee)
+          # The bank's name for the payee replaces ours only while the line waits: once it is reconciled,
+          # its payee is what the books remember that coding by (Reconciliation::Memory).
+          waiting = orphan.unmatched? && orphan.document_id.nil? && orphan.payments.none?
+          orphan.update!(external_id: external_id, payee: (payee.presence if waiting) || orphan.payee)
           return :duplicate
         end
       elsif scope.exists?(external_id: nil, posted_on: posted_on, amount: amount, payee: payee, description: description)

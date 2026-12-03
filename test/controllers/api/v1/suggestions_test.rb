@@ -18,8 +18,8 @@ class Api::V1::SuggestionsTest < ApiTestCase
   def line(amount, bank: @bank, on: Date.new(2026, 6, 10), **attrs) = @org.bank_transactions.create!(bank_account: bank, posted_on: on, amount: amount, **attrs)
 
   # A line a person coded on the reconcile page.
-  def coded(description, on:, account: @hosting, contact: "Blue Pixel Hosting", amount: -48, **coding)
-    Reconciliation::Categorize.new(line(amount, description: description, on: on), account: account, contact_name: contact, **coding).call
+  def coded(description, on:, account: @hosting, contact: "Blue Pixel Hosting", amount: -48, payee: nil, **coding)
+    Reconciliation::Categorize.new(line(amount, description: description, on: on, **{ payee: payee }.compact), account: account, contact_name: contact, **coding).call
   end
 
   def remembered(**coding) = 3.times { |i| coded("BLUEPIXEL HOSTING 0#{i + 3}/02", on: Date.new(2026, 3 + i, 2), **coding) }
@@ -202,7 +202,7 @@ class Api::V1::SuggestionsTest < ApiTestCase
     assert_equal [], json
   end
 
-  test "an expense entered through the API teaches nothing either, and one a token edited is forgotten" do
+  test "an expense entered through the API teaches nothing, and one a token recoded is forgotten" do
     api_post "/expenses", { date: "2026-05-02", contact_name: "Blue Pixel Hosting", bank_account_id: @bank.id,
                             lines: [ { description: "Hosting", quantity: 1, unit_amount: "48.00", account_id: @rent.id } ] }
     assert_response :created
@@ -217,8 +217,109 @@ class Api::V1::SuggestionsTest < ApiTestCase
     newest = @org.documents.where(documentable_type: "Expense").order(:date).last
     api_patch "/expenses/#{newest.id}", { lines: [ { description: "Hosting", quantity: 1, unit_amount: "48.00", account_id: @rent.id } ] }
     assert_response :success
+    assert_equal({ "Accounts" => [ "410 Hosting", "400 Rent" ] }, newest.events.find_by!(action: "edited").details["changes"], "the history says what moved")
     api_get "/bank_transactions/#{fresh.id}/suggestions"
     memory = json.find { |s| s["kind"] == "memory" }
-    assert_equal [ false, @hosting.id ], [ memory["confident"], memory.dig("coding", "account_id") ], "two codings by a person are left; the token's edit is not one"
+    assert_equal [ false, @hosting.id ], [ memory["confident"], memory.dig("coding", "account_id") ], "two codings by a person are left; the token's is not one"
+  end
+
+  test "a token that changes nothing erases nothing" do
+    remembered
+    @org.documents.where(documentable_type: "Expense").find_each do |expense|
+      assert_no_difference -> { expense.events.count } do
+        api_patch "/expenses/#{expense.id}", { memo: expense.memo, date: expense.date.iso8601 }
+        assert_response :success
+      end
+    end
+    fresh = line(-48, description: "BLUEPIXEL HOSTING 06/02")
+    api_get "/bank_transactions/#{fresh.id}/suggestions"
+    assert_equal [ true ], json.map { |s| s["confident"] }
+  end
+
+  test "an expense a person entered still teaches after a token matched it to its line" do
+    3.times do |i|
+      on = Date.new(2026, 3 + i, 2)
+      expense = @org.documents.create!(date: on, contact_name: "Blue Pixel Hosting", documentable: Expense.new(bank_account: @bank),
+                                       line_items_attributes: [ { description: "Hosting", quantity: 1, unit_amount: 48, account: @hosting } ])
+      api_post "/bank_transactions/#{line(-48, description: "CARD 99#{i}", on: on).id}/match", { document_id: expense.id }
+      assert_response :success
+    end
+    fresh = line(-48, description: "BLUE PIXEL HOSTING 06/02")
+    api_get "/bank_transactions/#{fresh.id}/suggestions"
+    assert_equal [ [ "memory", true ] ], json.map { |s| s.values_at("kind", "confident") }, "named for the contact a person gave it"
+
+    card = line(-48, description: "CARD 996")
+    api_get "/bank_transactions/#{card.id}/suggestions"
+    assert_equal [], json, "but what the token linked it to is not a payee the books know"
+  end
+
+  test "a statement sent again can't rename the payee of a line someone has reconciled" do
+    3.times { |i| coded("ACH 00#{i}", on: Date.new(2026, 3 + i, 2), contact: "Gusto", amount: -500, payee: "GUSTO") }
+    waiting = line(-20, description: "ACH 009", payee: "ONLINE", on: Date.new(2026, 6, 1))
+    rows = 3.times.map { |i| { date: Date.new(2026, 3 + i, 2).iso8601, amount: "-500", description: "ACH 00#{i}", payee: "AMZN MKTP", external_id: "x#{i}" } }
+    api_post "/bank_statements", { bank_account_id: @bank.id, lines: rows + [ { date: "2026-06-01", amount: "-20", description: "ACH 009", payee: "Bank's Name", external_id: "x9" } ] }
+
+    assert_response :created
+    assert_equal 4, json["duplicates"]
+    assert_equal [ "GUSTO" ], @org.bank_transactions.where.not(document_id: nil).pluck(:payee).uniq
+    assert_equal 3, @org.bank_transactions.where.not(document_id: nil).where.not(external_id: nil).count, "the bank's id is still taken"
+    assert_equal "Bank's Name", waiting.reload.payee, "a line still waiting takes the bank's name for it"
+  end
+
+  # ── What the review found ──
+
+  test "after part of a line is settled, the answer carries what is suggested now" do
+    works  = @org.contacts.create!(name: "Acme Widget Works", kind: "customer")
+    part   = create_invoice(@org, contact: works, client_name: "Acme Widget Works", amount: 100, receivable: @ar, revenue: @sales, date: Date.new(2026, 6, 10), state: "approved")
+    part.payments.create!(organization: @org, amount: 3, paid_on: Date.new(2026, 6, 10), bank_account: @bank)
+    credit = line(100, payee: "ACME WIDGET WORKS")
+    api_get "/bank_transactions/#{credit.id}/suggestions"
+    assert_equal [ true ], json.select { |s| s["target"] == { "type" => "invoice", "id" => part.id } }.map { |s| s["confident"] }
+
+    api_post "/bank_transactions/#{credit.id}/accept_suggestion", { kind: "document", target_id: part.id }
+    assert_response :success
+    assert_equal "unmatched", json["status"]
+    refute_equal({ "type" => "invoice", "id" => part.id }, json.dig("suggestion", "target"), "it is paid; it is no longer suggested")
+  end
+
+  test "a rule since switched off is no longer suggested for the lines it tagged" do
+    owner = @org.contacts.create!(name: "Landlord LLC", kind: "vendor")
+    rule  = @org.bank_rules.create!(name: "Rent", action_kind: "Expense", account: @rent, contact: owner,
+                                    conditions_attributes: [ { field: "description", operator: "contains", value: "rent" } ])
+    debit = line(-900, description: "ACH DEBIT RENT", bank_rule: rule)
+    rule.update!(active: false)
+
+    api_get "/bank_transactions/#{debit.id}/suggestions"
+    assert_equal [], json
+    api_post "/bank_transactions/#{debit.id}/accept_suggestion", { kind: "rule", target_id: rule.id }
+    assert_refused "invalid", /not a confident suggestion/i
+  end
+
+  test "a customer to bill is refused where it would be dropped" do
+    credit = line(250, payee: "ACME")
+    api_post "/bank_transactions/#{credit.id}/accept_suggestion", { kind: "document", target_id: @invoice.id, billable_to: "Northwind" }
+    assert_refused "invalid_parameter", /billable_to/, status: :bad_request
+    assert_equal "unmatched", credit.reload.status
+  end
+
+  test "a page of waiting lines costs the same however many there are" do
+    rule = @org.bank_rules.create!(name: "Rent", action_kind: "Expense", account: @rent, contact: @org.contacts.create!(name: "Landlord LLC", kind: "vendor"),
+                                   conditions_attributes: [ { field: "description", operator: "contains", value: "rent" } ])
+    remembered
+    line(-500, description: "TRANSFER TO SAVINGS")
+    line(500, bank: @savings, description: "TRANSFER FROM CHECKING")
+    queries = lambda do
+      seen    = []
+      counter = ->(*, payload) { seen << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { api_get "/bank_transactions", status: "unmatched" }
+      seen
+    end
+    more = ->(i) { line(-900, description: "ACH DEBIT RENT #{i}", bank_rule: rule); line(-48, description: "BLUEPIXEL HOSTING 1#{i}/02"); line(-7 - i, bank: @savings, description: "MYSTERY #{i}") }
+    more.call(0)   # one of each kind of suggestion, and one line with none
+    few = queries.call
+    (1..6).each(&more)
+    many = queries.call
+    assert_equal 23, response.parsed_body.size
+    assert_operator many.size, :<=, few.size, many.tally.select { |_, n| n > 1 }.keys.join("\n")
   end
 end

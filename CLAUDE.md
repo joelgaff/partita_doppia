@@ -319,8 +319,11 @@
   (`Reconciliation::Suggester`) with the coding each would make, and every waiting line in a list carries
   its best as `suggestion`. `POST .../accept_suggestion` (`kind`, `target_id`, `billable_to`) takes only a
   suggestion the line has now and that is confident; `Reconciliation::AcceptSuggestion` is what both it and
-  the page's OK call. **Only a person teaches `Reconciliation::Memory`**: `Document.untouched_by_api` leaves
-  out any document with a history line written under a token, and a token's edit always writes one.
+  the page's OK call. **Only a person teaches `Reconciliation::Memory`**: `Document.untouched_by_api`
+  reads a document's history for lines written under a token. A payee is learnt from a reconciled line
+  only when no token touched its document; a document is learnt from by its contact's name unless a token
+  made or recoded it. An edit's history now carries `Accounts` and `Tracking`, which is how a token's
+  recoding is seen. A statement sent again never renames the payee of a line already reconciled.
 - What the review of the writes changed, and must stay: a voided document takes no payment and no
   statement line (`Payment`, `MatchDocument`); every amount is under `MoneyText::CEILING`; `fields` checks
   shape as well as names (`well_formed!`: one value a field, lists only where declared, a real date in
