@@ -46,6 +46,7 @@ class Document < ApplicationRecord
   validates :source, inclusion: { in: SOURCES }
   # A draft may be empty; lines and a total are what approval requires.
   validates :total, numericality: { greater_than: 0 }, if: :approved?
+  validates :total, numericality: { less_than: MoneyText::CEILING }
   validate  :must_have_line_items, if: -> { approved? && documentable&.line_items? }
   validate  :party_named,          if: -> { (expense? || deposit?) && source != "xero_import" }
   validate  :only_purchases_are_billable

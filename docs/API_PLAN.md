@@ -76,9 +76,9 @@ the stage added.
    lock date and archived accounts hold as they do in the pages. Every change is
    in the history under the token's user, marked as made through the API. An
    `Idempotency-Key` header makes a repeated request safe.
-9. **Banking.** Upload a statement, match, allocate, create from a line,
+9. **Banking.** *(built)* Upload a statement, match, allocate, create from a line,
    unmatch, run rules.
-10. **The rest.** Budgets, recoding, recurring invoices, sending an invoice or a
+10. **The rest.** *(built, but for share links: their token is never served, so they stay in the pages)* Budgets, recoding, recurring invoices, sending an invoice or a
     statement, share links.
 
 ## Left out

@@ -13,26 +13,11 @@ class Imports::BankController < ApplicationController
       return render :new, status: :unprocessable_entity
     end
 
-    content = file.read
-    if ofx?(file, content)
-      statement    = Imports::OfxParser.parse(content)
-      bank_account = chosen_account || account_for(statement)
-      unless bank_account
-        flash.now[:alert] = "Couldn't tell which bank account this is (the file says …#{statement.account_id.to_s.last(4)}). Pick one, or set that account's last four digits under Banking."
-        return render :new, status: :unprocessable_entity
-      end
-      result = Imports::BankStatementService.new(statement.rows, bank_account: bank_account, organization: Current.organization).call
-      bank_account.update!(statement_balance: statement.ledger_balance, statement_balance_at: statement.balance_at) if statement.ledger_balance
-      extra = statement.ledger_balance ? " Statement balance #{helpers.money(statement.ledger_balance)} as at #{statement.balance_at}." : ""
-    else
-      bank_account = chosen_account
-      unless bank_account
-        flash.now[:alert] = "Choose a bank account for a CSV import."
-        return render :new, status: :unprocessable_entity
-      end
-      result = Imports::BankStatementService.new(content, bank_account: bank_account, organization: Current.organization).call
-      extra  = ""
-    end
+    upload  = Imports::StatementUpload.new(file.read, organization: Current.organization, bank_account: chosen_account,
+                                           filename: file.respond_to?(:original_filename) ? file.original_filename : nil)
+    outcome = upload.call
+    result, bank_account = outcome.result, outcome.bank_account
+    extra = outcome.statement_balance ? " Statement balance #{helpers.money(outcome.statement_balance)} as at #{outcome.balance_at}." : ""
 
     msg = "Imported #{result.imported}, duplicates skipped #{result.duplicates}."
     msg += " #{result.rules_applied} categorized by rules." if result.rules_applied.positive?
@@ -40,7 +25,7 @@ class Imports::BankController < ApplicationController
     msg += extra
     msg += " Errors: #{result.errors.first(5).join('; ')}" if result.errors.any?
     redirect_to bank_transactions_path(bank_account_id: bank_account.id), notice: msg
-  rescue Imports::OfxParser::ParseError => e
+  rescue Imports::OfxParser::ParseError, Imports::StatementUpload::NoAccount => e
     flash.now[:alert] = e.message
     render :new, status: :unprocessable_entity
   end
@@ -53,17 +38,5 @@ class Imports::BankController < ApplicationController
 
   def chosen_account
     @bank_accounts.find { |a| a.id.to_s == params[:bank_account_id].to_s }
-  end
-
-  def ofx?(file, content)
-    name = file.respond_to?(:original_filename) ? file.original_filename.to_s : ""
-    name.match?(/\.(ofx|qfx)\z/i) || content[0, 4000].match?(/<OFX>|OFXHEADER/i)
-  end
-
-  def account_for(statement)
-    suffix = statement.account_id.to_s.last(4)
-    return nil if suffix.blank?
-    matches = @bank_accounts.select { |b| b.last_four.present? && suffix == b.last_four }
-    matches.one? ? matches.first : nil
   end
 end

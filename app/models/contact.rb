@@ -8,6 +8,8 @@ class Contact < ApplicationRecord
 
   belongs_to :organization
   has_many :documents, dependent: :restrict_with_error
+  has_many :bank_rules, dependent: :restrict_with_error
+  has_many :recurring_invoices, dependent: :restrict_with_error
 
   validates :name, presence: true
   validates :kind, inclusion: { in: KINDS }

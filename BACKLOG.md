@@ -73,3 +73,8 @@ prompt). Do its "before Xero access ends" export checklist before the subscripti
 - [ ] **Attachments are named, not served.** A document lists its attachments' file names; there is no address to download one.
 - [ ] **A report's rows have no ceiling.** The API refuses a report over more than 10 years or split into more than 36 columns, but account transactions for every account, or the journal report, over ten busy years is still one very large answer. Page the rows if it ever matters. The report pages have neither limit.
 - [ ] **A token reads everything its person can.** Contacts' details (tax numbers included) and the whole books go wherever a token goes. Fine for one owner and their own agent; before handing a token to a third-party tool, add narrower scopes.
+- [ ] **What a write leaves out of the history.** A tracking option, a bank rule's conditions and a budget's figures change without a line of their own (the category, the rule and the budget have one). The pages are the same.
+- [ ] **How much a request may carry.** The API caps a statement at 5 MB and 5,000 lines and a document at 500 lines; what the server in front of it accepts was not checked, nor how the OFX parser behaves on a hostile 5 MB file.
+- [ ] **The email cap counts requests.** 30 an hour a person, at most 10 addresses each. The invoice page has neither limit.
+- [ ] **Share links are not in the API.** Its rule is that a share token is never served, and a link nobody can read back is no use. Decide whether a write token may be handed the link it makes.
+- [ ] **Reconcile suggestions are not in the API.** A caller sees a line and what it was matched to, not what the page would suggest (`Reconciliation::Suggester`).
