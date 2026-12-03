@@ -24,3 +24,6 @@ production:
   sweep_expired_share_links:
     command: "DocumentShare.sweep_expired"
     schedule: every day at 5am UTC
+  sweep_api_idempotency_keys:
+    command: "ApiIdempotencyKey.sweep"
+    schedule: every day at 5am UTC

@@ -13,7 +13,81 @@ class Api::V1::BankTransactionsController < Api::V1::BaseController
     @bank_transaction = lines.find(params[:id])
   end
 
+  # ── Reconciling a line. Each answers the line as it now stands. ──
+
+  before_action :line, only: %i[match allocate categorize transfer ignore unmatch]   # not found comes before anything about the body
+  rescue_from(Reconciliation::MatchDocument::Mismatch) { |e| render_error :unprocessable_entity, "invalid", "#{e.message.sub(/\A[a-z]/, &:upcase).delete_suffix('.')}." }
+
+  # Settle an invoice or bill with the line (or `amount` of it), or link the expense, deposit or transfer it already is.
+  def match
+    given = fields(:match, :document_id, :amount)
+    raise InvalidParameter, "document_id is required." if given[:document_id].blank?
+    amount = amount!(given[:amount], :amount)
+    reconcile { Reconciliation::MatchDocument.new(line, Current.organization.documents.find(given[:document_id]), amount: amount).call }
+  end
+
+  # Split the line across several invoices or bills, the rest into a new expense or deposit.
+  def allocate
+    given = fields(:allocate, nested: { allocations: %i[document_id amount], remainder: [ :account_id, :tax_rate_id, :contact_name, { tracking_option_ids: [] } ] })
+    allocations = Array(given[:allocations]).map(&:to_h)
+    allocations.each do |allocation|
+      Current.organization.documents.find(allocation["document_id"])
+      allocation["amount"] = amount!(allocation["amount"], "allocations amount").to_s if allocation.key?("amount")
+    end
+    remainder = given[:remainder]&.to_h
+    owned!(remainder) if remainder
+    reconcile { Reconciliation::Allocate.new(line, allocations: allocations, remainder: remainder).call }
+  end
+
+  # Make the expense (money out) or deposit (money in) the line is, and link it.
+  def categorize
+    given = fields(:categorize, :account_id, :tax_rate_id, :contact_name, :memo, :billable_to, { tracking_option_ids: [] })
+    owned!(given)
+    reconcile do
+      Reconciliation::Categorize.new(line, account: Current.organization.plutus_accounts.find(given[:account_id]),
+                                           tax_rate: given[:tax_rate_id].presence && Current.organization.tax_rates.find(given[:tax_rate_id]),
+                                           contact_name: given[:contact_name], memo: given[:memo], billable_to: given[:billable_to],
+                                           tracking_option_ids: given[:tracking_option_ids]).call
+    end
+  end
+
+  # The line is one side of a move between your own accounts: link the transfer, or make it.
+  def transfer
+    given = fields(:transfer, :other_bank_account_id, :transfer_document_id)
+    reconcile do
+      if given[:transfer_document_id].present?
+        Reconciliation::MatchDocument.new(line, Current.organization.documents.transfers.find(given[:transfer_document_id])).call
+      else
+        Reconciliation::CreateTransfer.new(line, other_bank_account: Current.organization.bank_accounts.active.find(given[:other_bank_account_id])).call
+      end
+    end
+  end
+
+  def ignore
+    raise Reconciliation::MatchDocument::Mismatch, "this line is already #{line.status}" unless line.unmatched?
+    reconcile { line.update!(status: "ignored") }
+  end
+
+  def unmatch
+    reconcile { Reconciliation::Unmatch.new(line).call }
+  end
+
   private
+
+  def line = @line ||= lines.find(params[:id])
+
+  def reconcile
+    yield
+    @bank_transaction = lines.preload(:document, :payments).find(line.id)
+    render :show
+  end
+
+  # The ids a coding names must be this organization's.
+  def owned!(coding)
+    Current.organization.plutus_accounts.find(coding["account_id"]) if coding["account_id"].present?
+    Current.organization.tax_rates.find(coding["tax_rate_id"])      if coding["tax_rate_id"].present?
+    own_tracking!(coding["tracking_option_ids"])
+  end
 
   def lines = Current.organization.bank_transactions
 end

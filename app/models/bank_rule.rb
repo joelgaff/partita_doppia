@@ -8,6 +8,10 @@ class BankRule < ApplicationRecord
   AMOUNT_SIGNS = %w[any in out].freeze
   ACTIONS      = %w[Expense Deposit Transfer].freeze
 
+  include Auditable
+  audited organization: ->(r) { r.organization }, label: ->(r) { r.name },
+          only: %w[name active auto_apply match_all amount_sign action_kind account_id contact_id bank_account_id tax_rate_id transfer_bank_account_id]
+
   belongs_to :organization
   belongs_to :bank_account, optional: true
   belongs_to :contact,      optional: true

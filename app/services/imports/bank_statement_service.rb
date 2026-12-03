@@ -25,9 +25,9 @@ module Imports
       created  = []
 
       rows.each.with_index(2) do |row, line|
-        row = row.to_h.symbolize_keys
         begin
-          outcome = import_row(row)
+          row = row.call if row.respond_to?(:call)   # a CSV row is read here, so one bad amount or date is that row's error
+          outcome = import_row(row.to_h.symbolize_keys)
           case outcome
           when BankTransaction then imported += 1; created << outcome
           when :duplicate      then duplicates += 1
@@ -56,10 +56,12 @@ module Imports
                                 errors: [ "Missing required columns: #{missing.map(&:capitalize).join(", ")}" ])
       end
       table.map do |row|
-        payee = row["payee"].to_s.strip
-        { posted_on: BaseService.parse_xero_date(row["date"]), amount: BigDecimal(row["amount"].to_s.strip),
-          payee: payee, description: row["description"].to_s.strip.presence || payee.presence,
-          reference: row["reference"].to_s.strip.presence, external_id: row["externalid"].to_s.strip.presence }
+        lambda do
+          payee = row["payee"].to_s.strip
+          { posted_on: BaseService.parse_xero_date(row["date"]), amount: BigDecimal(row["amount"].to_s.strip),
+            payee: payee, description: row["description"].to_s.strip.presence || payee.presence,
+            reference: row["reference"].to_s.strip.presence, external_id: row["externalid"].to_s.strip.presence }
+        end
       end
     end
 
