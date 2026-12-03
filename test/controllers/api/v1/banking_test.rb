@@ -27,7 +27,7 @@ class Api::V1::BankingTest < ApiTestCase
     assert_equal [ @on_card, @ignored, @waiting, @matched ].map(&:id), ids
     assert_equal({ "id" => @matched.id, "bank_account_id" => @bank.id, "posted_on" => "2026-03-01", "payee" => "LANDLORD LLC", "description" => "ACH DEBIT",
                    "reference" => nil, "amount" => "-900.00", "status" => "matched", "document" => { "type" => "expense", "id" => @expense.id },
-                   "payment_ids" => [], "bank_rule_id" => nil, "external_id" => "FIT-1" },
+                   "payment_ids" => [], "suggestion" => nil, "bank_rule_id" => nil, "external_id" => "FIT-1" },
                  json.last.except("created_at", "updated_at"))
     assert_nil json.first["document"]
   end

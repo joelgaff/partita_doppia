@@ -3,6 +3,9 @@ module Reconciliation
   # coded before, from reconciled statement lines and from expenses and
   # deposits entered by hand whose counterparty is named in the line.
   #
+  # Only a person teaches it: a document an API token made, changed or matched
+  # is left out, so an agent's guess never becomes the books' habit.
+  #
   # Loaded once for a page of lines. for(txn) answers a Hit or nil: the most
   # recent coding, how many there were, and whether the last three agree on
   # account and tracking, which is what makes it confident enough for OK.
@@ -66,7 +69,7 @@ module Reconciliation
     def why_of(line, bank_words) = Document.why_from(line.description, bank_words)
 
     def document_scope
-      @org.documents.posted.where(documentable_type: %w[Expense Deposit])
+      @org.documents.posted.untouched_by_api.where(documentable_type: %w[Expense Deposit])
           .includes(:contact, :billable_to, :documentable, line_items: [ :account, :tax_rate, :tracking_selections ])
     end
 

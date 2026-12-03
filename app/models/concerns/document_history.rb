@@ -15,6 +15,8 @@ module DocumentHistory
   included do
     has_many :events, class_name: "DocumentEvent", dependent: :destroy
     after_create :record_created_event
+    # Nothing in its history was done through an API token (see Reconciliation::Memory).
+    scope :untouched_by_api, -> { where.not(id: DocumentEvent.where("json_extract(details, '$.api_token') IS NOT NULL").select(:document_id)) }
   end
 
   def record_event!(action, **details)
@@ -45,7 +47,7 @@ module DocumentHistory
       from, to = before[k], after[k]
       [ k, [ from, to ].map { |v| v.respond_to?(:strftime) ? v.iso8601 : v } ] unless from.to_s == to.to_s
     end.to_h
-    record_event!(:edited, changes: changes) if changes.any?
+    record_event!(:edited, changes: changes) if changes.any? || Current.api_token   # a token's edit is always on the record, lines included
   end
 
   private

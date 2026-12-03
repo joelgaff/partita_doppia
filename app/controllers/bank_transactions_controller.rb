@@ -85,26 +85,8 @@ class BankTransactionsController < ApplicationController
 
   # The one-click OK on the row's top suggestion. The server re-checks everything.
   def accept_suggestion
-    org = Current.organization
     respond_with_row do
-      case params[:kind]
-      when "document", "transfer_side"
-        Reconciliation::MatchDocument.new(@txn, org.documents.find(params[:target_id])).call
-      when "transfer_pair"
-        other = org.bank_transactions.find(params[:target_id]).bank_account
-        Reconciliation::CreateTransfer.new(@txn, other_bank_account: other).call
-      when "rule"
-        org.bank_rules.find(params[:target_id]).apply!(@txn, billable_to: params[:billable_to])
-      when "memory"
-        # Re-read the books rather than trust the page: the coding must still be confident.
-        hit = Reconciliation::Memory.new(org, [ @txn ]).for(@txn)
-        raise Reconciliation::MatchDocument::Mismatch, "the books no longer agree on this payee; use Create" unless hit&.confident?
-        # The row's "Bill to" is the say for this line, empty included; without one, last time's stands.
-        coding = params.key?(:billable_to) ? hit.coding.merge(billable_to: params[:billable_to]) : hit.coding
-        Reconciliation::Categorize.new(@txn, **coding, via: "memory").call
-      else
-        raise Reconciliation::MatchDocument::Mismatch, "unknown suggestion"
-      end
+      Reconciliation::AcceptSuggestion.new(@txn, kind: params[:kind], target_id: params[:target_id], said: params.permit(:billable_to)).call
     end
   end
 

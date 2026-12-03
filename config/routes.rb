@@ -148,6 +148,8 @@ Rails.application.routes.draw do
       resources :bank_statements, only: :create   # bring a statement in: a file's text, or lines
       resources :bank_transactions, only: %i[index show] do
         member do   # reconciling a line
+          get  :suggestions
+          post :accept_suggestion
           post :match
           post :allocate
           post :categorize
