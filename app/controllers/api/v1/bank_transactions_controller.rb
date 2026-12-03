@@ -22,14 +22,18 @@ class Api::V1::BankTransactionsController < Api::V1::BaseController
   def match
     given = fields(:match, :document_id, :amount)
     raise InvalidParameter, "document_id is required." if given[:document_id].blank?
-    reconcile { Reconciliation::MatchDocument.new(line, Current.organization.documents.find(given[:document_id]), amount: given[:amount]).call }
+    amount = amount!(given[:amount], :amount)
+    reconcile { Reconciliation::MatchDocument.new(line, Current.organization.documents.find(given[:document_id]), amount: amount).call }
   end
 
   # Split the line across several invoices or bills, the rest into a new expense or deposit.
   def allocate
     given = fields(:allocate, nested: { allocations: %i[document_id amount], remainder: [ :account_id, :tax_rate_id, :contact_name, { tracking_option_ids: [] } ] })
     allocations = Array(given[:allocations]).map(&:to_h)
-    allocations.each { |allocation| Current.organization.documents.find(allocation["document_id"]) }
+    allocations.each do |allocation|
+      Current.organization.documents.find(allocation["document_id"])
+      allocation["amount"] = amount!(allocation["amount"], "allocations amount").to_s if allocation.key?("amount")
+    end
     remainder = given[:remainder]&.to_h
     owned!(remainder) if remainder
     reconcile { Reconciliation::Allocate.new(line, allocations: allocations, remainder: remainder).call }

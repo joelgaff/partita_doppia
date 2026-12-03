@@ -3,13 +3,14 @@
 # so the same statement can be sent twice.
 class Api::V1::BankStatementsController < Api::V1::BaseController
   MAX_BYTES   = 5.megabytes
+  MAX_LINES   = 5_000
   LINE_FIELDS = %i[date posted_on amount payee description reference external_id].freeze
 
   rescue_from(Imports::StatementUpload::NoAccount) { |e| render_error :bad_request, "invalid_parameter", "bank_account_id is required: #{e.message}" }
   rescue_from(Imports::OfxParser::ParseError)      { |e| render_error :unprocessable_entity, "invalid", e.message }
 
   def create
-    given = fields(:bank_statement, :bank_account_id, :content, :filename, nested: { lines: LINE_FIELDS })
+    given = fields(:bank_statement, :bank_account_id, :content, :filename, nested: { lines: LINE_FIELDS }, max_rows: MAX_LINES)
     bank  = Current.organization.bank_accounts.find(given[:bank_account_id]) if given[:bank_account_id].present?
     raise InvalidParameter, "Send lines or content: the statement's lines, or a file's text." if given[:lines].blank? && given[:content].blank?
     raise InvalidParameter, "The statement is too large; send at most #{MAX_BYTES / 1.megabyte} MB at a time." if given[:content].to_s.bytesize > MAX_BYTES
