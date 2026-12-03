@@ -135,6 +135,15 @@ Rails.application.routes.draw do
           post :void      # undone, and kept for the record
         end
       end
+      resources :invoices, only: [] do
+        member do
+          post :send_email    # to the customer, PDF attached
+          post :mark_sent     # sent some other way
+          post :mark_unsent
+        end
+      end
+      resources :statements, only: :create   # email a customer their statement
+      resources :recodings, only: %i[index create]   # find lines on an account; move them or flag them billable
       resources :payments, only: %i[index show create destroy]
       resources :bank_statements, only: :create   # bring a statement in: a file's text, or lines
       resources :bank_transactions, only: %i[index show] do
@@ -150,10 +159,12 @@ Rails.application.routes.draw do
       resources :bank_rules, only: %i[index show create update destroy] do
         post :apply, on: :collection   # run the rules over every line still waiting
       end
-      resources :recurring_invoices, only: %i[index show]
+      resources :recurring_invoices, only: %i[index show create update destroy] do
+        post :run, on: :member   # make its invoice now
+      end
       get "reconciliation", to: "reconciliations#show"
       get "history",        to: "history#index"
-      resources :budgets, only: %i[index show]
+      resources :budgets, only: %i[index show create update destroy]
       resources :saved_reports, only: %i[index show] do
         get :report, on: :member, to: "reports#show"
       end

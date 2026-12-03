@@ -78,7 +78,7 @@ the stage added.
    `Idempotency-Key` header makes a repeated request safe.
 9. **Banking.** *(built)* Upload a statement, match, allocate, create from a line,
    unmatch, run rules.
-10. **The rest.** Budgets, recoding, recurring invoices, sending an invoice or a
+10. **The rest.** *(built, but for share links: their token is never served, so they stay in the pages)* Budgets, recoding, recurring invoices, sending an invoice or a
     statement, share links.
 
 ## Left out

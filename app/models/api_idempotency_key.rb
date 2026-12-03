@@ -4,8 +4,11 @@
 # request is refused rather than answered with something else's result.
 class ApiIdempotencyKey < ApplicationRecord
   KEPT_FOR = 24.hours
+  PENDING  = 0   # claimed, the work not finished
 
   belongs_to :api_token
+
+  def pending? = status == PENDING
 
   def self.sweep = where(created_at: ...KEPT_FOR.ago).delete_all
 

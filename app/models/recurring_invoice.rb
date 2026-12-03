@@ -1,6 +1,10 @@
 class RecurringInvoice < ApplicationRecord
   FREQUENCIES = %w[weekly monthly yearly].freeze
 
+  include Auditable
+  audited organization: ->(r) { r.organization }, label: ->(r) { "Recurring invoice · #{r.client_name}" },
+          only: %w[client_name contact_id frequency interval next_run_on end_on active email_on_generate approve_on_generate]
+
   belongs_to :organization
   belongs_to :contact,            optional: true
   belongs_to :receivable_account, class_name: "Plutus::Asset"
