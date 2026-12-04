@@ -93,6 +93,24 @@ class BankTransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{row_id(zoom)} .recon-actions .coding", text: /Timing/
   end
 
+  test "a cost flagged for a customer says so on the line it would match, in the match list, and once matched" do
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    flight = create_expense(@org, vendor: "Delta", amount: 500, category: @hosting, bank_account: @checking, date: Date.current)
+    flight.update!(billable_to: northwind)
+    create_expense(@org, vendor: "Zoom", amount: 15, category: @hosting, bank_account: @checking, date: Date.current)
+    air  = line(-500, description: "DELTA AIR 001")
+    zoom = line(-15, description: "ZOOM.US")
+
+    get bank_transactions_path(status: "unmatched")
+    assert_select "##{row_id(air)} .suggestion .coding-billable", text: "Bill to Northwind"
+    assert_select "##{row_id(air)} [data-segment=match] option[value='#{flight.id}']", text: /bill to Northwind/
+    assert_select "##{row_id(zoom)} .coding-billable", 0, "a cost for nobody says nothing"
+
+    post accept_suggestion_bank_transaction_path(air), params: { kind: "document", target_id: flight.id }, as: :turbo_stream
+    get bank_transactions_path(status: "matched")
+    assert_select "##{row_id(air)} .recon-actions .coding-billable", text: "Bill to Northwind"
+  end
+
   test "a person can hide a bank account's summary card and bring the hidden ones back" do
     get bank_transactions_path
     assert_select "##{ActionView::RecordIdentifier.dom_id(@checking, :recon_summary)}"

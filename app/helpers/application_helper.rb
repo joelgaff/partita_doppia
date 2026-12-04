@@ -116,7 +116,8 @@ module ApplicationHelper
     return if coding.nil? || !coding.any?
     tag.span(class: "coding") do
       safe_join(coding.accounts.map { |a| tag.span(a, class: "coding-account") } +
-                coding.tracking.map { |t| tag.span(t.name, class: "coding-tracking hue-#{t.color}") })
+                coding.tracking.map { |t| tag.span(t.name, class: "coding-tracking hue-#{t.color}") } +
+                [ (tag.span("Bill to #{coding.billable_to}", class: "coding-billable") if coding.billable_to.present?) ].compact)
     end
   end
 
