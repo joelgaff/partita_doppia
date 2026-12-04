@@ -42,7 +42,7 @@ module Reconciliation
         memory = memory_suggestion(txn, hit)
         out.insert(out.index { |s| s.score <= memory.score } || out.size, memory)   # after anything that scores higher
       end
-      rule = txn.bank_rule || @rules.detect { |r| r.matches?(txn) }
+      rule = (txn.bank_rule if txn.bank_rule&.active?) || @rules.detect { |r| r.matches?(txn) }   # a rule switched off suggests nothing
       out.unshift(Suggestion.new(kind: :rule, target: rule, score: 100, label: "Rule “#{rule.name}”: #{rule.summary}",
                                  coding: Coding.of(account: rule.account, tracking_option_ids: rule.try(:tracking_option_ids), options: @options))) if rule
       out

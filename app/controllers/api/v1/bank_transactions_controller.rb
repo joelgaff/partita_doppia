@@ -1,22 +1,45 @@
 # Statement lines, as the bank sent them, with what each was matched to.
 class Api::V1::BankTransactionsController < Api::V1::BaseController
+  PRINTED = %i[document payments bank_account bank_rule].freeze   # what a line's JSON and its suggestion read
+
   def index
     scope  = lines.order(posted_on: :desc, id: :desc)
     status = choice(:status, BankTransaction::STATUSES)
     scope  = scope.where(status: status) if status
     scope  = scope.where(bank_account_id: params[:bank_account_id]) if params[:bank_account_id].present?
     scope  = scope.matching(params[:q]) if params[:q].present?
-    @bank_transactions = paginate(updated_since(between_dates(scope, :posted_on))).preload(:document, :payments)
+    @bank_transactions = paginate(updated_since(between_dates(scope, :posted_on))).preload(*PRINTED)
   end
 
   def show
     @bank_transaction = lines.find(params[:id])
   end
 
+  # What the app would do with the line, best first: a rule, a document or transfer it matches, what the
+  # books remember about the payee. The reconcile page's own list.
+  def suggestions
+    @suggestions = suggestions_for(line)
+  end
+
   # ── Reconciling a line. Each answers the line as it now stands. ──
 
-  before_action :line, only: %i[match allocate categorize transfer ignore unmatch]   # not found comes before anything about the body
+  before_action :line, only: %i[suggestions accept_suggestion match allocate categorize transfer ignore unmatch]   # not found comes before anything about the body
   rescue_from(Reconciliation::MatchDocument::Mismatch) { |e| render_error :unprocessable_entity, "invalid", "#{e.message.sub(/\A[a-z]/, &:upcase).delete_suffix('.')}." }
+
+  # Take up a suggestion the line has now, and only a confident one: the page's OK. Anything less sure
+  # is the caller's own judgement, and goes through match or categorize under its own name.
+  def accept_suggestion
+    given = fields(:accept_suggestion, :kind, :target_id, :billable_to)
+    kind  = given[:kind].to_s
+    raise InvalidParameter, "kind must be one of #{Reconciliation::AcceptSuggestion::KINDS.join(', ')}." unless Reconciliation::AcceptSuggestion::KINDS.include?(kind)
+    raise InvalidParameter, "target_id is required for a #{kind} suggestion." if kind != "memory" && given[:target_id].blank?
+    raise InvalidParameter, "billable_to goes with a rule or memory suggestion, which make a cost; a #{kind} suggestion makes none." if given.key?(:billable_to) && !kind.in?(%w[rule memory])
+    reconcile do
+      offered = suggestions_for(line).find { |s| s.kind.to_s == kind && s.target&.id.to_s == given[:target_id].to_s }
+      raise Reconciliation::MatchDocument::Mismatch, "that is not a confident suggestion for this line; use match or categorize" unless offered&.confident?
+      Reconciliation::AcceptSuggestion.new(line, kind: kind, target_id: given[:target_id], said: given).call
+    end
+  end
 
   # Settle an invoice or bill with the line (or `amount` of it), or link the expense, deposit or transfer it already is.
   def match
@@ -76,9 +99,22 @@ class Api::V1::BankTransactionsController < Api::V1::BaseController
 
   def line = @line ||= lines.find(params[:id])
 
+  # Only a line still waiting has any. The suggester is built once for everything a response prints.
+  def suggestions_for(txn) = txn.unmatched? ? suggester.for(txn) : []
+  helper_method :suggestions_for
+
+  def suggester
+    @suggester ||= begin
+      waiting = [ *@bank_transactions, @bank_transaction, @line ].compact.uniq.select(&:unmatched?)
+      org     = Current.organization
+      Reconciliation::Suggester.new(org, waiting, candidates: Reconciliation::Candidates.new(org, waiting), memory: Reconciliation::Memory.new(org, waiting))
+    end
+  end
+
   def reconcile
     yield
-    @bank_transaction = lines.preload(:document, :payments).find(line.id)
+    @suggester = nil   # what was suggested before is not what is suggested now
+    @bank_transaction = lines.preload(*PRINTED).find(line.id)
     render :show
   end
 

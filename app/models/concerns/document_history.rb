@@ -15,6 +15,12 @@ module DocumentHistory
   included do
     has_many :events, class_name: "DocumentEvent", dependent: :destroy
     after_create :record_created_event
+    # Nothing in its history was done through an API token; with actions, none of those was
+    # (see Reconciliation::Memory). The events are read within the document's own organization.
+    scope :untouched_by_api, ->(actions = nil) {
+      events = DocumentEvent.where("document_events.organization_id = documents.organization_id").where("json_extract(details, '$.api_token') IS NOT NULL")
+      where.not(id: (actions ? events.where(action: actions) : events).select(:document_id))
+    }
   end
 
   def record_event!(action, **details)
@@ -28,6 +34,10 @@ module DocumentHistory
     snap["Contact"] = counterparty
     snap["Total"]   = "$#{'%.2f' % total}"
     snap["Lines"]   = documentable.line_items? ? live_line_items.size : nil
+    if documentable.line_items?   # what the lines are coded to, so moving one shows in the history
+      snap["Accounts"] = live_line_items.filter_map { |line| line.account&.label }.uniq.join(", ").presence
+      snap["Tracking"] = live_line_items.flat_map { |line| line.tracking_selections.map { |s| s.tracking_option&.name } }.compact.uniq.join(", ").presence
+    end
     documentable.attributes.except(*IGNORED_TYPE_FIELDS).each do |col, value|
       next if col.end_with?("_id")
       snap[TYPE_FIELD_LABELS.fetch(col, col.humanize)] = value

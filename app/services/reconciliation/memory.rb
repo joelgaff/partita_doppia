@@ -3,6 +3,11 @@ module Reconciliation
   # coded before, from reconciled statement lines and from expenses and
   # deposits entered by hand whose counterparty is named in the line.
   #
+  # Only a person teaches it, so an agent's guess never becomes the books' habit.
+  # A line's payee is learnt from the document it was reconciled into only when no
+  # API token had a hand in that document at all; a document is learnt from by the
+  # name of who it was with unless a token made or recoded it.
+  #
   # Loaded once for a page of lines. for(txn) answers a Hit or nil: the most
   # recent coding, how many there were, and whether the last three agree on
   # account and tracking, which is what makes it confident enough for OK.
@@ -65,8 +70,10 @@ module Reconciliation
     # A why someone typed; the bank's own words copied onto the line are not one.
     def why_of(line, bank_words) = Document.why_from(line.description, bank_words)
 
+    CODED_BY = %w[created edited reclassified billable_changed].freeze   # the events that say what a document is coded to
+
     def document_scope
-      @org.documents.posted.where(documentable_type: %w[Expense Deposit])
+      @org.documents.posted.untouched_by_api(CODED_BY).where(documentable_type: %w[Expense Deposit])
           .includes(:contact, :billable_to, :documentable, line_items: [ :account, :tax_rate, :tracking_selections ])
     end
 
@@ -75,7 +82,7 @@ module Reconciliation
       return [] if @keys.empty?
       lines = @org.bank_transactions.where.not(document_id: nil).select(:id, :payee, :description, :document_id).to_a
       wanted = lines.filter_map { |l| key = PayeeKey.for_line(l); [ key, l.document_id, l.description ] if @keys.include?(key) }
-      docs   = document_scope.where(id: wanted.map(&:second)).index_by(&:id)
+      docs   = document_scope.untouched_by_api.where(id: wanted.map(&:second)).index_by(&:id)   # matched by a token: the link is not a person's
       wanted.filter_map { |key, id, bank_words| [ key, docs[id], bank_words ] if docs[id] }
     end
 
