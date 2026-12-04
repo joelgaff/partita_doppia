@@ -1289,6 +1289,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(41, 74, 120, 0
 .recon-actions > .muted .coding { margin-top: 3px; }
 .coding span { font-size: 10px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--rule-lit); border-radius: 3px; color: var(--dim); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .coding .coding-tracking { --hue: var(--violet); color: var(--hue); border-color: color-mix(in srgb, var(--hue) 45%, transparent); }
+.coding .coding-billable { color: var(--ink); border-color: var(--dim); }
 .coding .hue-0 { --hue: var(--hue-0); }
 .coding .hue-1 { --hue: var(--hue-1); }
 .coding .hue-2 { --hue: var(--hue-2); }
