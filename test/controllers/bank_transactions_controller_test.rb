@@ -426,6 +426,31 @@ class BankTransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, Payment.count
   end
 
+  test "a rule is given a customer to bill on its form; the line it suggests for comes prefilled, and one it applies itself is flagged" do
+    cf        = @org.contacts.create!(name: "Cloudflare", kind: "vendor")
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    get new_bank_rule_path
+    assert_select "select[name='bank_rule[billable_to_id]'] option", text: "Northwind"
+
+    post bank_rules_path, params: { bank_rule: { name: "CF", amount_sign: "out", action_kind: "Expense", account_id: @hosting.id, contact_id: cf.id, billable_to_id: northwind.id,
+                                                 active: "1", match_all: "true", conditions_attributes: { "0" => { field: "text", operator: "contains", value: "cloudflare" } } } }
+    assert_redirected_to bank_rules_path
+    rule = @org.bank_rules.sole
+    assert_equal northwind, rule.billable_to
+    get bank_rules_path
+    assert_select "td", text: /bill to Northwind/
+    get edit_bank_rule_path(rule)
+    assert_select "select[name='bank_rule[billable_to_id]'] option[selected]", text: "Northwind"
+
+    out = line(-20, description: "CLOUDFLARE")
+    get bank_transactions_path
+    assert_select "##{row_id(out)} .suggestion input[name=billable_to][value=Northwind]"
+
+    rule.update!(auto_apply: true)
+    Reconciliation::ApplyRules.new(@org, [ out ]).call
+    assert_equal northwind, out.reload.document.billable_to
+  end
+
   test "bank rules can be created from a line, carry several conditions, and be edited" do
     txn = line(-8, payee: "CLOUDFLARE")
     get new_bank_rule_path(bank_transaction_id: txn.id)

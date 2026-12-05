@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_223502) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_001050) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -149,8 +149,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_223502) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "match_all", default: true, null: false
+    t.integer "billable_to_id"
     t.index ["account_id"], name: "index_bank_rules_on_account_id"
     t.index ["bank_account_id"], name: "index_bank_rules_on_bank_account_id"
+    t.index ["billable_to_id"], name: "index_bank_rules_on_billable_to_id"
     t.index ["contact_id"], name: "index_bank_rules_on_contact_id"
     t.index ["organization_id", "position"], name: "index_bank_rules_on_organization_id_and_position"
     t.index ["organization_id"], name: "index_bank_rules_on_organization_id"
@@ -601,6 +603,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_223502) do
   add_foreign_key "bank_rules", "bank_accounts"
   add_foreign_key "bank_rules", "bank_accounts", column: "transfer_bank_account_id"
   add_foreign_key "bank_rules", "contacts"
+  add_foreign_key "bank_rules", "contacts", column: "billable_to_id"
   add_foreign_key "bank_rules", "organizations"
   add_foreign_key "bank_rules", "plutus_accounts", column: "account_id"
   add_foreign_key "bank_rules", "tax_rates"

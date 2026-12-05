@@ -32,7 +32,7 @@
                 <%= f.hidden_field :target_id, value: suggestion.target.id, id: nil if suggestion.target %>
                 <% if suggestion.makes_a_cost?(txn) %>
                   <%# A cost made from here can be flagged for a customer without opening the Expense panel. %>
-                  <%= f.text_field :billable_to, value: suggestion.data&.billable_to_name, id: nil, list: dom_id(Current.organization, :contact_names),
+                  <%= f.text_field :billable_to, value: suggestion.billable_to_name, id: nil, list: dom_id(Current.organization, :contact_names),
                         placeholder: "Bill to", "aria-label": "Customer to bill this to (optional)", autocomplete: "off" %>
                 <% end %>
                 <button type="submit" class="btn btn-primary">OK</button>

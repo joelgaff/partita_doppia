@@ -1,5 +1,5 @@
 class Api::V1::BankRulesController < Api::V1::BaseController
-  FIELDS     = [ :name, :amount_sign, :bank_account_id, :action_kind, :match_all, :account_id, :contact_id, :tax_rate_id,
+  FIELDS     = [ :name, :amount_sign, :bank_account_id, :action_kind, :match_all, :account_id, :contact_id, :billable_to_id, :tax_rate_id,
                  :transfer_bank_account_id, :auto_apply, :active, { tracking_option_ids: [] } ].freeze
   CONDITIONS = %i[id field operator value value_to _destroy].freeze
 

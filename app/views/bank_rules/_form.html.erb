@@ -68,6 +68,11 @@
       <%= f.label :contact_id, "Contact (optional)" %>
       <%= f.collection_select :contact_id, contacts, :id, :name, include_blank: "—" %>
     </div>
+    <div class="field">
+      <%= f.label :billable_to_id, "Bill to (optional, an expense only)" %>
+      <%= f.collection_select :billable_to_id, contacts.select { |c| c.customer? || c == rule.billable_to }, :id, :name, include_blank: "Nobody" %>
+      <p class="settings-row-help">Every expense this rule makes is flagged for this customer, ready to pick up on their next invoice.</p>
+    </div>
     <% if tracking_categories.any? %>
       <div class="field">
         <label>Tracking (optional)</label>

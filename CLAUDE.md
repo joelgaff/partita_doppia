@@ -90,7 +90,7 @@
   own); `Contacts::BillableExpensesController` renders them as templates in a Turbo frame under the
   invoice form, and `billable_controller.js` hands a ticked cost's rows to the line-items controller.
   Reconcile's Create panel and `Memory` carry `billable_to` too, and a rule or memory suggestion's
-  OK has its own "Bill to" field (`Suggestion#makes_a_cost?`), prefilled from memory; what the row says wins, empty included. A cost already flagged for a customer says so wherever its coding chips are drawn (`Reconciliation::Coding#billable_to`: the suggestion, the matched line) and in the Match list. Gross method: the cost stays an
+  OK has its own "Bill to" field (`Suggestion#makes_a_cost?`), prefilled from memory; what the row says wins, empty included. A `BankRule` that makes an expense can name the customer too (`billable_to`, on the rule's form and in the API as `billable_to_id`): a rule that applies itself flags the cost, and one that only suggests prefills the OK's field. A cost already flagged for a customer says so wherever its coding chips are drawn (`Reconciliation::Coding#billable_to`: the suggestion, the matched line) and in the Match list. Gross method: the cost stays an
   expense, the invoice line is revenue.
 
 ## Chart of accounts

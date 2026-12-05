@@ -22,7 +22,7 @@ module Reconciliation
       when "transfer_pair"
         CreateTransfer.new(@txn, other_bank_account: org.bank_transactions.find(@target_id).bank_account).call
       when "rule"
-        org.bank_rules.find(@target_id).apply!(@txn, billable_to: @said[:billable_to])
+        org.bank_rules.find(@target_id).apply!(@txn, **@said)
       when "memory"
         # Re-read the books rather than trust the asker: the coding must still be confident.
         hit = Memory.new(org, [ @txn ]).for(@txn)

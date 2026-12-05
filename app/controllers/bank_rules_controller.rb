@@ -3,7 +3,7 @@ class BankRulesController < ApplicationController
   before_action :load_collections, only: %i[new create edit update]
 
   def index
-    @rules = Current.organization.bank_rules.ordered.includes(:bank_account, :account, :contact, :transfer_bank_account, :conditions)
+    @rules = Current.organization.bank_rules.ordered.includes(:bank_account, :account, :contact, :billable_to, :transfer_bank_account, :conditions)
   end
 
   def new
@@ -80,7 +80,7 @@ class BankRulesController < ApplicationController
 
   def rule_params
     params.require(:bank_rule).permit(:name, :amount_sign, :bank_account_id, :action_kind, :match_all,
-                                      :contact_id, :tax_rate_id, :transfer_bank_account_id, :auto_apply, :active, tracking_option_ids: [],
+                                      :contact_id, :billable_to_id, :tax_rate_id, :transfer_bank_account_id, :auto_apply, :active, tracking_option_ids: [],
                                       conditions_attributes: [ :id, :field, :operator, :value, :value_to, :_destroy ])
   end
 end

@@ -69,7 +69,7 @@ class Api::V1::BankingTest < ApiTestCase
 
     assert_equal [ { "id" => rule.id, "name" => "Hosting", "active" => true, "auto_apply" => true, "match_all" => true, "amount_sign" => "out",
                      "bank_account_id" => @card.id, "action_kind" => "Expense", "contact_id" => @landlord.id, "account_id" => @rent.id, "tax_rate_id" => nil,
-                     "transfer_bank_account_id" => nil, "tracking_option_ids" => [],
+                     "transfer_bank_account_id" => nil, "billable_to_id" => nil, "tracking_option_ids" => [],
                      "conditions" => [ { "field" => "payee", "operator" => "contains", "value" => "cloudflare", "value_to" => nil },
                                        { "field" => "amount", "operator" => "between", "value" => "10", "value_to" => "50" } ] } ],
                  json.map { |r| r.except("position", "created_at", "updated_at") }
