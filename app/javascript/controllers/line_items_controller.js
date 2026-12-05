@@ -9,7 +9,7 @@ import { Controller } from "@hotwired/stimulus"
 //   (with Qty defaulting to 1), so either column can be the one you enter.
 // - Live-recomputes Subtotal / Tax / Total in the tfoot on any input.
 export default class extends Controller {
-  static targets = ["rows", "template", "subtotal", "tax", "total"]
+  static targets = ["rows", "template", "subtotal", "tax", "total", "said"]
   static values = { index: Number }
 
   connect() {
@@ -63,11 +63,26 @@ export default class extends Controller {
 
   // A tracking category picked for every line: each row's select for that
   // category takes it ("none" clears them), and the pick goes back to its prompt.
+  // The rows open (a phone folds a line's tracking away) and a note says what was set.
   trackAll(event) {
     const pick = event.target
     if (pick.value === "") return
     const value = pick.value === "none" ? "" : pick.value
-    this.rowsTarget.querySelectorAll(`select[data-tracking-category="${pick.dataset.trackingCategory}"]`).forEach(select => { select.value = value })
+    const name  = pick.selectedOptions[0].textContent
+    let lines = 0
+    this.rowsTarget.querySelectorAll(`select[data-tracking-category="${pick.dataset.trackingCategory}"]`).forEach(select => {
+      const row = select.closest("tr")
+      if (row.style.display === "none") return   // a line marked for removal
+      select.value = value
+      row.dataset.open = "true"
+      row.querySelector(".line-details")?.setAttribute("aria-expanded", "true")
+      lines += 1
+    })
+    if (this.hasSaidTarget) {
+      const category = pick.dataset.trackingName
+      const count    = `${lines} ${lines === 1 ? "line" : "lines"}`
+      this.saidTarget.textContent = value === "" ? `${category} cleared on ${count}` : `${category} set to ${name} on ${count}`
+    }
     pick.value = ""
   }
 

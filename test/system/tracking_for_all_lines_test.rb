@@ -29,6 +29,7 @@ class TrackingForAllLinesTest < ApplicationSystemTestCase
 
     every_line("Class").select("North")
     assert_equal [ @north.id.to_s ] * 3, chosen(@klass)
+    assert_selector "[data-line-items-target=said]", text: "Class set to North on 3 lines"
     assert_equal [ "" ] * 3, chosen(@region), "the other category is left alone"
     every_line("Region").select("East")
     assert_equal [ @east.id.to_s ] * 3, chosen(@region)
@@ -41,5 +42,16 @@ class TrackingForAllLinesTest < ApplicationSystemTestCase
     visit edit_invoice_path(@invoice)
     every_line("Class").select("None")
     assert_equal [ "" ] * 2, chosen(@klass)
+    assert_selector "[data-line-items-target=said]", text: "Class cleared on 2 lines"
+  end
+
+  test "on a phone, where a line's tracking is folded away, a pick opens the lines to show what it set" do
+    on_phone
+    visit edit_invoice_path(@invoice)
+    assert_no_selector "tbody[data-line-items-target=rows] select[data-tracking-category='#{@klass.id}']", visible: true
+    every_line("Class").select("North")
+    assert_selector "tbody[data-line-items-target=rows] select[data-tracking-category='#{@klass.id}']", visible: true, count: 2
+    assert_selector "[data-line-items-target=said]", text: "Class set to North on 2 lines"
+    assert_fits_viewport("invoice form after a pick for every line")
   end
 end
