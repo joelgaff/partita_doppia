@@ -50,6 +50,28 @@ class BillablePickUpTest < ApplicationSystemTestCase
     shoot("billable picked up")
   end
 
+  test "editing an invoice that picked a cost up keeps its lines, whatever the panel then offers" do
+    inv = @org.documents.create!(date: Date.new(2026, 3, 20), contact: @northwind, documentable: Invoice.new(client_name: @northwind.name, due_date: Date.new(2026, 4, 19), receivable_account: @ar),
+                                 line_items_attributes: [ { description: "DTW–DEN", quantity: 1, unit_amount: 500, account_id: @billable.id, rebills_document_id: @ticket.id },
+                                                          { description: "Bag fee", quantity: 1, unit_amount: 35, account_id: @billable.id, rebills_document_id: @ticket.id } ])
+    hotel = @org.documents.create!(date: Date.new(2026, 3, 15), contact_name: "Marriott", billable_to: @northwind, documentable: Expense.new(bank_account: @bank),
+                                   line_items_attributes: [ { description: "Two nights", quantity: 1, unit_amount: 300, account_id: @travel.id } ])
+    visit edit_invoice_path(inv)
+    assert_selector "li[data-cost-id='#{hotel.id}']"                       # the panel has loaded
+    assert_selector ticket_rows, count: 2
+    assert_selector "[data-line-items-target=total]", text: "$535.00"
+
+    find("input[type=checkbox][data-cost-id='#{hotel.id}']").click
+    find("#billable_markup").fill_in with: "10"
+    find("#billable_markup").send_keys(:tab)                               # a new markup clears what was ticked, never what was saved
+    assert_selector "li[data-cost-id='#{hotel.id}'] .billable-amount", text: "$330.00"
+    assert_no_selector "tr[data-rebills='#{hotel.id}']"
+    assert_selector ticket_rows, count: 2
+    click_on inv.draft? ? "Save draft" : "Update invoice"
+    assert_selector "h1", text: /Invoice/
+    assert_equal [ "DTW–DEN", "Bag fee" ], inv.reload.line_items.map(&:description)
+  end
+
   test "the panel works on a phone" do
     on_phone
     pick_up_and_check

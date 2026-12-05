@@ -13,6 +13,8 @@
   <% end %>
   <td class="num" data-cell="amount"><%= number_field_tag nil, nil, id: nil, step: 0.01, placeholder: "0.00", inputmode: "decimal", style: "width:100%;text-align:right;", "aria-label": "Amount", data: { action: "input->line-items#amountChanged", line_items_target: "amount" } %></td>
   <td data-cell="tools">
+    <%# A saved line's id sits inside its row (Rails would put it after the row), so the scripts can tell saved from picked. %>
+    <%= li_form.hidden_field :id if li_form.object.persisted? %>
     <%= li_form.hidden_field :_destroy, data: { line_items_target: "destroy" } %>
     <%= li_form.hidden_field :rebills_document_id if li_form.object.rebills_document_id %>
     <button type="button" class="btn btn-secondary line-details" data-action="line-items#toggle" aria-expanded="<%= li_form.object.new_record? || li_form.object.errors.any? %>">Details</button>
