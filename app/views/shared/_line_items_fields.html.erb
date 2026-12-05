@@ -56,5 +56,12 @@
     <% end %>
   </template>
 
-  <button type="button" class="btn btn-secondary" data-action="line-items#add">+ Add line</button>
+  <div class="line-items-tools">
+    <button type="button" class="btn btn-secondary" data-action="line-items#add">+ Add line</button>
+    <%# One pick sets a tracking category on every line. The selects have no name: they are never sent. %>
+    <% tracking_categories.each do |c| %>
+      <%= select_tag nil, options_for_select([ [ "#{c.name} on every line…", "" ] ] + c.active_options.map { |o| [ o.name, o.id ] } + [ [ "None", "none" ] ]),
+            id: nil, "aria-label": "#{c.name} on every line", data: { tracking_category: c.id, action: "change->line-items#trackAll" } %>
+    <% end %>
+  </div>
 </fieldset>

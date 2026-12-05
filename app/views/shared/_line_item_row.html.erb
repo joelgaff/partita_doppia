@@ -9,7 +9,7 @@
     </td>
   <% end %>
   <% tracking_categories.each do |c| %>
-    <td data-label="<%= c.name %>"><%= select_tag "#{li_form.object_name}[tracking_option_ids][]", options_for_select([ [ "—", "" ] ] + c.active_options.map { |o| [ o.name, o.id ] }, li_form.object.tracking_option_for(c)&.id), style: "width:100%;", "aria-label": c.name %></td>
+    <td data-label="<%= c.name %>"><%= select_tag "#{li_form.object_name}[tracking_option_ids][]", options_for_select([ [ "—", "" ] ] + c.active_options.map { |o| [ o.name, o.id ] }, li_form.object.tracking_option_for(c)&.id), style: "width:100%;", "aria-label": c.name, data: { tracking_category: c.id } %></td>
   <% end %>
   <td class="num" data-cell="amount"><%= number_field_tag nil, nil, id: nil, step: 0.01, placeholder: "0.00", inputmode: "decimal", style: "width:100%;text-align:right;", "aria-label": "Amount", data: { action: "input->line-items#amountChanged", line_items_target: "amount" } %></td>
   <td data-cell="tools">

@@ -61,6 +61,16 @@ export default class extends Controller {
     this.recalc()
   }
 
+  // A tracking category picked for every line: each row's select for that
+  // category takes it ("none" clears them), and the pick goes back to its prompt.
+  trackAll(event) {
+    const pick = event.target
+    if (pick.value === "") return
+    const value = pick.value === "none" ? "" : pick.value
+    this.rowsTarget.querySelectorAll(`select[data-tracking-category="${pick.dataset.trackingCategory}"]`).forEach(select => { select.value = value })
+    pick.value = ""
+  }
+
   // Amount typed directly: keep qty (default 1) and derive the unit price.
   amountChanged(event) {
     const row    = event.target.closest("tr")
