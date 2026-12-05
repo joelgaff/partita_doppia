@@ -369,6 +369,7 @@
 - `TrackingCategory` → `TrackingOption`; anything `Trackable` (`LineItem`, `JournalLine`,
   `BankRule`) holds one `TrackingSelection` per category. At most two categories are active,
   like Xero. Forms and importers assign `tracking_option_ids`; the last option per category wins.
+- Under a form's line items sits one pick per category, "<Category> on every line…" (`shared/_line_items_fields`, `line-items#trackAll`): it sets that category on every row there, "None" clears it, and it is never sent.
 - Xero exports carry `TrackingName1/TrackingOption1` (and 2) per line; `Imports::TrackingResolver`
   creates categories and options on first sight. `Reports::ProfitAndLossByTracking` is the profit and loss
   with a column an option (an `OptionPeriod` each; lines read once and dealt out), so it has sections,
