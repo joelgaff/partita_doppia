@@ -60,6 +60,19 @@ class Api::V1::SuggestionsTest < ApiTestCase
                    "memo" => nil, "billable_to" => nil, "accounts" => [ "400 Rent" ], "tracking" => [ "North" ] }, first["coding"])
   end
 
+  test "a rule that bills a customer says so in its coding, and accepting it flags the expense" do
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    rule  = @org.bank_rules.create!(name: "Rent", action_kind: "Expense", account: @rent, contact: @org.contacts.create!(name: "Landlord LLC", kind: "vendor"), billable_to: northwind,
+                                    conditions_attributes: [ { field: "description", operator: "contains", value: "rent" } ])
+    debit = line(-900, payee: "LANDLORD LLC", description: "ACH DEBIT RENT")
+    api_get "/bank_transactions/#{debit.id}/suggestions"
+    assert_equal "Northwind", json.first["coding"]["billable_to"]
+
+    api_post "/bank_transactions/#{debit.id}/accept_suggestion", { kind: "rule", target_id: rule.id }
+    assert_response :success
+    assert_equal northwind, debit.reload.document.billable_to
+  end
+
   test "what the books remember about a payee: the coding, how often, and whether it is sure" do
     @org.contacts.create!(name: "Northwind", kind: "customer")
     remembered(memo: "Monthly hosting", billable_to: "Northwind")

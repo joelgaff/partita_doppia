@@ -7,6 +7,8 @@ module Reconciliation
     Suggestion = Struct.new(:kind, :target, :score, :label, :data, :coding, keyword_init: true) do
       def confident? = score >= 100
       # Accepting it writes a new expense, which may be flagged for a customer to be billed.
+      # The customer its OK would bill unless told otherwise: last time's, or the rule's.
+      def billable_to_name = data&.billable_to_name || (target.billable_to&.name if kind == :rule)
       def makes_a_cost?(txn) = txn.withdrawal? && (kind == :memory || (kind == :rule && target.action_kind != "Transfer"))
     end
     MEMORY_CONFIDENT = 100
@@ -19,7 +21,7 @@ module Reconciliation
       @txns       = Array(transactions)
       @candidates = candidates
       @memory     = memory
-      @rules      = @org.bank_rules.active.ordered.includes(:account, :contact, :transfer_bank_account, :conditions).to_a
+      @rules      = @org.bank_rules.active.ordered.includes(:account, :contact, :billable_to, :transfer_bank_account, :conditions).to_a
       @memo       = {}
       @options = @org.tracking_categories.includes(:options).flat_map(&:options).index_by(&:id)
     end
@@ -42,7 +44,7 @@ module Reconciliation
         memory = memory_suggestion(txn, hit)
         out.insert(out.index { |s| s.score <= memory.score } || out.size, memory)   # after anything that scores higher
       end
-      rule = (txn.bank_rule if txn.bank_rule&.active?) || @rules.detect { |r| r.matches?(txn) }   # a rule switched off suggests nothing
+      rule = @rules.detect { |r| r.id == txn.bank_rule_id } || @rules.detect { |r| r.matches?(txn) }   # only active rules are loaded: one switched off suggests nothing
       out.unshift(Suggestion.new(kind: :rule, target: rule, score: 100, label: "Rule “#{rule.name}”: #{rule.summary}",
                                  coding: Coding.of(account: rule.account, tracking_option_ids: rule.try(:tracking_option_ids), options: @options))) if rule
       out

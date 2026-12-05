@@ -10,7 +10,7 @@ end
 # What accepting it would code the line to: ids to categorize with, and the names a reader knows.
 made = case suggestion.kind
 when :memory then suggestion.data.then { |hit| { account_id: hit.account.id, tax_rate_id: hit.tax_rate&.id, contact_name: hit.contact_name, tracking_option_ids: hit.tracking_option_ids, memo: hit.memo, billable_to: hit.billable_to_name } }
-when :rule   then suggestion.target.then { |rule| { account_id: rule.account_id, tax_rate_id: rule.tax_rate_id, contact_name: rule.contact&.name, tracking_option_ids: rule.tracking_option_ids, memo: nil, billable_to: nil } unless rule.action_kind == "Transfer" }
+when :rule   then suggestion.target.then { |rule| { account_id: rule.account_id, tax_rate_id: rule.tax_rate_id, contact_name: rule.contact&.name, tracking_option_ids: rule.tracking_option_ids, memo: nil, billable_to: rule.billable_to&.name } unless rule.action_kind == "Transfer" }
 else {}
 end
 if suggestion.coding && made

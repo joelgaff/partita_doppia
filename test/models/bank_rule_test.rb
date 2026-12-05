@@ -165,4 +165,40 @@ class BankRuleTest < ActiveSupport::TestCase
     rule(pattern: "savings", action_kind: "Transfer", account: nil, transfer_bank_account: savings).apply!(l2)
     assert l2.reload.document.transfer?
   end
+
+  test "a rule can name the customer its costs are billed to, and what is said for one line wins" do
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    billed = rule(billable_to: northwind)
+    assert_equal "Expense: Hosting · Cloudflare · bill to Northwind", billed.summary
+
+    l1 = line(-8, payee: "CLOUDFLARE").tap(&:save!)
+    billed.apply!(l1)
+    assert_equal northwind, l1.reload.document.billable_to
+
+    l2 = line(-9, payee: "CLOUDFLARE").tap(&:save!)
+    billed.apply!(l2, billable_to: "Birch")
+    assert_equal "Birch", l2.reload.document.billable_to.name
+
+    l3 = line(-10, payee: "CLOUDFLARE").tap(&:save!)
+    billed.apply!(l3, billable_to: "")
+    assert_nil l3.reload.document.billable_to, "said to be for nobody, this once"
+
+    refund = line(8, payee: "CLOUDFLARE").tap(&:save!)
+    billed.apply!(refund)
+    assert_nil refund.reload.document.billable_to, "money in is not a cost"
+  end
+
+  test "only an expense rule bills a customer, the customer is this organization's, and can't be deleted from under it" do
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    deposit = @org.bank_rules.build(name: "x", pattern: "p", action_kind: "Deposit", account: @hosting, contact: @cf, billable_to: northwind)
+    assert_not deposit.valid?
+    assert_includes deposit.errors[:billable_to].join, "expense"
+
+    theirs = organizations(:two).contacts.create!(name: "Theirs", kind: "customer")
+    assert_not @org.bank_rules.build(name: "x", pattern: "p", action_kind: "Expense", account: @hosting, contact: @cf, billable_to: theirs).valid?
+
+    rule(billable_to: northwind)
+    assert_not northwind.destroy
+    assert Contact.exists?(northwind.id)
+  end
 end

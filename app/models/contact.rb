@@ -9,6 +9,7 @@ class Contact < ApplicationRecord
   belongs_to :organization
   has_many :documents, dependent: :restrict_with_error
   has_many :bank_rules, dependent: :restrict_with_error
+  has_many :billed_by_rules, class_name: "BankRule", foreign_key: :billable_to_id, inverse_of: :billable_to, dependent: :restrict_with_error
   has_many :recurring_invoices, dependent: :restrict_with_error
 
   validates :name, presence: true

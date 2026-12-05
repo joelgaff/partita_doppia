@@ -197,6 +197,16 @@ class Api::V1::WriteBankingTest < ApiTestCase
     api_delete "/bank_rules/#{rule.id}"
     assert_response :no_content
 
+    northwind = @org.contacts.create!(name: "Northwind", kind: "customer")
+    api_post "/bank_rules", { name: "Flights", amount_sign: "out", action_kind: "Expense", account_id: @rent.id, contact_id: landlord.id, billable_to_id: northwind.id,
+                              conditions: [ { field: "payee", operator: "contains", value: "delta" } ] }
+    assert_response :created
+    assert_equal northwind.id, json["billable_to_id"]
+    api_patch "/bank_rules/#{json['id']}", { billable_to_id: nil }
+    assert_nil json["billable_to_id"]
+    api_patch "/bank_rules/#{json['id']}", { billable_to_id: stranger_org.contacts.create!(name: "Theirs", kind: "customer").id }
+    assert_refused "invalid"
+
     api_post "/bank_rules", { name: "Nothing", action_kind: "Expense" }
     assert_refused "invalid"
     api_post "/bank_rules", { name: "Theirs", amount_sign: "out", action_kind: "Expense", account_id: Plutus::Expense.create!(tenant: stranger_org, name: "X").id,

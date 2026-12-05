@@ -10,12 +10,13 @@ class BankRule < ApplicationRecord
 
   include Auditable
   audited organization: ->(r) { r.organization }, label: ->(r) { r.name },
-          only: %w[name active auto_apply match_all amount_sign action_kind account_id contact_id bank_account_id tax_rate_id transfer_bank_account_id]
+          only: %w[name active auto_apply match_all amount_sign action_kind account_id contact_id bank_account_id tax_rate_id transfer_bank_account_id billable_to_id]
 
   belongs_to :organization
   belongs_to :bank_account, optional: true
   belongs_to :contact,      optional: true
   belongs_to :tax_rate,     optional: true
+  belongs_to :billable_to,  class_name: "Contact", optional: true   # the customer its expenses are invoiced to
   belongs_to :account,      class_name: "Plutus::Account", optional: true
   belongs_to :transfer_bank_account, class_name: "BankAccount", optional: true
   has_many   :bank_transactions, dependent: :nullify
@@ -57,17 +58,19 @@ class BankRule < ApplicationRecord
   def summary
     case action_kind
     when "Transfer" then "Transfer with #{transfer_bank_account&.name}"
-    else "#{action_kind}: #{account&.name}#{contact ? " · #{contact.name}" : ''}"
+    else [ "#{action_kind}: #{account&.name}", contact&.name, ("bill to #{billable_to.name}" if billable_to) ].compact.join(" · ")
     end
   end
 
-  # Do what the rule says to this line.
-  def apply!(txn, source: "reconcile", billable_to: nil)
+  # Do what the rule says to this line. A customer to bill said for this one
+  # line wins over the rule's, empty included; said nothing, the rule's stands.
+  def apply!(txn, source: "reconcile", **said)
+    customer = said.fetch(:billable_to) { billable_to&.name }
     if action_kind == "Transfer"
       Reconciliation::CreateTransfer.new(txn, other_bank_account: transfer_bank_account, source: source).call
     else
       Reconciliation::Categorize.new(txn, account: account, tax_rate: tax_rate, contact_name: contact&.name,
-                                     tracking_option_ids: tracking_option_ids, billable_to: billable_to, source: source).call
+                                     tracking_option_ids: tracking_option_ids, billable_to: customer, source: source).call
     end
   end
 
@@ -80,12 +83,14 @@ class BankRule < ApplicationRecord
       errors.add(:account, "is required") if account.nil?
       errors.add(:contact, "is required: an expense or deposit names who it was with") if contact.nil?
     end
+    errors.add(:billable_to, "applies to an expense rule only") if billable_to && action_kind != "Expense"
   end
 
   def references_stay_in_organization
     errors.add(:bank_account, "must belong to this organization")          if bank_account && bank_account.organization_id != organization_id
     errors.add(:transfer_bank_account, "must belong to this organization") if transfer_bank_account && transfer_bank_account.organization_id != organization_id
     errors.add(:contact, "must belong to this organization")               if contact && contact.organization_id != organization_id
+    errors.add(:billable_to, "must belong to this organization")           if billable_to && billable_to.organization_id != organization_id
     errors.add(:tax_rate, "must belong to this organization")              if tax_rate && tax_rate.organization_id != organization_id
     errors.add(:account, "must belong to this organization")               if account && account.tenant_id != organization_id
   end
