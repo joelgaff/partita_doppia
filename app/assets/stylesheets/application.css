@@ -1285,6 +1285,7 @@ input[type="file"]::file-selector-button:hover { background: rgba(41, 74, 120, 0
 .suggestion-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* The account and tracking behind a suggestion or a matched line. */
 .line-items-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.line-items-said { font-size: 12px; }
 .line-items-tools select { width: auto; max-width: 220px; font-size: 12px; }
 .coding { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
 .suggestion .coding { margin-top: 3px; }

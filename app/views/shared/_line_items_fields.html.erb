@@ -61,7 +61,8 @@
     <%# One pick sets a tracking category on every line. The selects have no name: they are never sent. %>
     <% tracking_categories.each do |c| %>
       <%= select_tag nil, options_for_select([ [ "#{c.name} on every line…", "" ] ] + c.active_options.map { |o| [ o.name, o.id ] } + [ [ "None", "none" ] ]),
-            id: nil, "aria-label": "#{c.name} on every line", data: { tracking_category: c.id, action: "change->line-items#trackAll" } %>
+            id: nil, "aria-label": "#{c.name} on every line", data: { tracking_category: c.id, tracking_name: c.name, action: "change->line-items#trackAll" } %>
     <% end %>
+    <% if tracking_categories.any? %><span class="muted line-items-said" role="status" data-line-items-target="said"></span><% end %>
   </div>
 </fieldset>
