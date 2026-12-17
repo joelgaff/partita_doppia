@@ -6,6 +6,10 @@ Open items, roughly in priority order. Nothing here blocks daily use.
 `docs/xero_parity/` (index and build order in its README, one plan per feature, each ending in a
 prompt). Do its "before Xero access ends" export checklist before the subscription lapses.
 
+**Ideas from Freshbos:** what is worth taking from another self-hosted books app is in
+`docs/FRESHBOS_IDEAS_PLAN.md`, in the order to do it: recurring expenses, receipts by email (then
+scanning), an MCP server on the API, then the small ones. Nothing in it is started.
+
 ## Books
 - [ ] **Full history from Xero (2019 →).** Re-export invoices, bills and contacts with the date range opened, export the Journal report for the whole period, bundle them and run `bin/xero-prod import`. The importers are ready; the current prod bundle is the 2025 slice.
 - [ ] **Credit notes, prepayments, overpayments.** No model yet; they import from the Journal report as plain journal entries. Add them as document types when one is needed (`Documentable` interface in CLAUDE.md).
